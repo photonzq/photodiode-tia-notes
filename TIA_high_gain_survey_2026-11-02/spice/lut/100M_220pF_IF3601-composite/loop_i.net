@@ -1,0 +1,26 @@
+* 100M_220pF_IF3601-composite: IF3601 composite, R_F = 1e+08, C_F = 0.3079 pF, C_D = 220 pF
+* JFET: InterFET CTC-023 (IF39004.R00), model IF3601-M, N3600SL geometry; I_D = 5 mA, g_m R_D = 196.7, C_C for 50 MHz
+.model IF3601M NJF (VTO=-526m BETA=479m LAMBDA=3.20m CGD=216p CGS=216p PB=3.77 IS=2.44p MFG=InterFET)
+.temp 25
+.options plotwinsize=0 numdgt=15
+.options gmin=1.32p
+VDD vdd 0 15
+VB2 b2 0 2.5
+VREF ref 0 5
+J1 x inm 0 IF3601M
+J2 d b2 x IF3601M
+RD vdd d 2000
+G2 0 n2 d ref 1m
+CC n2 0 6.26016e-10
+RCC n2 0 1G
+E3 oa 0 n2 0 1
+.nodeset V(oa)=-0.4238 V(fb)=-0.4238 V(inm)=-0.4238 V(d)=5 V(x)=2.9238
+Vinj fb oa 0 AC 0
+Iinj 0 fb 0 AC 1
+RF fb inm 1e+08
+CF fb inm 3.07873e-13
+CX inm 0 2.21e-10
+RL oa 0 10000
+Iph 0 inm 0 AC 0
+.ac dec 40 1 3e+10
+.end

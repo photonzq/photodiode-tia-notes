@@ -1,0 +1,25 @@
+* 10k_1000pF_LSK170-composite: LSK170 composite, R_F = 10000, C_F = 39.69 pF, C_D = 1000 pF
+* JFET: Linear Systems LSK170A SPICE model, 16 March 2026; I_D = 2 mA, g_m R_D = 86.8, C_C for 50 MHz
+.model LSK170A NJF (Beta=34.97m Betatce=-0.5 Vto=-0.351 Vtotc=-2.5m Lambda=0.03 Is=1E-14 N=1 Rd=7.5 Rs=7.5 Cgd=19p Cgs=27p Fc=0.5 M=320m Pb=0.6 Kf=0.004f Af=1 Gdsnoi=8 XTI=0 Nlev=3 Mfg=Linear_Systems)
+.temp 25
+.options plotwinsize=0 numdgt=15
+VDD vdd 0 15
+VB2 b2 0 2.5
+VREF ref 0 5
+J1 x inm 0 LSK170A
+J2 d b2 x LSK170A
+RD vdd d 5000
+G2 0 n2 d ref 1m
+CC n2 0 2.76436e-10
+RCC n2 0 1G
+E3 oa 0 n2 0 1
+.nodeset V(oa)=-0.1119 V(fb)=-0.1119 V(inm)=-0.1119 V(d)=5 V(x)=2.6119
+Vinj fb oa 0 AC 0
+Iinj 0 fb 0 AC 0
+RF fb inm 10000
+CF fb inm 3.96865e-11
+CX inm 0 1.001e-09
+RL oa 0 10000
+Iph 0 inm 0 AC 1
+.noise V(oa) Iph dec 50 1 5e+06
+.end

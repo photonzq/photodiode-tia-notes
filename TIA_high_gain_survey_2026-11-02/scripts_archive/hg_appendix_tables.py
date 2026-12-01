@@ -10,7 +10,10 @@ import math
 import pathlib
 
 import hg_model as m
+from hg_commercial_benchmark import figure_a2_markdown, table_a10a, table_a10b
 from hg_common_mode import figure_a1_markdown, table_a9
+from hg_recommendation import figure_a3_markdown
+from hg_spice_lut import table_a11_markdown
 from hg_tables import ORDER, eng
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -212,6 +215,18 @@ def main() -> None:
              "### A.7 Logarithmic amplifier", "", table_a7(), "",
              "### A.8 Noise at low frequency", "", table_a8(), "",
              "### A.9 Bias current against common-mode voltage", "", table_a9(), "", figure_a1_markdown(), "",
+             "### A.10 The variable-gain commercial amplifier", "",
+             "Section 6.10 compares the sweep's designs with a variable-gain commercial amplifier. Table A.10a gives "
+             "that amplifier's datasheet values for each feedback resistor, Table A.10b extends Table 6.9 to the 55-pF "
+             "and 1-nF photodiodes, Figure A.2 draws Table 6.9, and Figure A.3 maps the recommendations of "
+             "Table 6.10: their excess noise and their margin over the commercial amplifier.", "",
+             table_a10a(), "", table_a10b(), "", figure_a2_markdown(), "", figure_a3_markdown(), "",
+             "### A.11 The recommended designs in SPICE", "",
+             "Table 6.10 recommends a design for every transimpedance and photodiode capacitance from the model of "
+             "this note. Table A.11 is its look-up table in SPICE: for each case the design, its feedback "
+             "capacitance and how its band is set, and the bandwidth, phase margin and excess noise that the "
+             "manufacturer's model gives, beside the note's model. Section 6.10 discusses the differences.", "",
+             table_a11_markdown(), "",
              "---", ""]
     OUT.write_text("\n".join(parts), encoding="utf-8", newline="")
     print("written", OUT)

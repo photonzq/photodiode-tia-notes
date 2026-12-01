@@ -72,6 +72,11 @@
 !/TIA_high_gain_survey_2026-11-02/spice/models/
 /TIA_high_gain_survey_2026-11-02/spice/models/*
 !/TIA_high_gain_survey_2026-11-02/spice/models/README.md
+!/TIA_high_gain_survey_2026-11-02/spice/lut/
+/TIA_high_gain_survey_2026-11-02/spice/lut/*/*
+!/TIA_high_gain_survey_2026-11-02/spice/lut/*/*.cir
+!/TIA_high_gain_survey_2026-11-02/spice/lut/*/*.net
+/TIA_high_gain_survey_2026-11-02/spice/lut/_models/
 
 __pycache__/
 *.pyc

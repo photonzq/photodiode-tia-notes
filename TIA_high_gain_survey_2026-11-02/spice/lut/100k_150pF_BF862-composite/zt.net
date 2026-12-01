@@ -1,0 +1,25 @@
+* 100k_150pF_BF862-composite: BF862 composite, R_F = 100000, C_F = 4.942 pF, C_D = 150 pF
+* JFET: Linear Systems LSBF862 card, as in Section 9.5; I_D = 10 mA, g_m R_D = 33.9, C_C for 50 MHz
+.model LSBF862 NJF (VTO=-0.79 BETA=2.658E-2 VTOTC=-2.5m BETATCE=-0.5 LAMBDA=0.03 RD=7.5 RS=7.5 IS=1E-14 ISR=1E-13 N=1 NR=2 XTI=3 ZXTI=1 ALPHA=1E-4 VK=180 CGS=8P CGD=3.5P PB=0.5 M=0.33 MJ=0.33 FC=0.5 KF=8.75E-17 AF=1 GDSNOI=2 NLEV=3 MFG=Linear_Systems)
+.temp 25
+.options plotwinsize=0 numdgt=15
+VDD vdd 0 15
+VB2 b2 0 2.5
+VREF ref 0 5
+J1 x inm 0 LSBF862
+J2 d b2 x LSBF862
+RD vdd d 1000
+G2 0 n2 d ref 1m
+CC n2 0 1.07877e-10
+RCC n2 0 1G
+E3 oa 0 n2 0 1
+.nodeset V(oa)=-0.1766 V(fb)=-0.1766 V(inm)=-0.1766 V(d)=5 V(x)=2.6766
+Vinj fb oa 0 AC 0
+Iinj 0 fb 0 AC 0
+RF fb inm 100000
+CF fb inm 4.94166e-12
+CX inm 0 1.51e-10
+RL oa 0 10000
+Iph 0 inm 0 AC 1
+.ac dec 40 1 1e+10
+.end

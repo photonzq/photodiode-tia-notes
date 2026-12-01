@@ -1,0 +1,25 @@
+* 100k_10pF_OPA818: OPA818, R_F = 100000, C_F = 0.1175 pF, C_D = 10 pF
+* model: TI SBOMB74B, as in the companion note
+.include ../_models/opa818.lib
+.temp 25
+VCC vcc 0 DC 5
+VEE vee 0 DC -5
+XU1 0 inm oa vcc vee OPA818
+Vinj fb oa DC 0 AC 1
+Iinj 0 fb DC 0 AC 0
+RF fb inm 100000
+CF fb inm 1.17537e-13
+CX inm 0 1.1e-11
+RL oa 0 10000
+Iph 0 inm DC 0 AC 0
+.control
+set wr_singlescale
+set wr_vecnames
+ac dec 40 1 3e+10
+wrdata vinj.txt real(v(oa)) imag(v(oa)) real(v(fb)) imag(v(fb))
+alter @vinj[acmag] = 0
+alter @iinj[acmag] = 1
+ac dec 40 1 3e+10
+wrdata iinj.txt real(i(vinj)) imag(i(vinj))
+.endc
+.end

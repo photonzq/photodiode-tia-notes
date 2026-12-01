@@ -421,4 +421,168 @@ Notes to Table A.1. For LTC6268-10 the voltage-noise points at 1 Hz–1 kHz are 
 
 *Figure A.1. Where each op amp of Table A.9 may hold its inputs, and where the bias current of its datasheet applies, against the input common-mode voltage as a fraction of the supply of its curve, which the label gives. Light bars: the guaranteed input range. Thin grey lines: the typical range, where it is wider. Dark blue bars: the span in which the plotted bias current stays within twice its mid-supply value, or within the band given in Table A.9 where that value is too small to read, drawn only inside the guaranteed range. Red diamonds: the common-mode voltage of the datasheet's bias-current specification. Rows without a blue bar have no curve. The column on the right gives the datasheet of Appendix D, its table or section (§) that holds the input range and the bias-current condition, with the page where the table has no number, and its figure that the blue bar is read from; Table A.9 gives the pages. ADA4530-1 is shown at 125 °C, where its curves resolve the change, and OPA381, whose curve states no supply, is placed for 5 V. `hg_common_mode.py`.*
 
+### A.10 The variable-gain commercial amplifier
+
+Section 6.10 compares the sweep's designs with a variable-gain commercial amplifier. Table A.10a gives that amplifier's datasheet values for each feedback resistor, Table A.10b extends Table 6.9 to the 55-pF and 1-nF photodiodes, Figure A.2 draws Table 6.9, and Figure A.3 maps the recommendations of Table 6.10: their excess noise and their margin over the commercial amplifier.
+
+*Table A.10a. The variable-gain commercial amplifier of Section 6.10 as its datasheet gives it [D36], one row per position of its gain switch, that is per feedback resistor: bandwidth and rise time (p. 2), the input noise current density with the frequency at which it was measured, the integrated input noise measured with the input open over the full bandwidth (p. 2, footnote), the offset current drift and the largest input current for linear operation (p. 2). Values for the low-noise setting, whose transimpedance is the resistor itself, and for the high-speed setting, which follows the same resistor with a gain of 100 (p. 1). Within a row the two settings share the resistor and, from 1 MΩ up, the same input noise density: the second stage of the high-speed setting raises the transimpedance a hundredfold without lowering the resistor's noise current. 'Ratio' is the integrated noise over $i_{spot}\sqrt{\pi B/2}$, the integral a flat density would give through a single pole. The last column repeats the maker's measurement on the sweep's quietest design for the 20-pF photodiode whose feedback resistor is that of the row, and so at the low-noise setting's transimpedance, with the photodiode removed: its density at the maker's frequency, its output noise integrated over all frequencies and divided by its DC transimpedance, and the same ratio with its own bandwidth (`hg_commercial_benchmark.py`).*
+
+| Feedback resistor | Transimpedance, low noise / high speed | $B$; rise time | Input noise density, low noise / high speed (measured at) | Johnson noise of the resistor | Integrated input noise, low noise / high speed | Ratio, low noise | Offset current drift | Largest input current, low noise / high speed | This note's quietest 20-pF design, input open: density; integrated; ratio |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 kΩ | 1 kV/A / 100 kV/A | 500 kHz; 700 ns | 20 pA/√Hz / 13 pA/√Hz (10 kHz) | 4.06 pA/√Hz | 21 nA / 12 nA | 1.2 | 30 nA/°C | 10 mA / 100 µA | – |
+| 10 kΩ | 10 kV/A / 1 MV/A | 500 kHz; 700 ns | 2.3 pA/√Hz / 1.8 pA/√Hz (10 kHz) | 1.28 pA/√Hz | 2.4 nA / 1.8 nA | 1.2 | 3 nA/°C | 1 mA / 10 µA | BF862 composite: 1.29 pA/√Hz; 3.32 nA; 1.0 |
+| 100 kΩ | 100 kV/A / 10 MV/A | 400 kHz; 900 ns | 450 fA/√Hz / 440 fA/√Hz (10 kHz) | 406 fA/√Hz | 500 pA / 450 pA | 1.4 | 300 pA/°C | 100 µA / 1 µA | BF862 composite: 406 fA/√Hz; 591 pA; 1.0 |
+| 1 MΩ | 1 MV/A / 100 MV/A | 200 kHz; 1.8 µs | 130 fA/√Hz / 130 fA/√Hz (1 kHz) | 128 fA/√Hz | 130 pA / 120 pA | 1.8 | 30 pA/°C | 10 µA / 100 nA | BF862 composite: 130 fA/√Hz; 106 pA; 1.0 |
+| 10 MΩ | 10 MV/A / 1 GV/A | 50 kHz; 7 µs | 43 fA/√Hz / 43 fA/√Hz (1 kHz) | 40.6 fA/√Hz | 41 pA / 37 pA | 3.4 | 3 pA/°C | 1 µA / 10 nA | BF862 composite: 44.4 fA/√Hz; 20.3 pA; 0.9 |
+| 100 MΩ | 100 MV/A / 10 GV/A | 7 kHz; 50 µs | 13 fA/√Hz / 13 fA/√Hz (100 Hz) | 12.8 fA/√Hz | 5.8 pA / 5.3 pA | 4.3 | 300 fA/°C | 100 nA / 1 nA | OPA818: 12.9 fA/√Hz; 10.7 pA; 5.2 |
+| 1 GΩ | 1 GV/A / 100 GV/A | 1.1 kHz; 300 µs | 4.3 fA/√Hz / 4.3 fA/√Hz (100 Hz) | 4.06 fA/√Hz | 800 fA / 800 fA | 4.5 | 100 fA/°C | 10 nA / 100 pA | OPA140: 4.14 fA/√Hz; 352 fA; 1.7 |
+
+*Table A.10b. As Table 6.9, on the 55-pF and 1-nF photodiodes (Section 6.10, `hg_commercial_benchmark.py`).*
+
+| Photodiode | Transimpedance $G$ | Commercial, low-noise setting (resistor $G$): $B$; $\Delta N$ | Commercial, high-speed setting (resistor $G/100$, then ×100): $B$; $\Delta N$ | Best op amp held to $B$ | Best composite held to $B$ | Quietest design of the sweep: $f_{-3\,\mathrm{dB}}$; $\Delta N$ | Fastest design of the sweep: $f_{-3\,\mathrm{dB}}$; $\Delta N$ |
+|---|---|---|---|---|---|---|---|
+| G12180-010A, 55 pF | 10 kΩ | 500 kHz; 5.4 dB | – | OPA818, 0.3 dB, with a filter | BF862, 0.1 dB | BF862 composite: 3.54 MHz; 1.3 dB | OPA955: 58.8 MHz; 17.8 dB |
+| G12180-010A, 55 pF | 100 kΩ | 400 kHz; 3.2 dB | 500 kHz; 30.3 dB | OPA818, 1.0 dB | BF862, 0.2 dB | BF862 composite: 1.14 MHz; 1.2 dB | OPA955: 18.8 MHz; 18.0 dB |
+| G12180-010A, 55 pF | 1 MΩ | 200 kHz; 4.6 dB | 500 kHz; 23.5 dB | OPA818, 1.9 dB | BF862, 0.5 dB | BF862 composite: 366 kHz; 1.3 dB | OPA818: 2.16 MHz; 17.7 dB |
+| G12180-010A, 55 pF | 10 MΩ | 50 kHz; 3.4 dB | 400 kHz; 22.7 dB | OPA818, 1.6 dB | LSK170, 0.8 dB | BF862 composite: 116 kHz; 1.7 dB | LTC6268-10: 163 kHz; 12.2 dB |
+| G12180-010A, 55 pF | 100 MΩ | 7 kHz; 0.6 dB | 200 kHz; 22.1 dB | OPA818, 0.7 dB | IF3601, 1.0 dB | OPA818: 15.8 kHz; 1.6 dB | OPA827: 22.5 kHz; 4.5 dB |
+| G12180-010A, 55 pF | 1 GΩ | 1.1 kHz; 0.1 dB | 50 kHz; 14.2 dB | OPA828, 0.1 dB | IF3601, 0.9 dB | OPA828: 1.65 kHz; 0.1 dB | ADA4530-1: 2.25 kHz; 1.6 dB |
+| G12180-050A, 1 nF | 10 kΩ | 500 kHz; 15.7 dB | – | OPA211, 7.3 dB | IF3601, 2.4 dB | IF3601 composite: 730 kHz; 4.1 dB | OPA855: 12.1 MHz; 30.7 dB |
+| G12180-050A, 1 nF | 100 kΩ | 400 kHz; 23.1 dB | 500 kHz; 31.9 dB | OPA818, 17.8 dB | – | IF3601 composite: 228 kHz; 4.0 dB | LTC6268-10: 2.68 MHz; 39.4 dB |
+| G12180-050A, 1 nF | 1 MΩ | 200 kHz; 26.5 dB | 500 kHz; 35.0 dB | OPA818, 21.4 dB | – | IF3601 composite: 73 kHz; 3.7 dB | LTC6268-10: 858 kHz; 39.1 dB |
+| G12180-050A, 1 nF | 10 MΩ | 50 kHz; 21.1 dB | 400 kHz; 39.2 dB | LTC6268-10, 25.8 dB | – | IF3601 composite: 23.3 kHz; 2.1 dB | LTC6268-10: 213 kHz; 35.0 dB |
+| G12180-050A, 1 nF | 100 MΩ | 7 kHz; 6.9 dB | 200 kHz; 35.0 dB | OPA1656, 5.6 dB | IF3601, 0.4 dB | IF3601 composite: 7.37 kHz; 0.4 dB | LTC6268-10: 16 kHz; 22.3 dB |
+| G12180-050A, 1 nF | 1 GΩ | 1.1 kHz; 0.4 dB | 50 kHz; 23.2 dB | ADA4625-1, 0.3 dB | IF3601, 0.1 dB | IF3601 composite: 2.23 kHz; 0.1 dB | IF3601 composite: 2.23 kHz; 0.1 dB |
+
+![Figure A.2](figures/fig_commercial_benchmark.png)
+
+*Figure A.2. The sweep's designs against the variable-gain commercial amplifier of Section 6.10, on the 20-pF and 380-pF photodiodes (Table 6.9). At each transimpedance $G$ this note's designs and the low-noise setting use a feedback resistor $G$; the high-speed setting uses $G/100$ followed by a second stage with a gain of 100, which is faster but carries that resistor's ten times larger noise current, 19.5–30.3 dB above the floor on the 20-pF photodiode (Table 6.9), and panel (b) does not draw it. (a) The −3 dB bandwidth against the transimpedance: the commercial amplifier's in its two settings, from its datasheet [D36], and the sweep's quietest and fastest designs at their own bandwidths. (b) The excess noise $\Delta N$ of Eq. (16) at the commercial amplifier's low-noise bandwidth: its own, from Eq. (30c), and that of the sweep's best op amp and best discrete-JFET composite held to the same bandwidth by a larger $C_F$. At 10 kΩ on the 380-pF photodiode the best op amp is the preproduction OPA955; the best in production, OPA818, has 4.2 dB (Table 6.9). `hg_commercial_benchmark.py`.*
+
+![Figure A.3](figures/fig_recommendation_map.png)
+
+*Figure A.3. Table 6.10 as two maps, for each transimpedance $G$ and photodiode capacitance $C_D$ (E6 steps from 1 pF to 1 nF, shunt resistance well above $R_F$), with every excess noise $\Delta N$ taken over the commercial amplifier's bandwidth $B$. (a) The excess noise of the recommended design, or of the commercial amplifier where it is the recommendation, on a square-root colour scale, so that the many designs within 0–5 dB stay apart. (b) The commercial amplifier's $\Delta N$ in its low-noise setting minus that of the recommended design: red where the recommended design is quieter, blue where the commercial amplifier is, near white where they are equal; where the commercial amplifier is recommended, it is set against the quietest design. Each run of capacitances with the same recommendation carries its name, a composite under the name of its JFET, written vertically where the run is too narrow; black lines separate the runs, and 'comm.' marks the commercial amplifier. `hg_recommendation.py`.*
+
+### A.11 The recommended designs in SPICE
+
+Table 6.10 recommends a design for every transimpedance and photodiode capacitance from the model of this note. Table A.11 is its look-up table in SPICE: for each case the design, its feedback capacitance and how its band is set, and the bandwidth, phase margin and excess noise that the manufacturer's model gives, beside the note's model. Section 6.10 discusses the differences.
+
+*Table A.11. The look-up table of Table 6.10 in SPICE: for each transimpedance $G$ and photodiode capacitance $C_D$, the recommended design simulated with its manufacturer's model, at the note's $C_F$, with 1 pF of stray capacitance and no shunt resistance; where the commercial amplifier is recommended, the quietest design, on which that verdict rests. "(filter)": the design keeps its own $C_F$ and a low-pass filter at $B$ follows it. $f_{-3\,\mathrm{dB}}$ is that of the transimpedance, the phase margin that of the loop gain at the amplifier's output (Middlebrook's double injection), and $\Delta N$ the excess noise of Eq. (16) over [1 Hz, $B$] against $4k_BT/R_F$. Texas Instruments' models run in ngspice; LTC6268-10 and the discrete-JFET composites (Linear Systems' LSBF862 for BF862 and LSK170A for LSK170, InterFET's IF3601-M for IF3601 [D37], with the 50 MHz of gain–bandwidth the sweep assumes) run in LTspice. Where SPICE finds the recommended design unstable or a near-equal design clearly quieter, the row shows the design that replaces it (Section 6.10). Every netlist is in `spice/lut/`, one folder per case. A remark flags a $\Delta N$ more than 1 dB from the model's, a phase margin below 45°, peaking above 1 dB, a bandwidth short of $B$ or a changed verdict against the commercial amplifier. `hg_spice_lut.py`.*
+
+| Transimpedance $G$ ($B$) | $C_D$ | Simulated design (band set by) | $C_F$ | $f_{-3\,\mathrm{dB}}$: model; SPICE | Peaking; phase margin (SPICE) | $\Delta N$: model; SPICE | Commercial amplifier, $\Delta N$ | Remark |
+|---|---|---|---|---|---|---|---|---|
+| 10 kΩ (500 kHz) | 1 pF | OPA818 (filter) | 0.211 pF | 104 MHz; 111 MHz | 0.1 dB; 56° | 0.2; 0.2 dB | 5.1 dB | – |
+|  | 1.5 pF | OPA818 (filter) | 0.224 pF | 98 MHz; 104 MHz | 0.1 dB; 57° | 0.2; 0.2 dB | 5.1 dB | – |
+|  | 2.2 pF | OPA818 (filter) | 0.238 pF | 92.2 MHz; 97.5 MHz | 0.1 dB; 57° | 0.2; 0.2 dB | 5.1 dB | – |
+|  | 3.3 pF | OPA818 (filter) | 0.258 pF | 85 MHz; 89.5 MHz | 0.1 dB; 57° | 0.2; 0.2 dB | 5.1 dB | – |
+|  | 4.7 pF | OPA818 (filter) | 0.286 pF | 76.7 MHz; 80.7 MHz | 0.1 dB; 58° | 0.2; 0.2 dB | 5.1 dB | – |
+|  | 6.8 pF | OPA818 (filter) | 0.323 pF | 68.6 MHz; 71.3 MHz | 0.1 dB; 59° | 0.2; 0.2 dB | 5.2 dB | – |
+|  | 10 pF | OPA818 (filter) | 0.372 pF | 59.5 MHz; 61.7 MHz | 0.1 dB; 59° | 0.2; 0.2 dB | 5.2 dB | – |
+|  | 15 pF | OPA818 (filter) | 0.428 pF | 51.6 MHz; 53.3 MHz | 0.1 dB; 59° | 0.2; 0.2 dB | 5.2 dB | – |
+|  | 22 pF | OPA818 (filter) | 0.503 pF | 44.3 MHz; 45.2 MHz | 0.1 dB; 60° | 0.2; 0.2 dB | 5.2 dB | – |
+|  | 33 pF | OPA818 (filter) | 0.604 pF | 36.8 MHz; 37.6 MHz | 0.1 dB; 60° | 0.2; 0.2 dB | 5.3 dB | – |
+|  | 47 pF | OPA818 (filter) | 0.709 pF | 31.3 MHz; 31.9 MHz | 0.1 dB; 60° | 0.3; 0.3 dB | 5.4 dB | – |
+|  | 68 pF | BF862 composite | 32.9 pF | 495 kHz; 498 kHz | 0.0 dB; 78° | 0.1; 0.1 dB | 5.5 dB | – |
+|  | 100 pF | BF862 composite | 33.2 pF | 500 kHz; 499 kHz | 0.0 dB; 80° | 0.1; 0.1 dB | 5.8 dB | – |
+|  | 150 pF | BF862 composite | 33.7 pF | 500 kHz; 501 kHz | 0.0 dB; 81° | 0.2; 0.2 dB | 6.4 dB | – |
+|  | 220 pF | BF862 composite | 34.3 pF | 495 kHz; 504 kHz | 0.0 dB; 81° | 0.4; 0.3 dB | 7.3 dB | – |
+|  | 330 pF | BF862 composite | 35.2 pF | 500 kHz; 508 kHz | 0.0 dB; 80° | 0.7; 0.5 dB | 8.8 dB | – |
+|  | 470 pF | BF862 composite | 36.3 pF | 500 kHz; 512 kHz | 0.0 dB; 79° | 1.3; 0.9 dB | 10.6 dB | – |
+|  | 680 pF | BF862 composite | 37.7 pF | 495 kHz; 516 kHz | 0.0 dB; 77° | 2.2; 1.7 dB | 12.9 dB | replaces the IF3601 composite, which SPICE finds unstable: phase margin 4°, 13 dB of peaking |
+|  | 1 nF | BF862 composite | 39.6 pF | 500 kHz; 520 kHz | 0.0 dB; 75° | 3.8; 3.0 dB | 15.8 dB | replaces the IF3601 composite, which SPICE finds unstable: phase margin 5°, 13 dB of peaking |
+| 100 kΩ (400 kHz) | 1 pF | OPA818 (filter) | 0.1 pF | 20.6 MHz; 20.7 MHz | 0.0 dB; 73° | 0.1; 0.1 dB | 1.0 dB | – |
+|  | 1.5 pF | OPA818 (filter) | 0.1 pF | 21 MHz; 21.2 MHz | 0.0 dB; 72° | 0.1; 0.1 dB | 1.0 dB | – |
+|  | 2.2 pF | OPA818 (filter) | 0.1 pF | 21.7 MHz; 21.8 MHz | 0.0 dB; 70° | 0.1; 0.1 dB | 1.0 dB | – |
+|  | 3.3 pF | OPA818 (filter) | 0.1 pF | 22.1 MHz; 22.4 MHz | 0.0 dB; 68° | 0.1; 0.1 dB | 1.0 dB | – |
+|  | 4.7 pF | OPA818 (filter) | 0.1 pF | 22.4 MHz; 22.7 MHz | 0.0 dB; 65° | 0.1; 0.1 dB | 1.0 dB | – |
+|  | 6.8 pF | OPA818 (filter) | 0.102 pF | 21.9 MHz; 22.1 MHz | 0.1 dB; 61° | 0.1; 0.1 dB | 1.1 dB | – |
+|  | 10 pF | OPA818 (filter) | 0.118 pF | 19 MHz; 19.2 MHz | 0.1 dB; 62° | 0.1; 0.1 dB | 1.2 dB | – |
+|  | 15 pF | OPA818 (filter) | 0.135 pF | 16.5 MHz; 16.6 MHz | 0.1 dB; 61° | 0.1; 0.2 dB | 1.3 dB | – |
+|  | 22 pF | BF862 composite | 4.24 pF | 404 kHz; 405 kHz | 0.0 dB; 82° | 0.1; 0.0 dB | 1.5 dB | – |
+|  | 33 pF | BF862 composite | 4.31 pF | 400 kHz; 407 kHz | 0.0 dB; 82° | 0.1; 0.1 dB | 2.0 dB | – |
+|  | 47 pF | BF862 composite | 4.4 pF | 400 kHz; 410 kHz | 0.0 dB; 81° | 0.2; 0.1 dB | 2.7 dB | – |
+|  | 68 pF | BF862 composite | 4.53 pF | 400 kHz; 413 kHz | 0.0 dB; 79° | 0.3; 0.2 dB | 3.9 dB | – |
+|  | 100 pF | BF862 composite | 4.71 pF | 400 kHz; 417 kHz | 0.0 dB; 77° | 0.5; 0.3 dB | 5.6 dB | – |
+|  | 150 pF | BF862 composite | 4.94 pF | 400 kHz; 419 kHz | 0.0 dB; 74° | 0.9; 0.6 dB | 8.1 dB | – |
+|  | 220 pF | BF862 composite | 5.2 pF | 400 kHz; 418 kHz | 0.0 dB; 71° | 1.7; 1.2 dB | 10.8 dB | – |
+|  | 330 pF | BF862 composite | 5.47 pF | 400 kHz; 409 kHz | 0.0 dB; 67° | 3.0; 2.3 dB | 13.9 dB | – |
+|  | 470 pF | BF862 composite | 5.6 pF | 404 kHz; 396 kHz | 0.2 dB; 61° | 4.8; 3.7 dB | 16.8 dB | SPICE 1.0 dB quieter than the model (the LSBF862 card, Section 9.5) |
+|  | 680 pF | OPA818 | 4.06 pF | 404 kHz; 402 kHz | 0.0 dB; 88° | 14.7; 14.9 dB | 19.9 dB | – |
+|  | 1 nF | OPA818 | 4.1 pF | 404 kHz; 403 kHz | 0.0 dB; 87° | 18.0; 18.2 dB | 23.2 dB | – |
+| 1 MΩ (200 kHz) | 1 pF | OPA818 (filter) | 0.1 pF | 1.65 MHz; 1.63 MHz | 0.0 dB; 86° | 0.1; 0.2 dB | 0.2 dB | – |
+|  | 1.5 pF | OPA818 | 0.796 pF | 202 kHz; 200 kHz | 0.0 dB; 66° | 0.1; 0.2 dB | 0.2 dB | – |
+|  | 2.2 pF | OPA818 | 0.796 pF | 200 kHz; 200 kHz | 0.0 dB; 70° | 0.1; 0.2 dB | 0.2 dB | – |
+|  | 3.3 pF | OPA818 | 0.796 pF | 202 kHz; 200 kHz | 0.0 dB; 73° | 0.1; 0.2 dB | 0.3 dB | – |
+|  | 4.7 pF | OPA818 | 0.796 pF | 202 kHz; 200 kHz | 0.0 dB; 76° | 0.1; 0.3 dB | 0.3 dB | – |
+|  | 6.8 pF | OPA818 | 0.797 pF | 202 kHz; 200 kHz | 0.0 dB; 79° | 0.2; 0.3 dB | 0.4 dB | – |
+|  | 10 pF | OPA818 | 0.797 pF | 202 kHz; 200 kHz | 0.0 dB; 82° | 0.2; 0.3 dB | 0.6 dB | – |
+|  | 15 pF | OPA818 | 0.797 pF | 200 kHz; 200 kHz | 0.0 dB; 84° | 0.3; 0.5 dB | 1.0 dB | – |
+|  | 22 pF | BF862 composite | 0.914 pF | 202 kHz; 206 kHz | 0.0 dB; 80° | 0.2; 0.1 dB | 1.5 dB | – |
+|  | 33 pF | BF862 composite | 0.944 pF | 202 kHz; 207 kHz | 0.0 dB; 78° | 0.3; 0.1 dB | 2.5 dB | – |
+|  | 47 pF | BF862 composite | 0.978 pF | 202 kHz; 209 kHz | 0.0 dB; 76° | 0.4; 0.2 dB | 3.9 dB | – |
+|  | 68 pF | BF862 composite | 1.02 pF | 200 kHz; 209 kHz | 0.0 dB; 73° | 0.6; 0.4 dB | 5.8 dB | – |
+|  | 100 pF | BF862 composite | 1.07 pF | 202 kHz; 207 kHz | 0.0 dB; 69° | 1.1; 0.7 dB | 8.3 dB | – |
+|  | 150 pF | BF862 composite | 1.11 pF | 200 kHz; 202 kHz | 0.0 dB; 64° | 2.0; 1.4 dB | 11.3 dB | – |
+|  | 220 pF | OPA818 | 0.807 pF | 202 kHz; 202 kHz | 0.0 dB; 88° | 9.6; 9.7 dB | 14.3 dB | – |
+|  | 330 pF | OPA818 | 0.812 pF | 200 kHz; 203 kHz | 0.0 dB; 88° | 12.7; 12.9 dB | 17.7 dB | – |
+|  | 470 pF | OPA818 | 0.818 pF | 202 kHz; 204 kHz | 0.0 dB; 87° | 15.7; 15.9 dB | 20.7 dB | – |
+|  | 680 pF | OPA818 | 0.826 pF | 202 kHz; 206 kHz | 0.0 dB; 86° | 18.8; 19.0 dB | 23.8 dB | – |
+|  | 1 nF | OPA818 | 0.839 pF | 202 kHz; 210 kHz | 0.0 dB; 85° | 22.1; 22.3 dB | 27.1 dB | – |
+| 10 MΩ (50 kHz) | 1 pF | OPA818 | 0.321 pF | 50 kHz; 49.5 kHz | 0.0 dB; 80° | 0.1; 0.1 dB | 0.6 dB | – |
+|  | 1.5 pF | OPA818 | 0.321 pF | 49.5 kHz; 49.5 kHz | 0.0 dB; 81° | 0.1; 0.1 dB | 0.6 dB | – |
+|  | 2.2 pF | OPA818 | 0.321 pF | 50 kHz; 49.5 kHz | 0.0 dB; 82° | 0.1; 0.1 dB | 0.6 dB | – |
+|  | 3.3 pF | OPA818 | 0.321 pF | 49.5 kHz; 49.5 kHz | 0.0 dB; 84° | 0.1; 0.2 dB | 0.6 dB | – |
+|  | 4.7 pF | OPA818 | 0.321 pF | 49.5 kHz; 49.5 kHz | 0.0 dB; 85° | 0.1; 0.2 dB | 0.6 dB | – |
+|  | 6.8 pF | OPA818 | 0.321 pF | 50 kHz; 49.6 kHz | 0.0 dB; 86° | 0.1; 0.2 dB | 0.7 dB | – |
+|  | 10 pF | OPA818 | 0.321 pF | 49.5 kHz; 49.6 kHz | 0.0 dB; 87° | 0.2; 0.2 dB | 0.8 dB | – |
+|  | 15 pF | OPA818 | 0.321 pF | 50 kHz; 49.6 kHz | 0.0 dB; 88° | 0.3; 0.3 dB | 1.0 dB | – |
+|  | 22 pF | OPA818 | 0.321 pF | 49.5 kHz; 49.6 kHz | 0.0 dB; 88° | 0.4; 0.5 dB | 1.3 dB | – |
+|  | 33 pF | OPA818 | 0.321 pF | 50 kHz; 49.7 kHz | 0.0 dB; 89° | 0.8; 0.8 dB | 2.0 dB | – |
+|  | 47 pF | BF862 composite | 0.371 pF | 50 kHz; 51.2 kHz | 0.0 dB; 80° | 0.9; 0.1 dB | 3.0 dB | replaces the LSK170 composite, whose $\Delta N$ is 1.3 dB in SPICE against 0.7 dB in the model |
+|  | 68 pF | BF862 composite | 0.385 pF | 49.5 kHz; 51.6 kHz | 0.0 dB; 78° | 1.1; 0.2 dB | 4.5 dB | replaces the LSK170 composite, whose $\Delta N$ is 1.9 dB in SPICE against 0.9 dB in the model |
+|  | 100 pF | BF862 composite | 0.403 pF | 49.5 kHz; 51.8 kHz | 0.0 dB; 75° | 1.3; 0.5 dB | 6.7 dB | replaces the LSK170 composite, whose $\Delta N$ is 2.9 dB in SPICE against 1.3 dB in the model |
+|  | 150 pF | BF862 composite | 0.425 pF | 50 kHz; 51.6 kHz | 0.0 dB; 71° | 1.9; 0.9 dB | 9.5 dB | replaces the LSK170 composite, whose $\Delta N$ is 4.4 dB in SPICE against 2.0 dB in the model |
+|  | 220 pF | BF862 composite | 0.445 pF | 49.5 kHz; 50.5 kHz | 0.0 dB; 67° | 2.7; 1.7 dB | 12.4 dB | – |
+|  | 330 pF | BF862 composite | 0.454 pF | 49.5 kHz; 48.6 kHz | 0.3 dB; 60° | 4.3; 3.2 dB | 15.7 dB | SPICE 1.1 dB quieter than the model (the LSBF862 card, Section 9.5) |
+|  | 470 pF | LTC6268-10; the commercial amplifier is recommended | 0.325 pF | 50 kHz; 49.5 kHz | 0.0 dB; 92° | 23.4; 24.0 dB | 18.7 dB | – |
+|  | 680 pF | LTC6268-10; the commercial amplifier is recommended | 0.327 pF | 50 kHz; 49.4 kHz | 0.0 dB; 91° | 26.6; 27.1 dB | 21.8 dB | – |
+|  | 1 nF | LTC6268-10; the commercial amplifier is recommended | 0.329 pF | 50 kHz; 49.4 kHz | 0.0 dB; 90° | 29.9; 30.5 dB | 25.1 dB | – |
+| 100 MΩ (7 kHz) | 1 pF | LTC6268-10 | 0.23 pF | 6.93 kHz; 6.93 kHz | 0.0 dB; 56° | 0.0; 0.0 dB | 0.1 dB | – |
+|  | 1.5 pF | LTC6268-10 | 0.23 pF | 7 kHz; 6.93 kHz | 0.0 dB; 61° | 0.0; 0.1 dB | 0.1 dB | – |
+|  | 2.2 pF | LTC6268-10 | 0.23 pF | 7 kHz; 6.93 kHz | 0.0 dB; 65° | 0.1; 0.1 dB | 0.1 dB | – |
+|  | 3.3 pF | LTC6268-10 | 0.23 pF | 7 kHz; 6.93 kHz | 0.0 dB; 70° | 0.1; 0.2 dB | 0.1 dB | – |
+|  | 4.7 pF | LTC6268-10 | 0.23 pF | 7 kHz; 6.93 kHz | 0.0 dB; 74° | 0.2; 0.2 dB | 0.1 dB | – |
+|  | 6.8 pF | LTC6268-10 | 0.23 pF | 7 kHz; 6.93 kHz | 0.0 dB; 78° | 0.3; 0.4 dB | 0.2 dB | – |
+|  | 10 pF | OPA828 | 0.234 pF | 7 kHz; 6.93 kHz | 0.0 dB; 89° | 0.2; 0.2 dB | 0.2 dB | – |
+|  | 15 pF | OPA828 | 0.234 pF | 7 kHz; 6.93 kHz | 0.0 dB; 89° | 0.3; 0.3 dB | 0.2 dB | – |
+|  | 22 pF | OPA828 | 0.235 pF | 7 kHz; 6.93 kHz | 0.0 dB; 88° | 0.4; 0.4 dB | 0.3 dB | – |
+|  | 33 pF | OPA828 | 0.237 pF | 6.93 kHz; 6.93 kHz | 0.0 dB; 88° | 0.6; 0.6 dB | 0.5 dB | – |
+|  | 47 pF | OPA828 | 0.239 pF | 6.93 kHz; 6.93 kHz | 0.0 dB; 88° | 1.0; 1.0 dB | 0.8 dB | – |
+|  | 68 pF | OPA828 | 0.242 pF | 6.93 kHz; 6.93 kHz | 0.0 dB; 87° | 1.6; 1.6 dB | 1.3 dB | – |
+|  | 100 pF | IF3601 composite | 0.302 pF | 6.93 kHz; 6.63 kHz | 0.0 dB; 75° | 1.8; 0.5 dB | 2.4 dB | SPICE 1.3 dB quieter than the model (the card's gate current and input capacitance, Section 6.10) |
+|  | 150 pF | IF3601 composite | 0.305 pF | 6.93 kHz; 6.66 kHz | 0.0 dB; 74° | 1.9; 0.6 dB | 4.0 dB | SPICE 1.3 dB quieter than the model (the card's gate current and input capacitance, Section 6.10) |
+|  | 220 pF | IF3601 composite | 0.308 pF | 7 kHz; 6.7 kHz | 0.0 dB; 74° | 2.1; 0.7 dB | 6.2 dB | SPICE 1.4 dB quieter than the model (the card's gate current and input capacitance, Section 6.10) |
+|  | 330 pF | IF3601 composite | 0.312 pF | 6.93 kHz; 6.76 kHz | 0.0 dB; 73° | 2.3; 0.9 dB | 9.1 dB | SPICE 1.4 dB quieter than the model (the card's gate current and input capacitance, Section 6.10) |
+|  | 470 pF | IF3601 composite | 0.317 pF | 6.93 kHz; 6.83 kHz | 0.0 dB; 71° | 2.7; 1.3 dB | 11.8 dB | SPICE 1.4 dB quieter than the model (the card's gate current and input capacitance, Section 6.10) |
+|  | 680 pF | IF3601 composite | 0.321 pF | 6.93 kHz; 6.92 kHz | 0.0 dB; 69° | 3.2; 1.8 dB | 14.8 dB | SPICE 1.4 dB quieter than the model (the card's gate current and input capacitance, Section 6.10) |
+|  | 1 nF | IF3601 composite | 0.323 pF | 7 kHz; 7.03 kHz | 0.0 dB; 65° | 4.1; 2.7 dB | 18.1 dB | SPICE 1.5 dB quieter than the model (the card's gate current and input capacitance, Section 6.10) |
+| 1 GΩ (1.1 kHz) | 1 pF | OPA928 | 0.15 pF | 1.11 kHz; 1.1 kHz | 0.0 dB; 88° | 0.1; 0.1 dB | 0.5 dB | – |
+|  | 1.5 pF | OPA928 | 0.15 pF | 1.1 kHz; 1.1 kHz | 0.0 dB; 88° | 0.1; 0.1 dB | 0.5 dB | – |
+|  | 2.2 pF | OPA928 | 0.15 pF | 1.11 kHz; 1.1 kHz | 0.0 dB; 88° | 0.2; 0.1 dB | 0.5 dB | – |
+|  | 3.3 pF | OPA928 | 0.151 pF | 1.1 kHz; 1.1 kHz | 0.0 dB; 88° | 0.2; 0.2 dB | 0.5 dB | – |
+|  | 4.7 pF | OPA928 | 0.151 pF | 1.11 kHz; 1.1 kHz | 0.0 dB; 88° | 0.2; 0.2 dB | 0.5 dB | – |
+|  | 6.8 pF | OPA928 | 0.152 pF | 1.1 kHz; 1.1 kHz | 0.0 dB; 87° | 0.3; 0.3 dB | 0.5 dB | – |
+|  | 10 pF | OPA928 | 0.153 pF | 1.11 kHz; 1.1 kHz | 0.0 dB; 87° | 0.4; 0.4 dB | 0.5 dB | – |
+|  | 15 pF | OPA320 | 0.147 pF | 1.1 kHz; 1.1 kHz | 0.0 dB; 89° | 0.3; 0.3 dB | 0.5 dB | – |
+|  | 22 pF | OPA320 | 0.147 pF | 1.1 kHz; 1.1 kHz | 0.0 dB; 89° | 0.4; 0.5 dB | 0.5 dB | – |
+|  | 33 pF | OPA320 | 0.148 pF | 1.11 kHz; 1.09 kHz | 0.0 dB; 89° | 0.6; 0.7 dB | 0.6 dB | – |
+|  | 47 pF | OPA140 | 0.151 pF | 1.1 kHz; 1.1 kHz | 0.0 dB; 87° | 0.6; 0.6 dB | 0.7 dB | – |
+|  | 68 pF | OPA140 | 0.153 pF | 1.1 kHz; 1.1 kHz | 0.0 dB; 87° | 0.9; 0.9 dB | 0.8 dB | – |
+|  | 100 pF | OPA828 | 0.148 pF | 1.1 kHz; 1.1 kHz | 0.0 dB; 89° | 1.2; 1.1 dB | 1.1 dB | – |
+|  | 150 pF | OPA828 | 0.149 pF | 1.11 kHz; 1.1 kHz | 0.0 dB; 88° | 1.9; 1.8 dB | 1.7 dB | – |
+|  | 220 pF | OPA828 | 0.151 pF | 1.11 kHz; 1.1 kHz | 0.0 dB; 88° | 3.0; 2.9 dB | 2.8 dB | – |
+|  | 330 pF | OPA828 | 0.153 pF | 1.1 kHz; 1.1 kHz | 0.0 dB; 87° | 4.8; 4.7 dB | 4.6 dB | – |
+|  | 470 pF | IF3601 composite | 0.166 pF | 1.1 kHz; 1.08 kHz | 0.0 dB; 82° | 4.9; 1.0 dB | 6.6 dB | SPICE 4.0 dB quieter than the model (the card's gate current and input capacitance, Section 6.10) |
+|  | 680 pF | IF3601 composite | 0.169 pF | 1.1 kHz; 1.08 kHz | 0.0 dB; 82° | 5.0; 1.1 dB | 9.2 dB | SPICE 3.9 dB quieter than the model (the card's gate current and input capacitance, Section 6.10) |
+|  | 1 nF | IF3601 composite | 0.173 pF | 1.1 kHz; 1.09 kHz | 0.0 dB; 80° | 5.2; 1.4 dB | 12.2 dB | SPICE 3.8 dB quieter than the model (the card's gate current and input capacitance, Section 6.10) |
+
 ---

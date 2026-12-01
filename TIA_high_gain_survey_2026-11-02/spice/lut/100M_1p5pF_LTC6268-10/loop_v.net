@@ -1,0 +1,17 @@
+* 100M_1p5pF_LTC6268-10: LTC6268-10, R_F = 1e+08, C_F = 0.2297 pF, C_D = 1.5 pF
+* model: LTspice library LTC2.lib, subcircuit LTC6268-10
+.lib LTC2.lib
+.temp 25
+.options plotwinsize=0 numdgt=15
+VCC vcc 0 2.5
+VEE vee 0 -2.5
+XU1 0 inm oa vcc vee vcc LTC6268-10
+Vinj fb oa 0 AC 1
+Iinj 0 fb 0 AC 0
+RF fb inm 1e+08
+CF fb inm 2.29667e-13
+CX inm 0 2.5e-12
+RL oa 0 10000
+Iph 0 inm 0 AC 0
+.ac dec 40 1 3e+10
+.end

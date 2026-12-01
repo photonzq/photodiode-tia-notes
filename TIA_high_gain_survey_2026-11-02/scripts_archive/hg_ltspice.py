@@ -15,7 +15,9 @@ Usage:  python hg_ltspice.py <check> [<check> ...]
            100 pA-10 mA, against Eqs. (31), (33) and (35) of the note.
 
 The LTspice executable is found at the default per-user install location or from the
-LTSPICE environment variable.  Decks and raw files go to spice/runs/lt_<check>/<case>/,
+LTSPICE environment variable.  The runs of the note used LTspice 26.1.1 for Windows, which
+writes its ASCII .raw and .log files as 8-bit text; parse_raw also reads the UTF-16 form.
+Appendix B.3 of the note describes the whole procedure.  Decks and raw files go to spice/runs/lt_<check>/<case>/,
 summaries to spice/results/lt_<check>.json.
 """
 from __future__ import annotations

@@ -1,0 +1,27 @@
+* 1G_10pF_OPA928: OPA928, R_F = 1e+09, C_F = 0.1535 pF, C_D = 10 pF
+* model: TI SBOMCC0, OPA928 PSpice Model (Rev. A)
+.include ../_models/OPAx928.LIB
+.temp 25
+VCC vcc 0 DC 15
+VEE vee 0 DC -15
+RG1 grd1 0 1MEG
+RG2 grd2 0 1MEG
+XU1 0 inm vcc vee oa grd1 grd2 OPAX928
+Vinj fb oa DC 0 AC 1
+Iinj 0 fb DC 0 AC 0
+RF fb inm 1e+09
+CF fb inm 1.53464e-13
+CX inm 0 1.1e-11
+RL oa 0 10000
+Iph 0 inm DC 0 AC 0
+.control
+set wr_singlescale
+set wr_vecnames
+ac dec 40 1 3e+10
+wrdata vinj.txt real(v(oa)) imag(v(oa)) real(v(fb)) imag(v(fb))
+alter @vinj[acmag] = 0
+alter @iinj[acmag] = 1
+ac dec 40 1 3e+10
+wrdata iinj.txt real(i(vinj)) imag(i(vinj))
+.endc
+.end

@@ -1,0 +1,145 @@
+{
+ "about": "Checks behind the IF3601 composite's rows of the SPICE look-up table: LTspice's gate shot noise (gate), the analytic split of SPICE minus model (split), the cascode's C_GD at 10 kOhm (cascode); written by scripts_archive/hg_if3601_checks.py",
+ "gate": {
+  "v_gs_V": -0.423831446319481,
+  "v_ds_V": 2.9238314463194808,
+  "i_g_from_drop_A": 8.609400154080404e-12,
+  "i_g_formula_A": 8.564996443527439e-12,
+  "is_25C_A": 1.7933119580511475e-12,
+  "i_g_from_noise_A": 8.564314639762023e-12,
+  "f_Hz": 0.01,
+  "onoise_V": 1.656595593501977e-08,
+  "shot_times_R_V": 1.6609503159109622e-08,
+  "ratio": 0.9973781741890355
+ },
+ "split": [
+  {
+   "case": "100M_100pF_IF3601-composite",
+   "stored_model_dN_dB": 1.7726845941702793,
+   "model_dN_dB": 1.7908232781624913,
+   "with_card_i_n_dB": 1.2465878506027246,
+   "with_card_i_n_c_in_dB": 0.4908374041518664,
+   "with_card_all_dB": 0.45524648492817293,
+   "spice_dN_dB": 0.5032477372570394
+  },
+  {
+   "case": "100M_150pF_IF3601-composite",
+   "stored_model_dN_dB": 1.8847819779731567,
+   "model_dN_dB": 1.9047004197468302,
+   "with_card_i_n_dB": 1.3754447344653449,
+   "with_card_i_n_c_in_dB": 0.5807786478585432,
+   "with_card_all_dB": 0.5379505361533375,
+   "spice_dN_dB": 0.5859729991832843
+  },
+  {
+   "case": "100M_220pF_IF3601-composite",
+   "stored_model_dN_dB": 2.070424034182978,
+   "model_dN_dB": 2.070153554608803,
+   "with_card_i_n_dB": 1.561886854871659,
+   "with_card_i_n_c_in_dB": 0.7185075295724276,
+   "with_card_all_dB": 0.6648609462782528,
+   "spice_dN_dB": 0.7128693237358043
+  },
+  {
+   "case": "100M_330pF_IF3601-composite",
+   "stored_model_dN_dB": 2.3158327481313714,
+   "model_dN_dB": 2.342176474154288,
+   "with_card_i_n_dB": 1.8665243771611908,
+   "with_card_i_n_c_in_dB": 0.9596884072665284,
+   "with_card_all_dB": 0.887843704928401,
+   "spice_dN_dB": 0.9357368554065473
+  },
+  {
+   "case": "100M_470pF_IF3601-composite",
+   "stored_model_dN_dB": 2.6735280197342117,
+   "model_dN_dB": 2.7047338018419724,
+   "with_card_i_n_dB": 2.269156783228528,
+   "with_card_i_n_c_in_dB": 1.3028302327232675,
+   "with_card_all_dB": 1.2066565216587413,
+   "spice_dN_dB": 1.2542658256415795
+  },
+  {
+   "case": "100M_680pF_IF3601-composite",
+   "stored_model_dN_dB": 3.2321510843548134,
+   "model_dN_dB": 3.2701834257259326,
+   "with_card_i_n_dB": 2.8901824846774886,
+   "with_card_i_n_c_in_dB": 1.8721871740295821,
+   "with_card_all_dB": 1.7393988113062375,
+   "spice_dN_dB": 1.7863774181810452
+  },
+  {
+   "case": "100M_1000pF_IF3601-composite",
+   "stored_model_dN_dB": 4.149795596404383,
+   "model_dN_dB": 4.149229761804465,
+   "with_card_i_n_dB": 3.841393760211935,
+   "with_card_i_n_c_in_dB": 2.8067674165288055,
+   "with_card_all_dB": 2.6228577052369855,
+   "spice_dN_dB": 2.668639521235981
+  },
+  {
+   "case": "1G_470pF_IF3601-composite",
+   "stored_model_dN_dB": 4.927390243923905,
+   "model_dN_dB": 4.929041444405246,
+   "with_card_i_n_dB": 1.2453893365673867,
+   "with_card_i_n_c_in_dB": 0.9655866232597388,
+   "with_card_all_dB": 0.9401172334481214,
+   "spice_dN_dB": 0.9527909005004838
+  },
+  {
+   "case": "1G_680pF_IF3601-composite",
+   "stored_model_dN_dB": 5.015303903019616,
+   "model_dN_dB": 5.017548387862394,
+   "with_card_i_n_dB": 1.449345896947162,
+   "with_card_i_n_c_in_dB": 1.1250781736419804,
+   "with_card_all_dB": 1.0865330479814426,
+   "spice_dN_dB": 1.1001862524741688
+  },
+  {
+   "case": "1G_1000pF_IF3601-composite",
+   "stored_model_dN_dB": 5.17237037420204,
+   "model_dN_dB": 5.175645188453917,
+   "with_card_i_n_dB": 1.8008873306947657,
+   "with_card_i_n_c_in_dB": 1.4208077513209163,
+   "with_card_all_dB": 1.359156325151526,
+   "spice_dN_dB": 1.3744449031643948
+  }
+ ],
+ "cascode": [
+  {
+   "case": "10k_680pF_IF3601-composite",
+   "cascode": "card",
+   "f3_Hz": 1065533.1126266546,
+   "f3_over_B": 2.131066225253309,
+   "peak_dB": 13.151031405590432,
+   "f_c_Hz": 870952.6187907589,
+   "pm_deg": 4.2889181808253625
+  },
+  {
+   "case": "10k_680pF_IF3601-composite",
+   "cascode": "J2_CGD_1p",
+   "f3_Hz": 484860.42449699267,
+   "f3_over_B": 0.9697208489939854,
+   "peak_dB": 0.0,
+   "f_c_Hz": 1701699.976115778,
+   "pm_deg": 73.87646520751366
+  },
+  {
+   "case": "10k_1000pF_IF3601-composite",
+   "cascode": "card",
+   "f3_Hz": 970412.7134007527,
+   "f3_over_B": 1.9408254268015055,
+   "peak_dB": 12.95419538479764,
+   "f_c_Hz": 782683.6293991238,
+   "pm_deg": 5.240844082024154
+  },
+  {
+   "case": "10k_1000pF_IF3601-composite",
+   "cascode": "J2_CGD_1p",
+   "f3_Hz": 488926.16687165684,
+   "f3_over_B": 0.9778523337433137,
+   "peak_dB": 0.0,
+   "f_c_Hz": 1406338.8250075676,
+   "pm_deg": 72.31882520785197
+  }
+ ]
+}

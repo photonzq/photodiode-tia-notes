@@ -1,0 +1,1650 @@
+{
+ "gains": [
+  {
+   "gain": 10000.0,
+   "low_noise": {
+    "gain_V_per_A": 10000.0,
+    "bw_Hz": 500000.0,
+    "rise_s": 7e-07,
+    "i_spot_A_per_rtHz": 2.3e-12,
+    "f_spot_Hz": 10000.0,
+    "i_int_A": 2.4e-09,
+    "offset_drift_A_per_C": 3e-09,
+    "gain_drift_percent_per_C": 0.008,
+    "max_input_A": 0.001,
+    "offset_compensation_A": 1e-05,
+    "z_in_dc_Ohm": 50.0,
+    "rf": 10000.0,
+    "setting": "low_noise"
+   },
+   "high_speed": null,
+   "sources": {
+    "S1336-18BK (Si 1.1 mm)": {
+     "c_d_pF": 20.0,
+     "r_sh_Ohm": 2000000000.0,
+     "quietest": {
+      "amp": "BF862 composite",
+      "f3_Hz": 4999816.552908922,
+      "dN_vs_detector_dB": 0.7189575950988037,
+      "cf_pF": 4.195725019428171
+     },
+     "quietest_op_amp": {
+      "amp": "OPA2156",
+      "f3_Hz": 3418842.042179462,
+      "dN_vs_detector_dB": 3.6412568204743216,
+      "cf_pF": 6.676692939187564
+     },
+     "fastest": {
+      "amp": "OPA955",
+      "f3_Hz": 94304817.5178036,
+      "dN_vs_detector_dB": 13.877914702779446,
+      "cf_pF": 0.2335721469090122
+     },
+     "band_Hz": 500000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 5.206094361921529,
+     "ours_at_band": {
+      "any": {
+       "amp": "BF862 composite",
+       "cf_pF": 32.46230956103068,
+       "f3_Hz": 495096.9666199798,
+       "dN_dB": 0.04080027984364168,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA818",
+       "cf_pF": 0.48329302385717526,
+       "f3_Hz": 500000.0,
+       "dN_dB": 0.18621832358715476,
+       "peak_dB": 0.09622490345742153,
+       "via": "filter",
+       "own_f3_Hz": 46101686.61060663
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 0.48329302385717526,
+       "f3_Hz": 500000.0,
+       "dN_dB": 0.18621832358715476,
+       "peak_dB": 0.09622490345742153,
+       "via": "filter",
+       "own_f3_Hz": 46101686.61060663
+      },
+      "composite": {
+       "amp": "BF862 composite",
+       "cf_pF": 32.46230956103068,
+       "f3_Hz": 495096.9666199798,
+       "dN_dB": 0.04080027984364168,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      }
+     }
+    },
+    "G12180-010A (InGaAs 1 mm)": {
+     "c_d_pF": 55.0,
+     "r_sh_Ohm": 125000000.0,
+     "quietest": {
+      "amp": "BF862 composite",
+      "f3_Hz": 3539043.1449150573,
+      "dN_vs_detector_dB": 1.3170258908804007,
+      "cf_pF": 6.035340185482205
+     },
+     "quietest_op_amp": {
+      "amp": "OPA211",
+      "f3_Hz": 3379689.1864370047,
+      "dN_vs_detector_dB": 5.237056868196621,
+      "cf_pF": 6.284136559286963
+     },
+     "fastest": {
+      "amp": "OPA955",
+      "f3_Hz": 58808574.8338127,
+      "dN_vs_detector_dB": 17.82798520815157,
+      "cf_pF": 0.37168534564041156
+     },
+     "band_Hz": 500000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 5.418482061293099,
+     "ours_at_band": {
+      "any": {
+       "amp": "BF862 composite",
+       "cf_pF": 32.794877937922905,
+       "f3_Hz": 500167.01125591394,
+       "dN_dB": 0.07345481117837141,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA818",
+       "cf_pF": 0.7690683028568885,
+       "f3_Hz": 500000.0,
+       "dN_dB": 0.2973953754397454,
+       "peak_dB": 0.08078691534444223,
+       "via": "filter",
+       "own_f3_Hz": 28852070.927376583
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 0.7690683028568885,
+       "f3_Hz": 500000.0,
+       "dN_dB": 0.2973953754397454,
+       "peak_dB": 0.08078691534444223,
+       "via": "filter",
+       "own_f3_Hz": 28852070.927376583
+      },
+      "composite": {
+       "amp": "BF862 composite",
+       "cf_pF": 32.794877937922905,
+       "f3_Hz": 500167.01125591394,
+       "dN_dB": 0.07345481117837141,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      }
+     }
+    },
+    "S1336-8BK (Si 5.8 mm)": {
+     "c_d_pF": 380.0,
+     "r_sh_Ohm": 400000000.0,
+     "quietest": {
+      "amp": "IF3601 composite",
+      "f3_Hz": 909112.3413693614,
+      "dN_vs_detector_dB": 3.0261243599497707,
+      "cf_pF": 24.320075132679474
+     },
+     "quietest_op_amp": {
+      "amp": "OPA211",
+      "f3_Hz": 1441147.7361756193,
+      "dN_vs_detector_dB": 7.837751815861136,
+      "cf_pF": 15.283067326587686
+     },
+     "fastest": {
+      "amp": "OPA955",
+      "f3_Hz": 22869370.291081138,
+      "dN_vs_detector_dB": 26.024499091108936,
+      "cf_pF": 0.9223851039358478
+     },
+     "band_Hz": 500000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 9.428989018766439,
+     "ours_at_band": {
+      "any": {
+       "amp": "BF862 composite",
+       "cf_pF": 35.57212803562125,
+       "f3_Hz": 500167.01125591394,
+       "dN_dB": 0.9308397307856792,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA955",
+       "cf_pF": 32.102849872285205,
+       "f3_Hz": 500167.01125591394,
+       "dN_dB": 1.508357009329605,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 32.20671896851936,
+       "f3_Hz": 500167.01125591394,
+       "dN_dB": 4.207506545066743,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "BF862 composite",
+       "cf_pF": 35.57212803562125,
+       "f3_Hz": 500167.01125591394,
+       "dN_dB": 0.9308397307856792,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      }
+     }
+    },
+    "G12180-050A (InGaAs 5 mm)": {
+     "c_d_pF": 1000.0000000000001,
+     "r_sh_Ohm": 6500000.0,
+     "quietest": {
+      "amp": "IF3601 composite",
+      "f3_Hz": 730422.8518448911,
+      "dN_vs_detector_dB": 4.120013872829233,
+      "cf_pF": 30.370793600692227
+     },
+     "quietest_op_amp": {
+      "amp": "OPA211",
+      "f3_Hz": 898701.1132645854,
+      "dN_vs_detector_dB": 10.464108749264003,
+      "cf_pF": 24.816289228368237
+     },
+     "fastest": {
+      "amp": "OPA855",
+      "f3_Hz": 12137497.392414028,
+      "dN_vs_detector_dB": 30.669550773109204,
+      "cf_pF": 1.6907141034735802
+     },
+     "band_Hz": 500000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 15.743744629249107,
+     "ours_at_band": {
+      "any": {
+       "amp": "IF3601 composite",
+       "cf_pF": 42.670954244232156,
+       "f3_Hz": 500167.01125591394,
+       "dN_dB": 2.4377354563331237,
+       "peak_dB": 1.928654933106574e-15,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA211",
+       "cf_pF": 40.17873936206223,
+       "f3_Hz": 500167.01125591394,
+       "dN_dB": 7.348561148136619,
+       "peak_dB": 1.928654933106574e-15,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA211",
+       "cf_pF": 40.17873936206223,
+       "f3_Hz": 500167.01125591394,
+       "dN_dB": 7.348561148136619,
+       "peak_dB": 1.928654933106574e-15,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "IF3601 composite",
+       "cf_pF": 42.670954244232156,
+       "f3_Hz": 500167.01125591394,
+       "dN_dB": 2.4377354563331237,
+       "peak_dB": 1.928654933106574e-15,
+       "via": "C_F"
+      }
+     }
+    }
+   },
+   "open_input": {
+    "amp": "BF862 composite",
+    "f3_Hz": 4610168.661060664,
+    "spot_A_per_rtHz": 1.2858005855649723e-12,
+    "i_full_band_A": 3.32489887980687e-09,
+    "i_in_band_flat_A": 2.7607814377106683e-09
+   }
+  },
+  {
+   "gain": 100000.0,
+   "low_noise": {
+    "gain_V_per_A": 100000.0,
+    "bw_Hz": 400000.0,
+    "rise_s": 9e-07,
+    "i_spot_A_per_rtHz": 4.5e-13,
+    "f_spot_Hz": 10000.0,
+    "i_int_A": 5e-10,
+    "offset_drift_A_per_C": 3e-10,
+    "gain_drift_percent_per_C": 0.008,
+    "max_input_A": 0.0001,
+    "offset_compensation_A": 1e-06,
+    "z_in_dc_Ohm": 50.0,
+    "rf": 100000.0,
+    "setting": "low_noise"
+   },
+   "high_speed": {
+    "gain_V_per_A": 100000.0,
+    "bw_Hz": 500000.0,
+    "rise_s": 7e-07,
+    "i_spot_A_per_rtHz": 1.3e-11,
+    "f_spot_Hz": 10000.0,
+    "i_int_A": 1.2e-08,
+    "offset_drift_A_per_C": 3e-08,
+    "gain_drift_percent_per_C": 0.008,
+    "max_input_A": 0.0001,
+    "offset_compensation_A": 0.0001,
+    "z_in_dc_Ohm": 50.0,
+    "rf": 1000.0,
+    "setting": "high_speed"
+   },
+   "sources": {
+    "S1336-18BK (Si 1.1 mm)": {
+     "c_d_pF": 20.0,
+     "r_sh_Ohm": 2000000000.0,
+     "quietest": {
+      "amp": "BF862 composite",
+      "f3_Hz": 1635812.4725853647,
+      "dN_vs_detector_dB": 0.6555105361652054,
+      "cf_pF": 1.3538761800225438
+     },
+     "quietest_op_amp": {
+      "amp": "ADA4625-1",
+      "f3_Hz": 878234.9823012342,
+      "dN_vs_detector_dB": 3.560349999672308,
+      "cf_pF": 2.4816289228368253
+     },
+     "fastest": {
+      "amp": "OPA855",
+      "f3_Hz": 21589512.58724947,
+      "dN_vs_detector_dB": 18.034638520122318,
+      "cf_pF": 0.1
+     },
+     "band_Hz": 400000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 1.4663384163300497,
+     "ours_at_band": {
+      "any": {
+       "amp": "BF862 composite",
+       "cf_pF": 4.22583397485165,
+       "f3_Hz": 399732.9158161811,
+       "dN_dB": 0.05867033682111043,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA818",
+       "cf_pF": 0.1528306732658769,
+       "f3_Hz": 400000.0,
+       "dN_dB": 0.1887821068891626,
+       "peak_dB": 0.09329587929343583,
+       "via": "filter",
+       "own_f3_Hz": 14578633.366480505
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 0.1528306732658769,
+       "f3_Hz": 400000.0,
+       "dN_dB": 0.1887821068891626,
+       "peak_dB": 0.09329587929343583,
+       "via": "filter",
+       "own_f3_Hz": 14578633.366480505
+      },
+      "composite": {
+       "amp": "BF862 composite",
+       "cf_pF": 4.22583397485165,
+       "f3_Hz": 399732.9158161811,
+       "dN_dB": 0.05867033682111043,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      }
+     },
+     "commercial_high_speed_dN_dB": 30.26930686176195
+    },
+    "G12180-010A (InGaAs 1 mm)": {
+     "c_d_pF": 55.0,
+     "r_sh_Ohm": 125000000.0,
+     "quietest": {
+      "amp": "BF862 composite",
+      "f3_Hz": 1144624.4767144264,
+      "dN_vs_detector_dB": 1.235313401721326,
+      "cf_pF": 1.9474830399087562
+     },
+     "quietest_op_amp": {
+      "amp": "ADA4625-1",
+      "f3_Hz": 643501.1696197164,
+      "dN_vs_detector_dB": 5.149445537272168,
+      "cf_pF": 3.428370261699625
+     },
+     "fastest": {
+      "amp": "OPA955",
+      "f3_Hz": 18802498.059285432,
+      "dN_vs_detector_dB": 18.015672183687027,
+      "cf_pF": 0.11062662143300739
+     },
+     "band_Hz": 400000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 3.1525491255771416,
+     "ours_at_band": {
+      "any": {
+       "amp": "BF862 composite",
+       "cf_pF": 4.454075843642084,
+       "f3_Hz": 399732.9158161811,
+       "dN_dB": 0.1915500993873835,
+       "peak_dB": 1.928654933106574e-15,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA818",
+       "cf_pF": 3.988690332025003,
+       "f3_Hz": 403826.3840906408,
+       "dN_dB": 0.961441263825481,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 3.988690332025003,
+       "f3_Hz": 403826.3840906408,
+       "dN_dB": 0.961441263825481,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "BF862 composite",
+       "cf_pF": 4.454075843642084,
+       "f3_Hz": 399732.9158161811,
+       "dN_dB": 0.1915500993873835,
+       "peak_dB": 1.928654933106574e-15,
+       "via": "C_F"
+      }
+     },
+     "commercial_high_speed_dN_dB": 30.29889709529815
+    },
+    "S1336-8BK (Si 5.8 mm)": {
+     "c_d_pF": 380.0,
+     "r_sh_Ohm": 400000000.0,
+     "quietest": {
+      "amp": "IF3601 composite",
+      "f3_Hz": 290664.8066642427,
+      "dN_vs_detector_dB": 3.007060127867839,
+      "cf_pF": 7.690683028568884
+     },
+     "quietest_op_amp": {
+      "amp": "ADA4625-1",
+      "f3_Hz": 284045.4936225371,
+      "dN_vs_detector_dB": 11.050390622549477,
+      "cf_pF": 7.847599703514611
+     },
+     "fastest": {
+      "amp": "LTC6268-10",
+      "f3_Hz": 4354384.595434279,
+      "dN_vs_detector_dB": 35.34754301125831,
+      "cf_pF": 0.5134832907437552
+     },
+     "band_Hz": 400000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 15.076402862792936,
+     "ours_at_band": {
+      "any": {
+       "amp": "BF862 composite",
+       "cf_pF": 5.54193857904858,
+       "f3_Hz": 399732.9158161811,
+       "dN_dB": 3.616802054662678,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA818",
+       "cf_pF": 4.027854522932789,
+       "f3_Hz": 399732.9158161811,
+       "dN_dB": 9.97840824708842,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 4.027854522932789,
+       "f3_Hz": 399732.9158161811,
+       "dN_dB": 9.97840824708842,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "BF862 composite",
+       "cf_pF": 5.54193857904858,
+       "f3_Hz": 399732.9158161811,
+       "dN_dB": 3.616802054662678,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      }
+     },
+     "commercial_high_speed_dN_dB": 30.734266228368988
+    },
+    "G12180-050A (InGaAs 5 mm)": {
+     "c_d_pF": 1000.0000000000001,
+     "r_sh_Ohm": 6500000.0,
+     "quietest": {
+      "amp": "IF3601 composite",
+      "f3_Hz": 228215.2711654472,
+      "dN_vs_detector_dB": 3.9573239908091757,
+      "cf_pF": 9.80004500627695
+     },
+     "quietest_op_amp": {
+      "amp": "OPA211",
+      "f3_Hz": 284045.4936225371,
+      "dN_vs_detector_dB": 14.197201304184832,
+      "cf_pF": 7.847599703514611
+     },
+     "fastest": {
+      "amp": "LTC6268-10",
+      "f3_Hz": 2684301.455969152,
+      "dN_vs_detector_dB": 39.40437614705718,
+      "cf_pF": 0.8337822234717891
+     },
+     "band_Hz": 400000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 23.146993766654916,
+     "ours_at_band": {
+      "any": {
+       "amp": "OPA818",
+       "cf_pF": 4.0994978435937925,
+       "f3_Hz": 399732.9158161811,
+       "dN_dB": 17.821919056975194,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA818",
+       "cf_pF": 4.0994978435937925,
+       "f3_Hz": 399732.9158161811,
+       "dN_dB": 17.821919056975194,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 4.0994978435937925,
+       "f3_Hz": 399732.9158161811,
+       "dN_dB": 17.821919056975194,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": null
+     },
+     "commercial_high_speed_dN_dB": 31.93755265185574
+    }
+   },
+   "open_input": {
+    "amp": "BF862 composite",
+    "f3_Hz": 1472792.5983649162,
+    "spot_A_per_rtHz": 4.0625253609137216e-13,
+    "i_full_band_A": 5.911064933226007e-10,
+    "i_in_band_flat_A": 4.930226612429152e-10
+   }
+  },
+  {
+   "gain": 1000000.0,
+   "low_noise": {
+    "gain_V_per_A": 1000000.0,
+    "bw_Hz": 200000.0,
+    "rise_s": 1.8e-06,
+    "i_spot_A_per_rtHz": 1.3e-13,
+    "f_spot_Hz": 1000.0,
+    "i_int_A": 1.3e-10,
+    "offset_drift_A_per_C": 3e-11,
+    "gain_drift_percent_per_C": 0.01,
+    "max_input_A": 1e-05,
+    "offset_compensation_A": 1e-07,
+    "z_in_dc_Ohm": 60.0,
+    "rf": 1000000.0,
+    "setting": "low_noise"
+   },
+   "high_speed": {
+    "gain_V_per_A": 1000000.0,
+    "bw_Hz": 500000.0,
+    "rise_s": 7e-07,
+    "i_spot_A_per_rtHz": 1.8e-12,
+    "f_spot_Hz": 10000.0,
+    "i_int_A": 1.8e-09,
+    "offset_drift_A_per_C": 3e-09,
+    "gain_drift_percent_per_C": 0.008,
+    "max_input_A": 1e-05,
+    "offset_compensation_A": 1e-05,
+    "z_in_dc_Ohm": 50.0,
+    "rf": 10000.0,
+    "setting": "high_speed"
+   },
+   "sources": {
+    "S1336-18BK (Si 1.1 mm)": {
+     "c_d_pF": 20.0,
+     "r_sh_Ohm": 2000000000.0,
+     "quietest": {
+      "amp": "BF862 composite",
+      "f3_Hz": 523008.0975105846,
+      "dN_vs_detector_dB": 0.6997304623248015,
+      "cf_pF": 0.42813323987193935
+     },
+     "quietest_op_amp": {
+      "amp": "OPA2156",
+      "f3_Hz": 387658.48586064717,
+      "dN_vs_detector_dB": 3.3665205242718956,
+      "cf_pF": 0.6035340185482206
+     },
+     "fastest": {
+      "amp": "OPA657",
+      "f3_Hz": 1856771.7786983156,
+      "dN_vs_detector_dB": 16.53913247974376,
+      "cf_pF": 0.1
+     },
+     "band_Hz": 200000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 1.3564504080411075,
+     "ours_at_band": {
+      "any": {
+       "amp": "BF862 composite",
+       "cf_pF": 0.908173757375274,
+       "f3_Hz": 201980.6355968986,
+       "dN_dB": 0.18422210054648874,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA818",
+       "cf_pF": 0.7971815076806767,
+       "f3_Hz": 201980.6355968986,
+       "dN_dB": 0.4701849014266176,
+       "peak_dB": 1.928654933106574e-15,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 0.7971815076806767,
+       "f3_Hz": 201980.6355968986,
+       "dN_dB": 0.4701849014266176,
+       "peak_dB": 1.928654933106574e-15,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "BF862 composite",
+       "cf_pF": 0.908173757375274,
+       "f3_Hz": 201980.6355968986,
+       "dN_dB": 0.18422210054648874,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      }
+     },
+     "commercial_high_speed_dN_dB": 23.159544790931363
+    },
+    "G12180-010A (InGaAs 1 mm)": {
+     "c_d_pF": 55.0,
+     "r_sh_Ohm": 125000000.0,
+     "quietest": {
+      "amp": "BF862 composite",
+      "f3_Hz": 365963.6296722386,
+      "dN_vs_detector_dB": 1.2658157585199716,
+      "cf_pF": 0.6158482110660265
+     },
+     "quietest_op_amp": {
+      "amp": "ADA4625-1",
+      "f3_Hz": 205742.60687517773,
+      "dN_vs_detector_dB": 5.007916374619685,
+      "cf_pF": 1.0841458689358343
+     },
+     "fastest": {
+      "amp": "OPA818",
+      "f3_Hz": 2156691.7920474946,
+      "dN_vs_detector_dB": 17.738891051033335,
+      "cf_pF": 0.1
+     },
+     "band_Hz": 200000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 4.627017489093564,
+     "ours_at_band": {
+      "any": {
+       "amp": "BF862 composite",
+       "cf_pF": 0.9949146279937119,
+       "f3_Hz": 199933.21780439114,
+       "dN_dB": 0.4752287348272843,
+       "peak_dB": 1.928654933106574e-15,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA818",
+       "cf_pF": 0.7988738815628278,
+       "f3_Hz": 199933.21780439114,
+       "dN_dB": 1.9486239011819582,
+       "peak_dB": 1.928654933106574e-15,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 0.7988738815628278,
+       "f3_Hz": 199933.21780439114,
+       "dN_dB": 1.9486239011819582,
+       "peak_dB": 1.928654933106574e-15,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "BF862 composite",
+       "cf_pF": 0.9949146279937119,
+       "f3_Hz": 199933.21780439114,
+       "dN_dB": 0.4752287348272843,
+       "peak_dB": 1.928654933106574e-15,
+       "via": "C_F"
+      }
+     },
+     "commercial_high_speed_dN_dB": 23.462862117737686
+    },
+    "S1336-8BK (Si 5.8 mm)": {
+     "c_d_pF": 380.0,
+     "r_sh_Ohm": 400000000.0,
+     "quietest": {
+      "amp": "IF3601 composite",
+      "f3_Hz": 91868.17204190683,
+      "dN_vs_detector_dB": 2.9828765312896466,
+      "cf_pF": 2.4320075132679477
+     },
+     "quietest_op_amp": {
+      "amp": "ADA4625-1",
+      "f3_Hz": 90816.09030109974,
+      "dN_vs_detector_dB": 11.022016680867207,
+      "cf_pF": 2.4816289228368253
+     },
+     "fastest": {
+      "amp": "LTC6268-10",
+      "f3_Hz": 1392200.1704071397,
+      "dN_vs_detector_dB": 35.354319038779664,
+      "cf_pF": 0.15913085124195103
+     },
+     "band_Hz": 200000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 18.863699964964646,
+     "ours_at_band": {
+      "any": {
+       "amp": "OPA818",
+       "cf_pF": 0.8138189246492425,
+       "f3_Hz": 201980.6355968986,
+       "dN_dB": 13.9100859062513,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA818",
+       "cf_pF": 0.8138189246492425,
+       "f3_Hz": 201980.6355968986,
+       "dN_dB": 13.9100859062513,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 0.8138189246492425,
+       "f3_Hz": 201980.6355968986,
+       "dN_dB": 13.9100859062513,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": null
+     },
+     "commercial_high_speed_dN_dB": 28.75316361209324
+    },
+    "G12180-050A (InGaAs 5 mm)": {
+     "c_d_pF": 1000.0000000000001,
+     "r_sh_Ohm": 6500000.0,
+     "quietest": {
+      "amp": "IF3601 composite",
+      "f3_Hz": 72965.84223157263,
+      "dN_vs_detector_dB": 3.671719765358402,
+      "cf_pF": 3.0990463391994285
+     },
+     "quietest_op_amp": {
+      "amp": "ADA4625-1",
+      "f3_Hz": 56633.00118870656,
+      "dN_vs_detector_dB": 14.218100512691596,
+      "cf_pF": 3.9490372295766996
+     },
+     "fastest": {
+      "amp": "LTC6268-10",
+      "f3_Hz": 858234.9267776797,
+      "dN_vs_detector_dB": 39.07406508813732,
+      "cf_pF": 0.25839297473398076
+     },
+     "band_Hz": 200000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 26.527715270193188,
+     "ours_at_band": {
+      "any": {
+       "amp": "OPA818",
+       "cf_pF": 0.8387570269448451,
+       "f3_Hz": 199933.21780439114,
+       "dN_dB": 21.40884692147874,
+       "peak_dB": 1.928654933106574e-15,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA818",
+       "cf_pF": 0.8387570269448451,
+       "f3_Hz": 199933.21780439114,
+       "dN_dB": 21.40884692147874,
+       "peak_dB": 1.928654933106574e-15,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 0.8387570269448451,
+       "f3_Hz": 199933.21780439114,
+       "dN_dB": 21.40884692147874,
+       "peak_dB": 1.928654933106574e-15,
+       "via": "C_F"
+      },
+      "composite": null
+     },
+     "commercial_high_speed_dN_dB": 34.982652799822866
+    }
+   },
+   "open_input": {
+    "amp": "BF862 composite",
+    "f3_Hz": 470507.3061902773,
+    "spot_A_per_rtHz": 1.2956339939297545e-13,
+    "i_full_band_A": 1.0621831010332371e-10,
+    "i_in_band_flat_A": 8.887211588081381e-11
+   }
+  },
+  {
+   "gain": 10000000.0,
+   "low_noise": {
+    "gain_V_per_A": 10000000.0,
+    "bw_Hz": 50000.0,
+    "rise_s": 7e-06,
+    "i_spot_A_per_rtHz": 4.3e-14,
+    "f_spot_Hz": 1000.0,
+    "i_int_A": 4.1e-11,
+    "offset_drift_A_per_C": 3e-12,
+    "gain_drift_percent_per_C": 0.01,
+    "max_input_A": 1e-06,
+    "offset_compensation_A": 1e-08,
+    "z_in_dc_Ohm": 150.0,
+    "rf": 10000000.0,
+    "setting": "low_noise"
+   },
+   "high_speed": {
+    "gain_V_per_A": 10000000.0,
+    "bw_Hz": 400000.0,
+    "rise_s": 9e-07,
+    "i_spot_A_per_rtHz": 4.4e-13,
+    "f_spot_Hz": 10000.0,
+    "i_int_A": 4.5e-10,
+    "offset_drift_A_per_C": 3e-10,
+    "gain_drift_percent_per_C": 0.008,
+    "max_input_A": 1e-06,
+    "offset_compensation_A": 1e-06,
+    "z_in_dc_Ohm": 50.0,
+    "rf": 100000.0,
+    "setting": "high_speed"
+   },
+   "sources": {
+    "S1336-18BK (Si 1.1 mm)": {
+     "c_d_pF": 20.0,
+     "r_sh_Ohm": 2000000000.0,
+     "quietest": {
+      "amp": "BF862 composite",
+      "f3_Hz": 165303.11472112447,
+      "dN_vs_detector_dB": 1.2885356448627225,
+      "cf_pF": 0.1353876180022544
+     },
+     "quietest_op_amp": {
+      "amp": "OPA818",
+      "f3_Hz": 161538.66495623763,
+      "dN_vs_detector_dB": 2.329613406856331,
+      "cf_pF": 0.1
+     },
+     "fastest": {
+      "amp": "OPA1656",
+      "f3_Hz": 183358.69134516065,
+      "dN_vs_detector_dB": 5.241543332955429,
+      "cf_pF": 0.13002746261746329
+     },
+     "band_Hz": 50000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 1.226275254801927,
+     "ours_at_band": {
+      "any": {
+       "amp": "OPA818",
+       "cf_pF": 0.32130289247131233,
+       "f3_Hz": 49509.69666199798,
+       "dN_dB": 0.36965214825725323,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA818",
+       "cf_pF": 0.32130289247131233,
+       "f3_Hz": 49509.69666199798,
+       "dN_dB": 0.36965214825725323,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 0.32130289247131233,
+       "f3_Hz": 49509.69666199798,
+       "dN_dB": 0.36965214825725323,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "LSK170 composite",
+       "cf_pF": 0.36122081574441645,
+       "f3_Hz": 50016.7011255914,
+       "dN_dB": 0.5365475448101611,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      }
+     },
+     "commercial_high_speed_dN_dB": 21.274109051328484
+    },
+    "G12180-010A (InGaAs 1 mm)": {
+     "c_d_pF": 55.0,
+     "r_sh_Ohm": 125000000.0,
+     "quietest": {
+      "amp": "BF862 composite",
+      "f3_Hz": 115667.28727033667,
+      "dN_vs_detector_dB": 1.684978257935617,
+      "cf_pF": 0.19474830399087562
+     },
+     "quietest_op_amp": {
+      "amp": "ADA4625-1",
+      "f3_Hz": 65780.79773935655,
+      "dN_vs_detector_dB": 4.826689794703439,
+      "cf_pF": 0.3428370261699626
+     },
+     "fastest": {
+      "amp": "LTC6268-10",
+      "f3_Hz": 163410.05007391123,
+      "dN_vs_detector_dB": 12.243984901314919,
+      "cf_pF": 0.1
+     },
+     "band_Hz": 50000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 3.4063162584886744,
+     "ours_at_band": {
+      "any": {
+       "amp": "LSK170 composite",
+       "cf_pF": 0.3851332832912158,
+       "f3_Hz": 50016.7011255914,
+       "dN_dB": 0.7535347389239709,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA818",
+       "cf_pF": 0.32106268289707585,
+       "f3_Hz": 50016.7011255914,
+       "dN_dB": 1.5596607095242585,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 0.32106268289707585,
+       "f3_Hz": 50016.7011255914,
+       "dN_dB": 1.5596607095242585,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "LSK170 composite",
+       "cf_pF": 0.3851332832912158,
+       "f3_Hz": 50016.7011255914,
+       "dN_dB": 0.7535347389239709,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      }
+     },
+     "commercial_high_speed_dN_dB": 22.70677555000983
+    },
+    "S1336-8BK (Si 5.8 mm)": {
+     "c_d_pF": 380.0,
+     "r_sh_Ohm": 400000000.0,
+     "quietest": {
+      "amp": "IF3601 composite",
+      "f3_Hz": 29036.060922471646,
+      "dN_vs_detector_dB": 2.964239305454016,
+      "cf_pF": 0.7690683028568885
+     },
+     "quietest_op_amp": {
+      "amp": "ADA4625-1",
+      "f3_Hz": 28703.53760299643,
+      "dN_vs_detector_dB": 10.899204998779414,
+      "cf_pF": 0.7847599703514611
+     },
+     "fastest": {
+      "amp": "LTC6268-10",
+      "f3_Hz": 183358.69134516065,
+      "dN_vs_detector_dB": 29.54755969324581,
+      "cf_pF": 0.1
+     },
+     "band_Hz": 50000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 16.76074978249962,
+     "ours_at_band": {
+      "any": {
+       "amp": "OPA818",
+       "cf_pF": 0.31871130109437734,
+       "f3_Hz": 50016.7011255914,
+       "dN_dB": 12.95028419726429,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA818",
+       "cf_pF": 0.31871130109437734,
+       "f3_Hz": 50016.7011255914,
+       "dN_dB": 12.95028419726429,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 0.31871130109437734,
+       "f3_Hz": 50016.7011255914,
+       "dN_dB": 12.95028419726429,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": null
+     },
+     "commercial_high_speed_dN_dB": 34.96295166855034
+    },
+    "G12180-050A (InGaAs 5 mm)": {
+     "c_d_pF": 1000.0000000000001,
+     "r_sh_Ohm": 6500000.0,
+     "quietest": {
+      "amp": "IF3601 composite",
+      "f3_Hz": 23328.912676939333,
+      "dN_vs_detector_dB": 2.1028817130618,
+      "cf_pF": 0.960408821250538
+     },
+     "quietest_op_amp": {
+      "amp": "ADA4625-1",
+      "f3_Hz": 17899.553634174623,
+      "dN_vs_detector_dB": 10.963194501985518,
+      "cf_pF": 1.2487952210263626
+     },
+     "fastest": {
+      "amp": "LTC6268-10",
+      "f3_Hz": 212976.19296104604,
+      "dN_vs_detector_dB": 35.002476185921644,
+      "cf_pF": 0.1
+     },
+     "band_Hz": 50000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 21.08381818219761,
+     "ours_at_band": {
+      "any": {
+       "amp": "LTC6268-10",
+       "cf_pF": 0.32940653362359806,
+       "f3_Hz": 49509.69666199798,
+       "dN_dB": 25.844971608330347,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "LTC6268-10",
+       "cf_pF": 0.32940653362359806,
+       "f3_Hz": 49509.69666199798,
+       "dN_dB": 25.844971608330347,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "LTC6268-10",
+       "cf_pF": 0.32940653362359806,
+       "f3_Hz": 49509.69666199798,
+       "dN_dB": 25.844971608330347,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": null
+     },
+     "commercial_high_speed_dN_dB": 39.166473411015645
+    }
+   },
+   "open_input": {
+    "amp": "BF862 composite",
+    "f3_Hz": 148787.47433115172,
+    "spot_A_per_rtHz": 4.435067858177768e-14,
+    "i_full_band_A": 2.0263228389423687e-11,
+    "i_in_band_flat_A": 1.7107378133338036e-11
+   }
+  },
+  {
+   "gain": 100000000.0,
+   "low_noise": {
+    "gain_V_per_A": 100000000.0,
+    "bw_Hz": 7000.0,
+    "rise_s": 5e-05,
+    "i_spot_A_per_rtHz": 1.3e-14,
+    "f_spot_Hz": 100.0,
+    "i_int_A": 5.8e-12,
+    "offset_drift_A_per_C": 3e-13,
+    "gain_drift_percent_per_C": 0.01,
+    "max_input_A": 1e-07,
+    "offset_compensation_A": 1e-09,
+    "z_in_dc_Ohm": 1000.0,
+    "rf": 100000000.0,
+    "setting": "low_noise"
+   },
+   "high_speed": {
+    "gain_V_per_A": 100000000.0,
+    "bw_Hz": 200000.0,
+    "rise_s": 1.8e-06,
+    "i_spot_A_per_rtHz": 1.3e-13,
+    "f_spot_Hz": 1000.0,
+    "i_int_A": 1.2e-10,
+    "offset_drift_A_per_C": 3e-11,
+    "gain_drift_percent_per_C": 0.01,
+    "max_input_A": 1e-07,
+    "offset_compensation_A": 1e-07,
+    "z_in_dc_Ohm": 60.0,
+    "rf": 1000000.0,
+    "setting": "high_speed"
+   },
+   "sources": {
+    "S1336-18BK (Si 1.1 mm)": {
+     "c_d_pF": 20.0,
+     "r_sh_Ohm": 2000000000.0,
+     "quietest": {
+      "amp": "OPA818",
+      "f3_Hz": 15952.158767075172,
+      "dN_vs_detector_dB": 0.620436783838926,
+      "cf_pF": 0.1
+     },
+     "quietest_op_amp": {
+      "amp": "OPA818",
+      "f3_Hz": 15952.158767075172,
+      "dN_vs_detector_dB": 0.620436783838926,
+      "cf_pF": 0.1
+     },
+     "fastest": {
+      "amp": "OPA140",
+      "f3_Hz": 22536.56262225876,
+      "dN_vs_detector_dB": 3.9154028846273263,
+      "cf_pF": 0.1
+     },
+     "band_Hz": 7000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 0.26578685843664984,
+     "ours_at_band": {
+      "any": {
+       "amp": "OPA818",
+       "cf_pF": 0.22914670600812623,
+       "f3_Hz": 7000.559374240523,
+       "dN_dB": 0.2614960122186165,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA818",
+       "cf_pF": 0.22914670600812623,
+       "f3_Hz": 7000.559374240523,
+       "dN_dB": 0.2614960122186165,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 0.22914670600812623,
+       "f3_Hz": 7000.559374240523,
+       "dN_dB": 0.2614960122186165,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "IF3601 composite",
+       "cf_pF": 0.29762097147218364,
+       "f3_Hz": 6929.596780336571,
+       "dN_dB": 1.5375333399046647,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      }
+     },
+     "commercial_high_speed_dN_dB": 21.146728347064027
+    },
+    "G12180-010A (InGaAs 1 mm)": {
+     "c_d_pF": 55.0,
+     "r_sh_Ohm": 125000000.0,
+     "quietest": {
+      "amp": "OPA818",
+      "f3_Hz": 15769.47335391993,
+      "dN_vs_detector_dB": 1.5662337981274352,
+      "cf_pF": 0.1
+     },
+     "quietest_op_amp": {
+      "amp": "OPA818",
+      "f3_Hz": 15769.47335391993,
+      "dN_vs_detector_dB": 1.5662337981274352,
+      "cf_pF": 0.1
+     },
+     "fastest": {
+      "amp": "OPA827",
+      "f3_Hz": 22536.56262225876,
+      "dN_vs_detector_dB": 4.482142256144325,
+      "cf_pF": 0.1
+     },
+     "band_Hz": 7000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 0.5727177636868771,
+     "ours_at_band": {
+      "any": {
+       "amp": "OPA818",
+       "cf_pF": 0.22836119384408174,
+       "f3_Hz": 7000.559374240523,
+       "dN_dB": 0.6532328330299344,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA818",
+       "cf_pF": 0.22836119384408174,
+       "f3_Hz": 7000.559374240523,
+       "dN_dB": 0.6532328330299344,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA818",
+       "cf_pF": 0.22836119384408174,
+       "f3_Hz": 7000.559374240523,
+       "dN_dB": 0.6532328330299344,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "IF3601 composite",
+       "cf_pF": 0.29960208117434756,
+       "f3_Hz": 6929.596780336571,
+       "dN_dB": 1.008847932596123,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      }
+     },
+     "commercial_high_speed_dN_dB": 22.10889775915557
+    },
+    "S1336-8BK (Si 5.8 mm)": {
+     "c_d_pF": 380.0,
+     "r_sh_Ohm": 400000000.0,
+     "quietest": {
+      "amp": "IF3601 composite",
+      "f3_Hz": 9177.202671550898,
+      "dN_vs_detector_dB": 2.880834746912724,
+      "cf_pF": 0.2432007513267948
+     },
+     "quietest_op_amp": {
+      "amp": "ADA4625-1",
+      "f3_Hz": 9072.104603876052,
+      "dN_vs_detector_dB": 10.137423875159612,
+      "cf_pF": 0.2481628922836826
+     },
+     "fastest": {
+      "amp": "LTC6268-10",
+      "f3_Hz": 15952.158767075172,
+      "dN_vs_detector_dB": 25.10402638714104,
+      "cf_pF": 0.1
+     },
+     "band_Hz": 7000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 9.2744963312062,
+     "ours_at_band": {
+      "any": {
+       "amp": "IF3601 composite",
+       "cf_pF": 0.3140670930366388,
+       "f3_Hz": 6929.596780336571,
+       "dN_dB": 2.0511537025875786,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA1656",
+       "cf_pF": 0.27155724215468785,
+       "f3_Hz": 6929.596780336571,
+       "dN_dB": 7.971003579011158,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA1656",
+       "cf_pF": 0.27155724215468785,
+       "f3_Hz": 6929.596780336571,
+       "dN_dB": 7.971003579011158,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "IF3601 composite",
+       "cf_pF": 0.3140670930366388,
+       "f3_Hz": 6929.596780336571,
+       "dN_dB": 2.0511537025875786,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      }
+     },
+     "commercial_high_speed_dN_dB": 37.90544364780629
+    },
+    "G12180-050A (InGaAs 5 mm)": {
+     "c_d_pF": 1000.0000000000001,
+     "r_sh_Ohm": 6500000.0,
+     "quietest": {
+      "amp": "IF3601 composite",
+      "f3_Hz": 7373.388570675339,
+      "dN_vs_detector_dB": 0.4415847513391383,
+      "cf_pF": 0.30370793600692225
+     },
+     "quietest_op_amp": {
+      "amp": "ADA4625-1",
+      "f3_Hz": 5657.373149537137,
+      "dN_vs_detector_dB": 4.442840766802446,
+      "cf_pF": 0.3949037229576701
+     },
+     "fastest": {
+      "amp": "LTC6268-10",
+      "f3_Hz": 15952.158767075172,
+      "dN_vs_detector_dB": 22.321997795231216,
+      "cf_pF": 0.1
+     },
+     "band_Hz": 7000.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 6.87254198235437,
+     "ours_at_band": {
+      "any": {
+       "amp": "IF3601 composite",
+       "cf_pF": 0.32249425230921436,
+       "f3_Hz": 6929.596780336571,
+       "dN_dB": 0.3978118352609012,
+       "peak_dB": 0.004484922056000886,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA1656",
+       "cf_pF": 0.3097980863390854,
+       "f3_Hz": 7000.559374240523,
+       "dN_dB": 5.616960180121724,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA1656",
+       "cf_pF": 0.3097980863390854,
+       "f3_Hz": 7000.559374240523,
+       "dN_dB": 5.616960180121724,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "IF3601 composite",
+       "cf_pF": 0.32249425230921436,
+       "f3_Hz": 6929.596780336571,
+       "dN_dB": 0.3978118352609012,
+       "peak_dB": 0.004484922056000886,
+       "via": "C_F"
+      }
+     },
+     "commercial_high_speed_dN_dB": 35.004831826362626
+    }
+   },
+   "open_input": {
+    "amp": "OPA818",
+    "f3_Hz": 15978.640398690612,
+    "spot_A_per_rtHz": 1.2884829954141028e-14,
+    "i_full_band_A": 1.0705564908627101e-11,
+    "i_in_band_flat_A": 1.628728151306682e-12
+   }
+  },
+  {
+   "gain": 1000000000.0,
+   "low_noise": {
+    "gain_V_per_A": 1000000000.0,
+    "bw_Hz": 1100.0,
+    "rise_s": 0.0003,
+    "i_spot_A_per_rtHz": 4.3e-15,
+    "f_spot_Hz": 100.0,
+    "i_int_A": 8e-13,
+    "offset_drift_A_per_C": 1e-13,
+    "gain_drift_percent_per_C": 0.02,
+    "max_input_A": 1e-08,
+    "offset_compensation_A": 1e-10,
+    "z_in_dc_Ohm": 10000.0,
+    "rf": 1000000000.0,
+    "setting": "low_noise"
+   },
+   "high_speed": {
+    "gain_V_per_A": 1000000000.0,
+    "bw_Hz": 50000.0,
+    "rise_s": 7e-06,
+    "i_spot_A_per_rtHz": 4.3e-14,
+    "f_spot_Hz": 1000.0,
+    "i_int_A": 3.7e-11,
+    "offset_drift_A_per_C": 3e-12,
+    "gain_drift_percent_per_C": 0.01,
+    "max_input_A": 1e-08,
+    "offset_compensation_A": 1e-08,
+    "z_in_dc_Ohm": 150.0,
+    "rf": 10000000.0,
+    "setting": "high_speed"
+   },
+   "sources": {
+    "S1336-18BK (Si 1.1 mm)": {
+     "c_d_pF": 20.0,
+     "r_sh_Ohm": 2000000000.0,
+     "quietest": {
+      "amp": "OPA140",
+      "f3_Hz": 1688.0141391209793,
+      "dN_vs_detector_dB": 0.34922475245949497,
+      "cf_pF": 0.1
+     },
+     "quietest_op_amp": {
+      "amp": "OPA140",
+      "f3_Hz": 1688.0141391209793,
+      "dN_vs_detector_dB": 0.34922475245949497,
+      "cf_pF": 0.1
+     },
+     "fastest": {
+      "amp": "LMC6001A",
+      "f3_Hz": 2200.028852887548,
+      "dN_vs_detector_dB": 3.1348549736446025,
+      "cf_pF": 0.1
+     },
+     "band_Hz": 1100.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 0.368228545202123,
+     "ours_at_band": {
+      "any": {
+       "amp": "OPA140",
+       "cf_pF": 0.14887361606772528,
+       "f3_Hz": 1107.2553506092233,
+       "dN_dB": 0.21756589738285467,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA140",
+       "cf_pF": 0.14887361606772528,
+       "f3_Hz": 1107.2553506092233,
+       "dN_dB": 0.21756589738285467,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA140",
+       "cf_pF": 0.14887361606772528,
+       "f3_Hz": 1107.2553506092233,
+       "dN_dB": 0.21756589738285467,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "IF3601 composite",
+       "cf_pF": 0.15890082574907097,
+       "f3_Hz": 1107.2553506092233,
+       "dN_dB": 3.691953607122854,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      }
+     },
+     "commercial_high_speed_dN_dB": 19.487023281810192
+    },
+    "G12180-010A (InGaAs 1 mm)": {
+     "c_d_pF": 55.0,
+     "r_sh_Ohm": 125000000.0,
+     "quietest": {
+      "amp": "OPA828",
+      "f3_Hz": 1649.5729733881985,
+      "dN_vs_detector_dB": 0.1263784397185665,
+      "cf_pF": 0.1
+     },
+     "quietest_op_amp": {
+      "amp": "OPA828",
+      "f3_Hz": 1649.5729733881985,
+      "dN_vs_detector_dB": 0.1263784397185665,
+      "cf_pF": 0.1
+     },
+     "fastest": {
+      "amp": "ADA4530-1",
+      "f3_Hz": 2251.297681314726,
+      "dN_vs_detector_dB": 1.6424899656813383,
+      "cf_pF": 0.1
+     },
+     "band_Hz": 1100.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 0.08554653728261981,
+     "ours_at_band": {
+      "any": {
+       "amp": "OPA828",
+       "cf_pF": 0.14686871784884528,
+       "f3_Hz": 1107.2553506092233,
+       "dN_dB": 0.0813879143777298,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA828",
+       "cf_pF": 0.14686871784884528,
+       "f3_Hz": 1107.2553506092233,
+       "dN_dB": 0.0813879143777298,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA828",
+       "cf_pF": 0.14686871784884528,
+       "f3_Hz": 1107.2553506092233,
+       "dN_dB": 0.0813879143777298,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "IF3601 composite",
+       "cf_pF": 0.15946088311389262,
+       "f3_Hz": 1107.2553506092233,
+       "dN_dB": 0.8778659756164553,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      }
+     },
+     "commercial_high_speed_dN_dB": 14.198128718964922
+    },
+    "S1336-8BK (Si 5.8 mm)": {
+     "c_d_pF": 380.0,
+     "r_sh_Ohm": 400000000.0,
+     "quietest": {
+      "amp": "IF3601 composite",
+      "f3_Hz": 2174.8339444233247,
+      "dN_vs_detector_dB": 2.3387751407662654,
+      "cf_pF": 0.1
+     },
+     "quietest_op_amp": {
+      "amp": "OPA828",
+      "f3_Hz": 1850.948222229904,
+      "dN_vs_detector_dB": 4.781722867222699,
+      "cf_pF": 0.1
+     },
+     "fastest": {
+      "amp": "OPA140",
+      "f3_Hz": 2251.297681314726,
+      "dN_vs_detector_dB": 7.634478207694504,
+      "cf_pF": 0.1
+     },
+     "band_Hz": 1100.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 2.2827685679487035,
+     "ours_at_band": {
+      "any": {
+       "amp": "IF3601 composite",
+       "cf_pF": 0.16461016976324355,
+       "f3_Hz": 1107.2553506092233,
+       "dN_dB": 2.0323928508854063,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "OPA828",
+       "cf_pF": 0.15411917481922685,
+       "f3_Hz": 1096.031431548929,
+       "dN_dB": 2.414712485996031,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "OPA828",
+       "cf_pF": 0.15411917481922685,
+       "f3_Hz": 1096.031431548929,
+       "dN_dB": 2.414712485996031,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "IF3601 composite",
+       "cf_pF": 0.16461016976324355,
+       "f3_Hz": 1107.2553506092233,
+       "dN_dB": 2.0323928508854063,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      }
+     },
+     "commercial_high_speed_dN_dB": 31.427307992914596
+    },
+    "G12180-050A (InGaAs 5 mm)": {
+     "c_d_pF": 1000.0000000000001,
+     "r_sh_Ohm": 6500000.0,
+     "quietest": {
+      "amp": "IF3601 composite",
+      "f3_Hz": 2225.515638078336,
+      "dN_vs_detector_dB": 0.0933995281215806,
+      "cf_pF": 0.1
+     },
+     "quietest_op_amp": {
+      "amp": "ADA4625-1",
+      "f3_Hz": 1788.0820721694859,
+      "dN_vs_detector_dB": 0.7786023355210594,
+      "cf_pF": 0.1248795221026363
+     },
+     "fastest": {
+      "amp": "IF3601 composite",
+      "f3_Hz": 2225.515638078336,
+      "dN_vs_detector_dB": 0.0933995281215806,
+      "cf_pF": 0.1
+     },
+     "band_Hz": 1100.0,
+     "band_is_commercial": true,
+     "commercial_low_noise_dN_dB": 0.42179697785815423,
+     "ours_at_band": {
+      "any": {
+       "amp": "IF3601 composite",
+       "cf_pF": 0.17266984711887887,
+       "f3_Hz": 1107.2553506092233,
+       "dN_dB": 0.063966530417207,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp": {
+       "amp": "ADA4625-1",
+       "cf_pF": 0.18642132782159376,
+       "f3_Hz": 1107.2553506092233,
+       "dN_dB": 0.3396581020653019,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "op_amp_production": {
+       "amp": "ADA4625-1",
+       "cf_pF": 0.18642132782159376,
+       "f3_Hz": 1107.2553506092233,
+       "dN_dB": 0.3396581020653019,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      },
+      "composite": {
+       "amp": "IF3601 composite",
+       "cf_pF": 0.17266984711887887,
+       "f3_Hz": 1107.2553506092233,
+       "dN_dB": 0.063966530417207,
+       "peak_dB": 0.0,
+       "via": "C_F"
+      }
+     },
+     "commercial_high_speed_dN_dB": 23.23051983208994
+    }
+   },
+   "open_input": {
+    "amp": "OPA140",
+    "f3_Hz": 1647.4572705679989,
+    "spot_A_per_rtHz": 4.136424114087585e-15,
+    "i_full_band_A": 3.5223033839875587e-13,
+    "i_in_band_flat_A": 1.6789282662832237e-13
+   }
+  }
+ ],
+ "about": "Section 6.10 and Appendix A.10; hg_commercial_benchmark.py"
+}

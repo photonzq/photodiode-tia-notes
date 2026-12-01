@@ -1,0 +1,24 @@
+* 1G_2p2pF_OPA928: OPA928, R_F = 1e+09, C_F = 0.1504 pF, C_D = 2.2 pF
+* model: TI SBOMCC0, OPA928 PSpice Model (Rev. A)
+.include ../_models/OPAx928.LIB
+.temp 25
+VCC vcc 0 DC 15
+VEE vee 0 DC -15
+RG1 grd1 0 1MEG
+RG2 grd2 0 1MEG
+XU1 0 inm vcc vee oa grd1 grd2 OPAX928
+Vinj fb oa DC 0 AC 0
+Iinj 0 fb DC 0 AC 0
+RF fb inm 1e+09
+CF fb inm 1.5036e-13
+CX inm 0 3.2e-12
+RL oa 0 10000
+Iph 0 inm DC 0 AC 1
+.control
+set wr_singlescale
+set wr_vecnames
+noise v(oa) Iph dec 50 1 11000
+setplot noise1
+wrdata noise.txt inoise_spectrum onoise_spectrum
+.endc
+.end
