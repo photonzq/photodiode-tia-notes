@@ -245,16 +245,21 @@ def fig_benchmark(stem):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--fig-dir", type=Path, default=ROOT / "figures")
+    ap.add_argument("--only", nargs="*", default=None,
+                    help="draw only these figures, by file stem (e.g. fig20_benchmark_50ohm)")
     a = ap.parse_args()
     configure_plot_style()
     res = json.loads((ROOT / "data" / "results" / "results.json").read_text(encoding="utf-8"))
     bench = json.loads((ROOT / "data" / "results" / "benchmark_50ohm.json").read_text(encoding="utf-8"))["benchmark"]
     a.fig_dir.mkdir(parents=True, exist_ok=True)
-    fig_bandwidth(res, a.fig_dir / "fig17_bandwidth_phase_margin_all_parts")
-    fig_noise(res, bench, a.fig_dir / "fig18_noise_penalty_all_parts")
-    fig_dr(res, bench, a.fig_dir / "fig19_dynamic_range_all_parts")
-    fig_benchmark(a.fig_dir / "fig20_benchmark_50ohm")
-    print("wrote fig17-fig20 to", a.fig_dir)
+    jobs = {"fig17_bandwidth_phase_margin_all_parts": lambda s: fig_bandwidth(res, s),
+            "fig18_noise_penalty_all_parts": lambda s: fig_noise(res, bench, s),
+            "fig19_dynamic_range_all_parts": lambda s: fig_dr(res, bench, s),
+            "fig20_benchmark_50ohm": fig_benchmark}
+    for stem, draw in jobs.items():
+        if a.only is None or stem in a.only:
+            draw(a.fig_dir / stem)
+            print("wrote", stem, "to", a.fig_dir)
 
 
 if __name__ == "__main__":

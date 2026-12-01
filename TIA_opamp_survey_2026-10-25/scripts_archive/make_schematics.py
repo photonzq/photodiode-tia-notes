@@ -1,4 +1,4 @@
-"""Schematics of the balanced-photodiode TIA note (Figure 1, Figures 3 and 5 of Chapter 4, and Figures 34 onwards).
+"""Schematics of the balanced-photodiode TIA note (Figure 1, Figures 3 and 5 of Chapter 4, and Figures 35 onwards).
 
 Every schematic uses schematic_style.py: one scale, one canvas width, white background.
 Each function draws one figure and names the part values it shows; the values are those
@@ -134,7 +134,7 @@ def tia(s: ss.Sheet, x_node0: float, x_in: float, x_fl: float, rf: str, cf: str 
 
 
 # ------------------------------------------------------- Chapter 7 composites --
-def fig21_discrete_composite(out: Path) -> None:
+def fig21_discrete_composite_ideal(out: Path) -> None:
     """Section 7.1: common-source input transistor Q1 at the summing node, cascode Q2 with
     its gate at V_B2, R_D from V_DD = 15 V, compensation C_N at the drain, an ideal DC
     level shift into the OPA859 unity-gain buffer, R_F || C_F back to the summing node
@@ -195,7 +195,139 @@ def fig21_discrete_composite(out: Path) -> None:
     s.cap((x_fb, y_c), (x_o, y_c), "$C_F$  0.55 pF", side="top")
     s.wire((x_o, y_c), (x_o, y_d))
     s.dot((x_o, y_r))
+    s.save(out / "fig21_discrete_composite_ideal")
+
+
+def fig21_discrete_composite(out: Path) -> None:
+    """Figure 35 (Section 7.1): the construction circuit of the pHEMT composite, a self-biased
+    CE3512K2 cascode AC-coupled into an OPA859 follower, with the values of Table 7.1, which
+    discrete_build_check.py checks.  (a) signal path and source bias; (b) cascode-gate bias.
+    Part names and values only; the instructions and notes are in the caption."""
+    s = ss.Sheet()
+    pd_pair(s, 0.0)
+    s.text((-0.55, 8.0), "(a)", va="bottom")
+    s.wire((0, 0), (1.7, 0))
+    s.dot((0.9, 0))
+    s.text((1.0, 0.15), "$v_g$ ≈ 0 V", va="bottom")
+    s.res((1.7, 0), (3.2, 0), "$R_g$  10 Ω", side="bottom")
+    q1 = s.njfet((4.2, 0), mirror=True, name="Q1")
+    q2 = s.njfet((4.2, 1.9), mirror=True, name="Q2")
+    s.wire((3.2, 0), q1.gate)
+    s.wire(q1.drain, q2.source)
+    x = q1.source[0]
+    s.dot((x, 1.1))
+    s.text((x-0.2, 1.1), "$v_x$ ≈ 2.5 V", ha="right")
+    s.wire(q1.source, (x, -0.9))
+    s.dot((x, -0.9))
+    s.text((x+0.2, -0.68), "$v_s$ ≈ 0.5 V", ha="left", va="bottom")
+    s.res((x, -0.9), (x, -2.5), "$R_{S1}$  49.9 Ω", side="left")
+    s.ground((x, -2.5))
+    s.wire((x, -0.9), (7.0, -0.9))
+    s.cap((7.0, -0.9), (7.0, -2.5), "$C_{S1}$  100 nF $\\parallel$ 1 nF", side="right")
+    s.ground((7, -2.5))
+    s.wire(q2.gate, (2.6, 1.9))
+    s.terminal((2.6, 1.9), "$V_{B2}$ ≈ 2 V from (b)", side="top")
+    yd = 3.5
+    s.wire(q2.drain, (x, yd))
+    s.dot((x, yd))
+    s.text((x-0.2, yd-0.15), "$v_d$ ≈ 4.5 V", ha="right", va="top")
+    s.res((x, yd), (x, 5.1), "$R_D$  1.05 kΩ", side="left")
+    s.supply((x, 5.1), "+15 V", side="right")
+    s.wire((x, yd), (7.3, yd))
+    s.dot((6.5, yd))
+    s.cap((6.5, yd), (6.5, 1.8), "$C_N$  8.2 pF", side="right")
+    s.ground((6.5, 1.8))
+    s.cap((7.3, yd), (9.0, yd), "$C_A$  10 nF", side="top")
+    s.wire((9, yd), (10.8, yd))
+    s.dot((9.4, yd))
+    s.res((9.4, yd), (9.4, 1.8))
+    s.text((9.7, 1.1), "$R_B$  10 kΩ", ha="right", va="top")   # under its own ground, clear of the feedback wire
+    s.ground((9.4, 1.8))
+    op = s.opamp((10.8, yd-0.9), minus_on_top=False, name="OPA859\n±2.5 V", name_at="above")
+    # Anchors use the element's actual input spacing.
+    s.wire((10.8, yd), (10.45, yd), (10.45, op.in2[1]), op.in2)
+    xo = op.out[0] + 0.65
+    s.wire(op.out, (xo, op.out[1]))
+    s.dot((xo, op.out[1]))
+    s.text((xo+0.1, op.out[1]+0.12), "$v_o$ ≈ 0 V", va="bottom")
+    s.wire((xo-0.3, op.out[1]), (xo-0.3, 0.75), (10.1, 0.75), (10.1, op.in1[1]), op.in1)
+    s.dot((xo-0.3, op.out[1]))
+    s.wire((xo, op.out[1]), (xo+1.1, op.out[1]))
+    s.res((xo+1.1, op.out[1]), (xo+1.1, 1.25), "200 Ω", side="right")
+    s.ground((xo+1.1, 1.25))
+    s.wire((0.9, 0), (0.9, 7.0))
+    s.dot((0.9, 5.95))
+    s.res((0.9, 5.95), (xo, 5.95), "$R_F$  2 kΩ", side="bottom")
+    s.cap((0.9, 7.0), (xo, 7.0), "$C_F$  0.55 pF total", side="top")
+    s.wire((xo, 7), (xo, op.out[1]))
+    s.dot((xo, 5.95))
+    s.text((-0.55, -4.15), "(b)")
+    s.supply((0.8, -5.0), "+5 V", side="right")
+    s.res((0.8, -5.0), (0.8, -7.6), "P1\n10 kΩ", side="left")
+    s.ground((0.8, -7.6))
+    s.arrow((1.4, -6.3), (0.87, -6.3), color=ss.INK)
+    s.res((1.4, -6.3), (4.1, -6.3), "$R_{B2}$  100 kΩ", side="top")
+    s.wire((4.1, -6.3), (7.0, -6.3))
+    s.dot((4.7, -6.3))
+    s.cap((4.7, -6.3), (4.7, -7.7), "100 nF $\\parallel$ 100 pF", side="right")
+    s.ground((4.7, -7.7))
+    s.terminal((7.0, -6.3), "$V_{B2}$ to Q2 gate", side="right")
     s.save(out / "fig21_discrete_composite")
+
+
+def fig21b_discrete_dc(out: Path) -> None:
+    """Figure 36 (Section 7.1): the DC-coupled variant of Figure 35's buffer, with the values of
+    Table 7.3, which discrete_dc_check.py checks: a compensated divider from the drain to a
+    -12-V reference into IN+, local feedback of gain 4/3, and a bypassed trim P2 at the far
+    end of R_G2.  The cascode and the outer feedback are those of Figure 35 (R_D 750 ohm,
+    C_N 12 pF).  Part names and values only; the instructions and notes are in the caption."""
+    s = ss.Sheet()
+    y = 1.0
+    s.terminal((0, y))
+    s.text((-0.4, y), "$v_d$ from Q2\n≈ 4.43 V DC", ha="right")
+    s.wire((0, y), (1.0, y))
+    s.dot((1, y))
+    s.res((1, y), (4.1, y), "$R_T$  1 kΩ", side="bottom")
+    s.wire((1, y), (1, 2.3))
+    s.cap((1, 2.3), (4.1, 2.3), "$C_T'$  2.4 pF", side="top")
+    s.wire((4.1, 2.3), (4.1, y))
+    s.dot((4.1, y))
+    s.wire((4.1, y), (9.6, y))
+    s.dot((4.5, y))
+    s.res((4.5, y), (4.5, -1.1), "$R_B'$  3 kΩ", side="left")
+    s.dot((6.2, y))
+    s.cap((6.2, y), (6.2, -1.1), "$C_B'$  0.20 pF", side="right")
+    s.wire((4.5, -1.1), (6.2, -1.1))
+    s.dot((5.2, -1.1))
+    s.wire((5.2, -1.1), (5.2, -1.7))
+    s.supply((5.2, -1.7), "$V_R$ = −12 V", up=False)
+    op = s.opamp((9.6, y-0.9), minus_on_top=False, name="OPA859\n±2.5 V", name_at="above")
+    s.wire((9.6, y), (9.2, y), (9.2, op.in2[1]), op.in2)
+    xo = op.out[0]+0.9
+    s.wire(op.out, (xo, op.out[1]))
+    s.dot((xo, op.out[1]))
+    s.terminal((xo+0.6, op.out[1]), "$v_o$ to 200 Ω\nand outer feedback", side="right")
+    s.wire((xo, op.out[1]), (xo+0.6, op.out[1]))
+    # Local feedback has a resistor, not the follower's short.
+    xm, yr = 9.0, -2.9
+    s.wire(op.in1, (xm, op.in1[1]), (xm, yr))
+    s.dot((xm, yr))
+    s.res((xm, yr), (xo, yr), "$R_{F2}$  100 Ω", side="bottom")
+    s.wire((xo, yr), (xo, op.out[1]))
+    s.res((xm, yr), (xm, -4.9), "$R_{G2}$  300 Ω", side="right")
+    s.dot((xm, -4.9))
+    s.text((xm+0.2, -5.0), "$V_T$ ≈ 1.29 V", va="top")
+    s.wire((xm, -4.9), (4.5, -4.9))
+    s.dot((4.5, -4.9))
+    s.cap((4.5, -4.9), (4.5, -6.6), "100 nF $\\parallel$ 100 pF", side="right")
+    s.ground((4.5, -6.6))
+    # P2 is physically remote from IN-; its wiper is bypassed at RG2.
+    s.supply((1.7, -3.6), "+2.5 V")
+    s.res((1.7, -3.6), (1.7, -6.3), "P2\n100 Ω, 0.25 W", side="left")
+    s.ground((1.7, -6.3))
+    s.arrow((2.5, -4.9), (1.77, -4.9), color=ss.INK)
+    s.wire((2.5, -4.9), (4.5, -4.9))
+    s.save(out / "fig21b_discrete_dc")
 
 
 def fig22_hv_composite(out: Path) -> None:
@@ -677,7 +809,7 @@ def fig34_case_opa846(out: Path) -> None:
 
 
 FIGURES = {f.__name__: f for f in (
-    fig01_tia_circuit, fig21_discrete_composite, fig22_hv_composite, fig23_option_a,
+    fig01_tia_circuit, fig21_discrete_composite, fig21b_discrete_dc, fig22_hv_composite, fig23_option_a,
     fig24_option_b, fig25_option_c, fig26_option_d, fig27_bootstrap, fig28_cascode,
     fig29_optical_servo, fig30_current_splitter, fig31_front_end, fig32_case_opa855,
     fig34_case_opa846)}

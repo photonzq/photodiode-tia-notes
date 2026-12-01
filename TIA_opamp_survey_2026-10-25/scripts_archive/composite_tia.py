@@ -488,11 +488,17 @@ class FETComposite:
         return parts
 
     def ceiling(self, f0, c_n, c_f):
-        """The OPA859 buffer's swing and slew-rate limits at f0, and |Z_T(f0)|."""
+        """Historical output-only upper bound used in Table A7.4, and |Z_T(f0)|.
+
+        This intentionally reproduces the table's original 1.5-V assumption.
+        It omits the unity follower's input common-mode limit and transistor
+        distortion. It must not be used as a realizable hardware ceiling; see
+        Section 7.1 and discrete_build_check.py for the construction circuit.
+        """
         T, Z, n = self.solve(c_n, c_f)
         s = PARTS[STAGE1]["dr"]
         v = min((s["swing_light"][1] - s["swing_light"][0]) / 2, s["sr"] * 1e6 / (2 * np.pi * f0))
-        return v, "OPA859 buffer (swing or slew rate)", float(np.interp(np.log10(f0), np.log10(self.f), np.abs(Z)))
+        return v, "assumed output-only bound; excludes follower common-mode and transistor distortion", float(np.interp(np.log10(f0), np.log10(self.f), np.abs(Z)))
 
 
 def fet_design(cmp, c_n, c_f, with_corners=True):

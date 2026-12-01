@@ -244,59 +244,59 @@
    }
   },
   "CE3512K2 composite": {
-   "source": "Table A7.4 (pHEMT composite)",
-   "v_pk_V": 1.4999999999999998,
+   "source": "Table A7.4 (pHEMT composite), ceiling at OPA859's typical input common-mode limit as a follower (Section 7.1)",
+   "v_pk_V": 1.1,
    "z_t_ohm": 1800.5788925205663,
-   "i_max_mA_rms": 0.5890662032003722,
+   "i_max_mA_rms": 0.43198188234693974,
    "dark_noise_nA": 36.48900632624213,
-   "full_modulation_up_to_mA": 0.8330654137015919,
-   "p_eq_dBm": -23.62761774093828,
+   "full_modulation_up_to_mA": 0.6109146367145009,
+   "p_eq_dBm": -26.321589218887404,
    "per_idc": {
     "0 mA": {
      "noise_nA": 36.48900632624213,
      "bench_noise_nA": 279.8012634341257,
-     "dr_electronic_dB": 84.16004139383715,
+     "dr_electronic_dB": 81.46606991588803,
      "small_signal_advantage_dB": 17.693752688932157,
-     "p_x_dBm": -5.933865052006125,
+     "p_x_dBm": -8.627836529955244,
      "dr_usable_dB": null
     },
     "0.1 mA": {
      "noise_nA": 78.34524545035607,
      "bench_noise_nA": 288.2625139024029,
-     "dr_electronic_dB": 77.52302921878015,
+     "dr_electronic_dB": 74.82905774083105,
      "small_signal_advantage_dB": 11.315510484644184,
-     "p_x_dBm": -12.312107256294096,
+     "p_x_dBm": -15.006078734243218,
      "dr_usable_dB": 59.10944713315919
     },
     "1 mA": {
      "noise_nA": 222.2537887251341,
      "bench_noise_nA": 355.4631430111046,
-     "dr_electronic_dB": 68.46629866788915,
+     "dr_electronic_dB": 65.77232718994003,
      "small_signal_advantage_dB": 4.078908071069394,
-     "p_x_dBm": -19.548709669868888,
-     "dr_usable_dB": 68.46629866788915
+     "p_x_dBm": -22.242681147818008,
+     "dr_usable_dB": 65.77232718994003
     },
     "10 mA": {
      "noise_nA": 694.2509904801552,
      "bench_noise_nA": 747.6240614234757,
-     "dr_electronic_dB": 58.57295196846441,
+     "dr_electronic_dB": 55.87898049051529,
      "small_signal_advantage_dB": 0.6433352435197328,
-     "p_x_dBm": -22.98428249741855,
-     "dr_usable_dB": 58.57295196846441
+     "p_x_dBm": -25.67825397536767,
+     "dr_usable_dB": 55.87898049051529
     },
     "20 mA": {
      "noise_nA": 981.1408808028929,
      "bench_noise_nA": 1019.6051821265587,
-     "dr_electronic_dB": 55.568654695705476,
+     "dr_electronic_dB": 52.874683217756356,
      "small_signal_advantage_dB": 0.3340132486722518,
-     "p_x_dBm": -23.293604492266027,
-     "dr_usable_dB": 55.568654695705476
+     "p_x_dBm": -25.987575970215154,
+     "dr_usable_dB": 52.874683217756356
     }
    },
    "crossover_mA": {
-    "-20 dBm": 1.2531411749414156,
-    "-10 dBm": 1.2531411749414156,
-    "0 dBm": 1.2531411749414156
+    "-20 dBm": 0.9840111057611335,
+    "-10 dBm": 0.9840111057611335,
+    "0 dBm": 0.9840111057611335
    }
   },
   "HV composite (G2 = 5.5)": {

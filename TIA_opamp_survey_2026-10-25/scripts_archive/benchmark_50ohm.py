@@ -21,6 +21,15 @@ For each design and photocurrent it gives
   - P_x, the compression level at which the benchmark's electronic dynamic range equals the design's,
   - for each P_max, the photocurrent above which the benchmark's usable dynamic range is larger.
 
+Every design's ceiling is the hard limit of its output path at typical datasheet values, as in Eq. (26):
+the swing, slew rate or output current beyond which the circuit leaves its linear range whatever the
+application's distortion requirement.  The pHEMT composite's OPA859 runs as a unity follower, whose input
+carries the whole output signal, so the follower's input common-mode range is one of those limits: +1.1 V
+typical on +-2.5 V (SBOS852A p6: 3.6 V on a 0-5 V supply), below the 1.5 V of its output range that the
+ideal model of Table A7.4 uses, with the output at 0 V as in Figure 35.  A distortion requirement such as
+the -60-dBc second harmonic of Section 7.1 is not applied here: the benchmark chain is described only by its
+noise figure and its compression level, so no design could be held to it alike.
+
 No simulation.  Reads spice/results/dr_comparison.json (the leading op-amp designs at their best
 SPICE designs), spice/results/composite_hv_verify.json and composite_hv_tone.json (high-voltage
 composite), spice/results/composite_fet_verify.json and data/results/composite_analytical.json (pHEMT
@@ -41,6 +50,7 @@ R0, B = 50.0, 150e6
 NF_DB = 2.0
 P_MAX_DBM = (-20.0, -10.0, 0.0)
 I_DC_POINTS = (0.0, 1e-4, 1e-3, 1e-2, 2e-2)
+FOLLOWER_VIH_TYP = 1.1   # V: OPA859's typical input common-mode limit on +-2.5 V, which a unity follower's output reaches
 
 
 def load(p):
@@ -59,9 +69,11 @@ def designs():
                          source="Table A6.33 (SPICE best design)", dr_check=s["dr_at_dB"])
     fet = load(ROOT / "spice" / "results" / "composite_fet_verify.json")["CE3512K2"]
     ana = load(ROOT / "data" / "results" / "composite_analytical.json")["fet"]["CE3512K2"]["best"]["100MHz"]
-    out["CE3512K2 composite"] = dict(i_max=ana["v_pk"] / (np.sqrt(2) * ana["zt_ohm"]),
-                                     n0=fet["spice_nominal"]["noise_nA"] * 1e-9, v_pk=ana["v_pk"],
-                                     z_t=ana["zt_ohm"], source="Table A7.4 (pHEMT composite)")
+    v_pk = min(ana["v_pk"], FOLLOWER_VIH_TYP)   # the follower's input range, not its output range, sets it
+    out["CE3512K2 composite"] = dict(i_max=v_pk / (np.sqrt(2) * ana["zt_ohm"]),
+                                     n0=fet["spice_nominal"]["noise_nA"] * 1e-9, v_pk=v_pk,
+                                     z_t=ana["zt_ohm"], source="Table A7.4 (pHEMT composite), ceiling at OPA859's "
+                                                               "typical input common-mode limit as a follower (Section 7.1)")
     hv = load(ROOT / "spice" / "results" / "composite_hv_verify.json")["macromodels, G2 = 5.5"]
     tone = load(ROOT / "spice" / "results" / "composite_hv_tone.json")["macromodels, G2 = 5.5"]["100MHz"]
     out["HV composite (G2 = 5.5)"] = dict(i_max=tone["claim_V"] / (np.sqrt(2) * tone["zt_ohm"]),

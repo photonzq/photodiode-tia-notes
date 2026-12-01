@@ -1,0 +1,193 @@
+{
+ "about": "Commercial current amplifiers for Sections 2.7 and 6.11 of the note: a fixed-gain family of three members and a 200-MHz variable-gain amplifier, packaged instruments with a coaxial current input and a 50-ohm output. Values as printed in their manufacturer's datasheets (Appendix D, Table D.5), read from rendered pages; 'p' is the datasheet page; 'curve' marks a value read from a plotted curve or from a marker of a spectrum-analyser display printed in the datasheet. Transimpedances and output ranges are specified into a 50-ohm load. The input noise densities are the output noise divided by the DC transimpedance, measured with the input open but shielded, so they include the amplifier's own input capacitance but not a photodiode's. i_pk_lin_A is the input current range that the datasheet gives for linear amplification, taken as the largest bipolar peak current; for the variable-gain amplifier it is its maximum input current, which its output range of +-1 V into 50 ohm sets at every gain. Section 6.11 compares each member and setting with a single-stage TIA of the same gain into 50 ohm, whose feedback resistor is twice the quoted transimpedance (matched_R_F_ohm); it takes those whose matched resistor lies between 200 ohm and 100 kohm (compared).",
+ "fixed_gain": {
+  "family": "fixed-gain commercial current amplifiers, three members; datasheets of 18 March 2019 (revision 4 of each)",
+  "common": {
+   "supply": "+-15 V (p1)",
+   "output": "50 ohm, to be terminated in 50 ohm (p1)",
+   "lower_cutoff": "DC (p1)",
+   "bias_output": "+-12 V, adjustable, 10 kohm || 1 uF, one polarity per setting (p1)",
+   "gain_accuracy": "+-2 % (p1)",
+   "gain_flatness_dB": 0.3
+  },
+  "members": {
+   "5k": {
+    "label": "fixed-gain, 5 kV/A, 400 MHz",
+    "z_t_ohm": 5000,
+    "z_t_basis": "5 x 10^3 V/A into 50 ohm (p1)",
+    "bw_MHz": 400,
+    "bw_basis": "400 MHz +-10 % at 2-4 pF of source capacitance, 350 MHz at 5-10 pF; at most 10 pF including the cable (p1); the measured response is -2.94 dB at 410 MHz (p3, curve)",
+    "rise_ns": "1.0 at 2-4 pF, 1.3 at 5-10 pF (p1)",
+    "noise_markers_output_V": [
+     [
+      100000000.0,
+      1.02946035e-07
+     ],
+     [
+      580000000.0,
+      2.19730591e-07
+     ]
+    ],
+    "noise_basis": "21 pA/rtHz at 100 MHz (p1); the spectrum analyser's noise markers at the output read 102.946035 nV/rtHz at 100 MHz and 219.730591 nV/rtHz at 580 MHz, which the datasheet's table rounds to 103 and 220 nV/rtHz and divides by 5 kV/A into 21 and 44 pA/rtHz (p3); the plotted output noise is flat within the reading of the plot (about +-6 %) from 0 to 150 MHz and rises above 200 MHz (p3, curve)",
+    "e_n_V": 3.5e-09,
+    "e_n_basis": "3.5 nV/rtHz at 100 MHz (p1)",
+    "integrated_noise_A_pp": 4e-06,
+    "integrated_basis": "4 uA peak-peak, 'independent of Csource'; band not stated (p1)",
+    "i_pk_lin_A": 0.0002,
+    "i_pk_basis": "input current range +-200 uA for linear amplification (p1); output +-1.0 V into 50 ohm for linear operation and low harmonic distortion, +-1.5 V at most (p1); a 100-MHz tone of 200 uA peak-peak gives 1020 mV peak-peak (p4, scope)",
+    "dc_input": "offset current compensation +-200 uA by trimpot; input bias current 2 uA typ., drift 0.07 uA/C; input offset voltage < 2 mV (p1)",
+    "z_in": "50 ohm (virtual) || 5 pF (p1)",
+    "matched_R_F_ohm": 10000,
+    "compared": true
+   },
+   "20k": {
+    "label": "fixed-gain, 20 kV/A, 200 MHz",
+    "z_t_ohm": 20000,
+    "z_t_basis": "2 x 10^4 V/A into 50 ohm (p1)",
+    "bw_MHz": 200,
+    "bw_basis": "200 MHz +-10 % at 2-4 pF of source capacitance, 170 MHz at 5-8 pF; at most 8 pF including the cable (p1); the measured response is -3.00 dB at 210.5 MHz (p3, curve)",
+    "rise_ns": "1.9 at 2-4 pF, 2.2 at 5-8 pF (p1)",
+    "noise_markers_output_V": [
+     [
+      10000000.0,
+      9.6560999e-08
+     ],
+     [
+      200000000.0,
+      2.08012239e-07
+     ]
+    ],
+    "noise_basis": "4.9 pA/rtHz at 10 MHz (p1); the spectrum analyser's noise markers at the output read 96.560999 nV/rtHz at 10 MHz and 208.012239 nV/rtHz at 200 MHz, which the datasheet's table rounds to 97 and 208 nV/rtHz and divides by 20 kV/A into 4.9 and 10.4 pA/rtHz (p3); the plotted output noise rises steadily from 10 to 200 MHz (p3, curve)",
+    "e_n_V": 9e-10,
+    "e_n_basis": "0.9 nV/rtHz at 10 MHz (p1)",
+    "integrated_noise_A_pp": 1e-06,
+    "integrated_basis": "1.0 uA peak-peak; band not stated (p1)",
+    "i_pk_lin_A": 6e-05,
+    "i_pk_basis": "input current range +-60 uA for linear amplification (p1); output +-1.2 V into 50 ohm for linear operation and low harmonic distortion, +-1.7 V at most (p1); a 100-MHz tone of 50 uA peak-peak gives 1033 mV peak-peak (p4, scope)",
+    "dc_input": "offset current compensation +-100 uA by trimpot; input bias current 12 uA typ., drift 3 nA/C; input offset voltage < 1 mV (p1)",
+    "z_in": "56 ohm (virtual) || 5 pF (p1)",
+    "matched_R_F_ohm": 40000,
+    "compared": true
+   },
+   "50k": {
+    "label": "fixed-gain, 50 kV/A, 100 MHz",
+    "z_t_ohm": 50000,
+    "z_t_basis": "5 x 10^4 V/A into 50 ohm (p1)",
+    "bw_MHz": 100,
+    "bw_basis": "100 MHz +-10 % at 2-10 pF of source capacitance, 80 MHz at 11-20 pF; at most 20 pF including the cable (p1); the measured response is -2.94 dB at 110.6 MHz (p3, curve)",
+    "rise_ns": "3.4 at 2-10 pF, 4.0 at 11-20 pF (p1)",
+    "noise_markers_output_V": [
+     [
+      10000000.0,
+      1.89508338e-07
+     ],
+     [
+      100000000.0,
+      2.73193149e-07
+     ]
+    ],
+    "noise_basis": "3.8 pA/rtHz at 10 MHz (p1); the spectrum analyser's noise markers at the output read 189.508338 nV/rtHz at 10 MHz and 273.193149 nV/rtHz at 100 MHz, which the datasheet's table rounds to 190 and 273 nV/rtHz and divides by 50 kV/A into 3.8 and 5.5 pA/rtHz (p3); the plotted output noise rises from 10 MHz to about 150 MHz and falls above (p3, curve)",
+    "e_n_V": 9e-10,
+    "e_n_basis": "0.9 nV/rtHz at 10 MHz (p1)",
+    "integrated_noise_A_pp": 6e-07,
+    "integrated_basis": "0.6 uA peak-peak; band not stated (p1)",
+    "i_pk_lin_A": 3e-05,
+    "i_pk_basis": "input current range +-30 uA for linear amplification; output +-1.5 V into 50 ohm for linear operation and low harmonic distortion, +-1.7 V at most (p1)",
+    "dc_input": "offset current compensation +-40 uA by trimpot; input bias current 12 uA typ., drift 3 nA/C; input offset voltage < 1 mV (p1)",
+    "z_in": "56 ohm (virtual) || 5 pF (p1)",
+    "matched_R_F_ohm": 100000,
+    "compared": true
+   }
+  }
+ },
+ "variable_gain": {
+  "family": "200-MHz variable-gain commercial current amplifier, transimpedance 10^2-10^8 V/A into 50 ohm in decade steps, in a low-noise and a high-speed mode; datasheet of 10 October 2019 (revision 13)",
+  "common": {
+   "test_conditions": "+-15 V, 25 C, load 50 ohm (p2)",
+   "gain_accuracy": "+-1 % (p2)",
+   "lower_cutoff": "DC or 100 Hz, switchable; the AC coupling follows the current-to-voltage converter (p1 block diagram, p2)",
+   "upper_cutoff": "depends on the gain, up to 200 MHz; switchable to 10 MHz or 1 MHz (p2)",
+   "e_n_V": 2.8e-09,
+   "e_n_basis": "2.8 nV/rtHz typ. (p2)",
+   "input_bias": "20 pA typ. (p2)",
+   "output": "+-1 V into 50 ohm for linear amplification; 50-ohm output; slew rate 1000 V/us; +-40 mA; output offset compensation at least +-100 mV (p5)",
+   "detector_bias": "+-10 V, at most 22 mA, on the shield of the input connector (p5)",
+   "input_protection": "+-1.5 kV transients (p1)",
+   "supply": "+-15 V, typ. +110/-90 mA (p5)",
+   "integrated_noise_basis": "measured with the input open but shielded, in the full-bandwidth setting, over three times the upper cut-off frequency with a first-order roll-off (p2)",
+   "source_capacitance": "bandwidth against source capacitance plotted from about 3.5 pF (p4): at 10^2 V/A (low noise) about 200 MHz up to about 10 pF, at 10^3 V/A (high speed) about 175 MHz; the table's bandwidths and noise depend on the source capacitance (p2)"
+  },
+  "settings": {
+   "1e2_low_noise": {
+    "label": "variable-gain, 10^2 V/A, low-noise mode",
+    "z_t_ohm": 100,
+    "bw_MHz": 200,
+    "rise_ns": 1.8,
+    "i_n_spot_A": 1.8e-10,
+    "f_spot_Hz": 1000000.0,
+    "integrated_noise_A_rms": 2.5e-06,
+    "i_pk_lin_A": 0.01,
+    "z_in": "50 ohm",
+    "basis": "p2 table; bandwidth against source capacitance on p4 (about 200 MHz up to about 10 pF, curve); p3 plots no response for this setting",
+    "matched_R_F_ohm": 200,
+    "compared": true
+   },
+   "1e3_high_speed": {
+    "label": "variable-gain, 10^3 V/A, high-speed mode",
+    "z_t_ohm": 1000,
+    "bw_MHz": 175,
+    "rise_ns": 2.0,
+    "i_n_spot_A": 1.55e-10,
+    "f_spot_Hz": 1000000.0,
+    "integrated_noise_A_rms": 1.9e-06,
+    "i_pk_lin_A": 0.001,
+    "z_in": "50 ohm",
+    "basis": "p2 table; measured response -3.10 dB at 188.1 MHz (p3, curve)",
+    "matched_R_F_ohm": 2000,
+    "compared": true
+   },
+   "1e3_low_noise": {
+    "label": "variable-gain, 10^3 V/A, low-noise mode",
+    "z_t_ohm": 1000,
+    "bw_MHz": 80,
+    "rise_ns": 4.4,
+    "i_n_spot_A": 1.1e-11,
+    "f_spot_Hz": 1000000.0,
+    "integrated_noise_A_rms": 2.8e-07,
+    "i_pk_lin_A": 0.001,
+    "z_in": "50 ohm",
+    "basis": "p2 table; measured response -3.08 dB at 89.1 MHz (p3, curve)",
+    "matched_R_F_ohm": 2000,
+    "compared": true
+   },
+   "1e4_high_speed": {
+    "label": "variable-gain, 10^4 V/A, high-speed mode",
+    "z_t_ohm": 10000,
+    "bw_MHz": 80,
+    "rise_ns": 4.4,
+    "i_n_spot_A": 5.8e-12,
+    "f_spot_Hz": 1000000.0,
+    "integrated_noise_A_rms": 2.4e-07,
+    "i_pk_lin_A": 0.0001,
+    "z_in": "50 ohm",
+    "basis": "p2 table",
+    "matched_R_F_ohm": 20000,
+    "compared": true
+   },
+   "1e4_low_noise": {
+    "label": "variable-gain, 10^4 V/A, low-noise mode",
+    "z_t_ohm": 10000,
+    "bw_MHz": 14,
+    "rise_ns": 25,
+    "i_n_spot_A": 1.8e-12,
+    "f_spot_Hz": 1000000.0,
+    "integrated_noise_A_rms": 2.5e-08,
+    "i_pk_lin_A": 0.0001,
+    "z_in": "60 ohm",
+    "basis": "p2 table",
+    "matched_R_F_ohm": 20000,
+    "compared": true
+   }
+  }
+ }
+}
