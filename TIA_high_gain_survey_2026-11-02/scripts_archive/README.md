@@ -91,6 +91,16 @@ Each edit replaces text that must occur exactly once, and most refuse to write u
 | `urc_checks.py` | Quick numerical checks, with `hg_model.py`, of the first-order results for the distributed feedback resistor of Section 3.4: the first-order coefficient for several conductor profiles, the line's noise against frequency and its band average, and the second-order term |
 | `fix_ctrl.py`, `fix_tabs.py` | Repair LaTeX backslash sequences that a shell here-document had turned into control characters. Usage: `python fix_ctrl.py FILE` |
 
+## One-off edits of the bootstrap round
+
+These record the edits that added Figure 10 and the step-by-step bootstrap of Section 3.5; they do not apply to the present files again.
+
+| Script | What it does |
+|---|---|
+| `renumber_figures_from_10.py` | Renumbers the note's Figures 10–23 to 11–24 in `parts/`, Appendices B and E, the current rows of this README, the docstrings of `hg_figures.py` and `hg_spice_figures.py` and the root README, and gives the schematics' list its new Figure 10; references to other documents' figures ("Fig.") and the historical rows of this README are left as they are. Dry run by default. Usage: `python renumber_figures_from_10.py [--apply]` |
+| `replace_bootstrap_text.py`, `bootstrap_text.md` | Replace the bootstrap paragraphs of Section 3.5 by the text in `bootstrap_text.md`: why the photodiode's capacitance costs noise and bandwidth, the follower and Figure 10, Kirchhoff's law at the far terminal with Eqs. (29c) and (29d), Hobbs's bootstrapped cascode, the bias with Eq. (29e), the design at 10 MΩ, J1's supply and temperature, and what a bootstrap needs. Usage: `python replace_bootstrap_text.py` |
+| `edit_bootstrap_pointers.py` | The pointers to that text elsewhere: the Section 6.7 bullet, Appendix C item 27, reference [D24], Appendix B.4 and three rows of this README. Usage: `python edit_bootstrap_pointers.py` |
+
 ## Reading datasheets
 
 | Script | What it does |
