@@ -1,0 +1,322 @@
+Old/new text pairs that go with the redrawn Figures 2-34 of the figure review of 2 December 2026, applied with
+apply_pairs.py after figure_review_pairs.txt. Each states what the corrected figure shows, or corrects a sentence
+that a check of the figure against its data showed to be wrong. Usage:
+python apply_pairs.py figure_review_text_pairs.txt 2e72337d08e3
+
+Section 4.11.4: the stable valley of the residual is the deeper one for the fit that Figure 10a draws (1.91 %
+against 2.05 % for the lowest unstable loop, both on the same fine grid); the unstable valley is deeper only when
+the front end rolls off as well (compare_opa846_1k5_board.py prints both for every description).
+=== OLD
+Without this condition the best $\varepsilon$ lies among unstable loops. With the datasheet curve and the input pole it is 2.05 % at $C_T$ = 5.03 pF and $C_F$ = 0.040 pF, a phase margin of −16.5°, against 1.91 % for the best stable loop. Figure 10a shows the two valleys of $\varepsilon$ on either side of the zero-margin line, which runs near $C_F$ = 0.22 pF for any $C_T$ from 4.5 to 9 pF.
+=== NEW
+The residual $\varepsilon$ has a valley on each side of the zero-margin line, which runs near $C_F$ = 0.22 pF for any $C_T$ from 4.5 to 9 pF (Figure 10a), and the same search with the test reversed finds the lowest unstable loop. With the datasheet curve and the input pole alone the stable valley is the deeper one: the fit has 1.91 %, and the lowest unstable loop 2.05 % at $C_T$ = 5.03 pF and $C_F$ = 0.040 pF, with a phase margin of −16.5°. When the front end rolls off as well, the unstable valley is the deeper one, at phase margins of −11.9° to −12.2° and $C_F$ = 0.020–0.086 pF: with the datasheet curve it reaches 2.62 % against the fit's 3.03 % for the second-order front end and 4.44 % against 4.88 % for the first-order one, and with the macromodel's $A_-$ 3.87 % against 3.93 % and 5.82 % against 5.89 %. There the condition decides the fit. In the other three descriptions the unstable side has no valley of its own, and its lowest $\varepsilon$, at the smallest $C_F$ searched, is 4.9 % or more.
+=== END
+
+Figure 10 caption, panel (a): the contour levels, and the two circles as the script now draws them.
+=== OLD
+(a) The search: the rms relative residual $\varepsilon$ of Eq. (36j) over node and feedback capacitance (contours, %) with the datasheet open-loop curve and the 50-Ω, 14-pF chain. Below the red line the loop is unstable (shaded). The open circle is the best fit without the stability condition, the filled circle the best stable loop, and the square the parasitic alone of Table 1.1 on the 5.15-pF node of Section 4.10.
+=== NEW
+(a) The search: the rms relative residual $\varepsilon$ of Eq. (36j) over node and feedback capacitance with the datasheet open-loop curve and the 50-Ω, 14-pF chain, in contours at 2.5, 3, 4, 6 and 10 % that rise outward from each valley. Below the red line the loop is unstable (shaded). The filled circle is the lowest $\varepsilon$ among the stable loops, the fit, which is also the lowest of all loops; the open circle is the lowest among the unstable loops; and the square is the parasitic alone of Table 1.1 on the 5.15-pF node of Section 4.10.
+=== END
+
+Figure 11 caption, panel (a): the curves are amplitude densities, the square roots of the power densities of Eq. (36l).
+=== OLD
+(a) At the oscilloscope's input: the floor without light, $S_0$ (light grey symbols), the oscilloscope's own record with the TIA off on the same ±50-mV range (grey line), the TIA's part $X$ of Eq. (36l) (dark symbols),
+=== NEW
+(a) At the oscilloscope's input, as amplitude densities: the floor without light, $\sqrt{S_0}$ (light grey symbols), the oscilloscope's own record with the TIA off on the same ±50-mV range, $\sqrt{S_{\mathrm{scope}}}$ (grey line), the TIA's part, $\sqrt{X}$ with $X$ of Eq. (36l) (dark symbols),
+=== END
+
+Figure 12 caption: the figure draws the fits that include the chain, whose macromodel edges are +0.920, +0.924 and
++0.947 pF (Table 4.6); 0.888 pF belongs to the chain-ignored fit, which is not drawn.
+=== OLD
+those of the macromodel fits lie at 0.89–0.95 pF.
+=== NEW
+those of the macromodel fits lie at 0.92–0.95 pF.
+=== END
+
+Figure 26 caption, Section 6.3 and Section 3.7: the high estimate lies 0.56-2.73 dB above the central one for the
+four parts that have one (OPA858, OPA859, OPA818, LTC6268-10), but only 0.24 and 0.31 dB above it for OPA955, a
+bar shorter than its markers; OPA657 and ADA4817-1, also FET inputs, have no high estimate.
+=== OLD
+a horizontal bar extends to the high estimate where it differs (OPA858, OPA859, OPA818, LTC6268-10 and OPA955).
+=== NEW
+a horizontal bar extends to the high estimate where it differs (OPA858, OPA859, OPA818 and LTC6268-10). For OPA955 the high estimate lies only 0.2–0.3 dB above the central one, within its markers.
+=== END
+
+=== OLD
+For the FET-input parts and OPA955 a bar runs to the high estimate of Section 3.7, which lies 0.3–2.7 dB above the central one.
+=== NEW
+For OPA858, OPA859, OPA818 and LTC6268-10 a bar runs to the high estimate of Section 3.7, which lies 0.6–2.7 dB above the central one; for OPA955 the high estimate lies only 0.2–0.3 dB above, within its markers.
+=== END
+
+=== OLD
+For the parts of Chapter 6 the high estimate lies 0.3–2.7 dB above the central one in band noise (Section 6.3), and OPA955, whose curve also rises, is treated the same way.
+=== NEW
+For the parts of Chapter 6 the high estimate lies 0.6–2.7 dB above the central one in band noise (Section 6.3), and OPA955, whose curve also rises, is treated the same way, with a high estimate only 0.2–0.3 dB above its central one.
+=== END
+
+Figure 33 caption: OPA955 is drawn dash-dotted on top, because it lies within 0.40 dB of the pHEMT composite in
+(a) and below 0.6 mA in (b), and within 0.153 dB of OPA855 in (b) from 0.6 mA up.
+=== OLD
+inside the $R_F$ loop (Table A7.7). Values in Tables A6.35 and A6.36.
+=== NEW
+inside the $R_F$ loop (Table A7.7). OPA955 is drawn dash-dotted, on top of the other curves: it lies within 0.4 dB of the pHEMT composite throughout (a) and below 0.6 mA in (b), and within 0.2 dB of OPA855 in (b) from 0.6 mA up. Values in Tables A6.35 and A6.36.
+=== END
+
+Figure 34 caption: at 10^2 V/A (low noise) and 10^3 V/A (high speed) the integrated figure corresponds to less than
+the 1-MHz density (176.8 against 180.0 and 143.6 against 155.0 pA/rtHz), so no bar is drawn there; and the filled
+marker is the quietest design compared at every setting.
+=== OLD
+for the variable-gain amplifier a bar from white noise at its 1-MHz density to its integrated figure)
+=== NEW
+for the variable-gain amplifier a bar from white noise at its 1-MHz density up to its integrated figure, where that figure is the higher)
+=== END
+
+=== OLD
+the design compared (filled markers of the same shape)
+=== NEW
+the quietest design compared (filled markers of the same shape)
+=== END
+
+Tables A4.1 and A4.2: our model's step, now integrated over the whole period of the transform
+(case_studies.Analytic.step), settles at Z_T(0) x 10 uA; the rows are those that case_studies.py
+notetables writes after case_studies.py modelstep.
+=== OLD
+| Step: overshoot (%) | 4.0 | 4.2 | 2.2 | 0.0 |
+=== NEW
+| Step: overshoot (%) | 3.9 | 4.2 | 2.3 | 0.0 |
+=== END
+
+=== OLD
+| Step: rise, 10–90 % (ps) | 600 | 603 | 1475 | 2130 |
+=== NEW
+| Step: rise, 10–90 % (ps) | 595 | 603 | 1459 | 2130 |
+=== END
+
+=== OLD
+| Step: settling to 1 % (ns) | 1.95 | 1.92 | 5.39 | 5.05 |
+=== NEW
+| Step: settling to 1 % (ns) | 1.96 | 1.92 | 5.40 | 5.05 |
+=== END
+
+=== OLD
+| OPA855 | 1 | 2.15 | 11.75 | 801 | 59.6 (58.4) | 6.8 | 563 (557) | 0.00 (0.00) | 4.2 (4.0) | 4.10 (4.17) | 3.01 (3.13) |
+=== NEW
+| OPA855 | 1 | 2.15 | 11.75 | 801 | 59.6 (58.4) | 6.8 | 563 (557) | 0.00 (0.00) | 4.2 (3.9) | 4.10 (4.17) | 3.01 (3.13) |
+=== END
+
+=== OLD
+| OPA855 | 1.25 | 2.40 | 13.00 | 733 | 58.1 (57.7) | 7.7 | 561 (553) | 0.07 (0.02) | 5.9 (5.5) | 4.16 (4.22) | 3.10 (3.23) |
+=== NEW
+| OPA855 | 1.25 | 2.40 | 13.00 | 733 | 58.1 (57.7) | 7.7 | 561 (553) | 0.07 (0.02) | 5.9 (5.4) | 4.16 (4.22) | 3.10 (3.23) |
+=== END
+
+=== OLD
+| OPA855 | 1.5 | 2.65 | 14.25 | 678 | 56.7 (56.9) | 8.5 | 556 (548) | 0.19 (0.10) | 7.5 (7.0) | 4.22 (4.28) | 3.20 (3.33) |
+=== NEW
+| OPA855 | 1.5 | 2.65 | 14.25 | 678 | 56.7 (56.9) | 8.5 | 556 (548) | 0.19 (0.10) | 7.5 (6.9) | 4.22 (4.28) | 3.20 (3.33) |
+=== END
+
+=== OLD
+| OPA855 | 2 | 3.15 | 16.75 | 595 | 54.0 (54.9) | 9.9 | 542 (532) | 0.52 (0.34) | 10.5 (9.8) | 4.35 (4.42) | 3.43 (3.56) |
+=== NEW
+| OPA855 | 2 | 3.15 | 16.75 | 595 | 54.0 (54.9) | 9.9 | 542 (532) | 0.52 (0.34) | 10.5 (9.7) | 4.35 (4.42) | 3.43 (3.56) |
+=== END
+
+=== OLD
+| OPA855 | 2.5 | 3.65 | 19.25 | 535 | 51.5 (53.0) | 11.1 | 525 (514) | 0.88 (0.62) | 13.3 (12.3) | 4.50 (4.57) | 3.68 (3.81) |
+=== NEW
+| OPA855 | 2.5 | 3.65 | 19.25 | 535 | 51.5 (53.0) | 11.1 | 525 (514) | 0.88 (0.62) | 13.3 (12.2) | 4.50 (4.57) | 3.68 (3.81) |
+=== END
+
+=== OLD
+| OPA855 | 3 | 4.15 | 21.75 | 488 | 49.3 (51.4) | 12.1 | 508 (497) | 1.24 (0.90) | 15.8 (14.6) | 4.67 (4.74) | 3.95 (4.08) |
+=== NEW
+| OPA855 | 3 | 4.15 | 21.75 | 488 | 49.3 (51.4) | 12.1 | 508 (497) | 1.24 (0.90) | 15.8 (14.4) | 4.67 (4.74) | 3.95 (4.08) |
+=== END
+
+=== OLD
+| OPA855 | 4 | 5.15 | 26.75 | 422 | 45.5 (48.5) | 13.9 | 476 (464) | 1.91 (1.44) | 20.2 (18.5) | 5.04 (5.12) | 4.52 (4.66) |
+=== NEW
+| OPA855 | 4 | 5.15 | 26.75 | 422 | 45.5 (48.5) | 13.9 | 476 (464) | 1.91 (1.44) | 20.2 (18.2) | 5.04 (5.12) | 4.52 (4.66) |
+=== END
+
+=== OLD
+| OPA855 | 5 | 6.15 | 31.75 | 376 | 42.5 (46.1) | 15.4 | 447 (436) | 2.52 (1.92) | 23.9 (21.7) | 5.45 (5.54) | 5.12 (5.27) |
+=== NEW
+| OPA855 | 5 | 6.15 | 31.75 | 376 | 42.5 (46.1) | 15.4 | 447 (436) | 2.52 (1.92) | 23.9 (21.4) | 5.45 (5.54) | 5.12 (5.27) |
+=== END
+
+=== OLD
+| OPA846 | 1 | 5.15 | 7.87 | 308 | 44.7 (34.1) | 11.6 | 163 (233) | 0.00 (0.00) | 0.0 (2.2) | 5.34 (6.07) | 5.03 (6.01) |
+=== NEW
+| OPA846 | 1 | 5.15 | 7.87 | 308 | 44.7 (34.1) | 11.6 | 163 (233) | 0.00 (0.00) | 0.0 (2.3) | 5.34 (6.07) | 5.03 (6.01) |
+=== END
+
+=== OLD
+| OPA846 | 1.25 | 5.40 | 8.20 | 296 | 44.9 (34.7) | 11.8 | 167 (228) | 0.00 (0.04) | 0.0 (3.5) | 5.45 (6.22) | 5.18 (6.20) |
+=== NEW
+| OPA846 | 1.25 | 5.40 | 8.20 | 296 | 44.9 (34.7) | 11.8 | 167 (228) | 0.00 (0.04) | 0.0 (3.6) | 5.45 (6.22) | 5.18 (6.20) |
+=== END
+
+=== OLD
+| OPA846 | 1.5 | 5.65 | 8.53 | 285 | 45.1 (35.3) | 12.1 | 170 (223) | 0.00 (0.10) | 0.0 (4.8) | 5.56 (6.36) | 5.33 (6.38) |
+=== NEW
+| OPA846 | 1.5 | 5.65 | 8.53 | 285 | 45.1 (35.3) | 12.1 | 170 (223) | 0.00 (0.10) | 0.0 (4.9) | 5.56 (6.36) | 5.33 (6.38) |
+=== END
+
+=== OLD
+| OPA846 | 4 | 8.15 | 11.87 | 210 | 45.1 (35.9) | 14.5 | 181 (188) | 0.00 (1.11) | 4.6 (15.0) | 6.82 (7.94) | 6.94 (8.16) |
+=== NEW
+| OPA846 | 4 | 8.15 | 11.87 | 210 | 45.1 (35.9) | 14.5 | 181 (188) | 0.00 (1.11) | 4.6 (15.1) | 6.82 (7.94) | 6.94 (8.16) |
+=== END
+
+=== OLD
+| OPA846 | 5 | 9.15 | 13.20 | 191 | 44.5 (35.5) | 15.3 | 178 (179) | 0.12 (1.54) | 7.3 (18.0) | 7.39 (8.60) | 7.59 (8.82) |
+=== NEW
+| OPA846 | 5 | 9.15 | 13.20 | 191 | 44.5 (35.5) | 15.3 | 178 (179) | 0.12 (1.54) | 7.3 (18.2) | 7.39 (8.60) | 7.59 (8.82) |
+=== END
+
+Sections 4.3 and 4.5 and the captions of Figures 4, 6 and 7: the model's step numbers of Table A4.1, the visible
+precursor of the corrected step, i_n drawn dotted where it nearly coincides with the Johnson noise of R_F, and the
+markers of Figure 7e (SPICE peaking now solid, with triangles).
+=== OLD
+Our model, whose step response is the inverse Fourier transform of its transimpedance with the same input, gives 4.0 %, 600 ps and 1.95 ns.
+=== NEW
+Our model, whose step response is the inverse Fourier transform of its transimpedance with the same input, gives 3.9 %, 595 ps and 1.96 ns.
+=== END
+
+=== OLD
+and 2.2 % overshoot, 1.48 ns and 5.39 ns in our model.
+=== NEW
+and 2.3 % overshoot, 1.46 ns and 5.40 ns in our model.
+=== END
+
+=== OLD
+(c) Response to a 10-µA step: no overshoot in SPICE, 2.2 % in our model.
+=== NEW
+(c) Response to a 10-µA step: no overshoot in SPICE, 2.3 % in our model.
+=== END
+
+=== OLD
+the current noise $i_n$ and the voltage noise acting through $1/R_F$ and $C_{\mathrm{tot}}$ = 2.35 pF; the dotted lines mark the shot noise of $I_{\mathrm{DC}}$ = 0.1 and 1 mA.
+=== NEW
+the current noise $i_n$ (dotted) and the voltage noise acting through $1/R_F$ and $C_{\mathrm{tot}}$ = 2.35 pF; the grey dotted lines mark the shot noise of $I_{\mathrm{DC}}$ = 0.1 and 1 mA.
+=== END
+
+=== OLD
+(d) Input-referred noise with the three terms of Eq. (19) from the datasheet values ($C_{\mathrm{tot}}$ = 5.90 pF);
+=== NEW
+(d) Input-referred noise with the three terms of Eq. (19) from the datasheet values ($C_{\mathrm{tot}}$ = 5.90 pF), of which the Johnson noise of $R_F$, 2.87 pA/√Hz, and $i_n$, 2.8 pA/√Hz, nearly coincide;
+=== END
+
+=== OLD
+our model's curve is the inverse Fourier transform of its transimpedance with the same input.
+=== NEW
+our model's curve is the inverse Fourier transform of its transimpedance with the same input; it moves by up to 0.2 mV in the 2 ns before the step, because the datasheet's gain and phase are interpolated separately and so do not form an exactly causal response.
+=== END
+
+=== OLD
+(e) Gain margin and peaking in SPICE with $C_F$ fixed;
+=== NEW
+(e) Gain margin (circles) and peaking (triangles) in SPICE with $C_F$ fixed;
+=== END
+
+Figure 16 and Table A5.1: the false second crossings interpolated on the plotted curves (10.397 GHz for OPA856,
+13.390 GHz for LMH6629) rather than read at the first sweep point above 0 dB (10.630 and 13.699 GHz); the analytical
+phase in Figure 16b ends where the digitized phase ends.
+=== OLD
+It understates the gain margin by 18.5 dB (23.7 against 42.2 dB) and crosses 0 dB again at 10.6 GHz, where the loop does not.
+=== NEW
+It understates the gain margin by 18.5 dB (23.7 against 42.2 dB) and crosses 0 dB again at 10.4 GHz, where the loop does not.
+=== END
+
+=== OLD
+with the digitized datasheet curve, drawn to the end of that curve at 9.7 GHz.
+=== NEW
+with the digitized datasheet curve, drawn to the end of that curve: the magnitude to 9.7 GHz and the phase to 4.5 GHz.
+=== END
+
+=== OLD
+207 MHz, 57.3°, 23.7 dB; false second crossing at 10.6 GHz
+=== NEW
+207 MHz, 57.3°, 23.7 dB; false second crossing at 10.4 GHz
+=== END
+
+=== OLD
+786 MHz, 46.3°, 9.7 dB; false second crossing at 13.7 GHz
+=== NEW
+786 MHz, 46.3°, 9.7 dB; false second crossing at 13.4 GHz
+=== END
+
+Captions of Figures 18, 19, 21, 30 and 31: what the redrawn figures show (margins drawn only for stable loops, the
+dotted reference lines, OPA657's triangle, two coinciding curves).
+=== OLD
+Peaking is drawn only where the loop is stable (gain margin ≥ 0 dB); its rise above 0.42 pF is the 3-GHz resonance as the gain margin approaches 0 dB.
+=== NEW
+Phase margin, gain margin and peaking are drawn only where the loop is stable (gain margin ≥ 0 dB); the rise of the peaking above 0.42 pF is the 3-GHz resonance as the gain margin approaches 0 dB.
+=== END
+
+=== OLD
+one circle per scan point, against Eq. (47) with $\lvert A_-(f_{180})\rvert$ = 5.3. Up to
+=== NEW
+one circle per scan point, against Eq. (47) with $\lvert A_-(f_{180})\rvert$ = 5.3. The dotted lines mark the 3-dB criterion and $NG_\infty$ = 7.5, at which Eq. (47) gives 3.0 dB. Up to
+=== END
+
+=== OLD
+with the designs of Table A8.11 marked; along each curve
+=== NEW
+with the designs of Table A8.11 marked and dotted lines at 45° and 40°; along each curve
+=== END
+
+=== OLD
+A thin line joins the two for each amplifier. The shaded band in (b) lies below the 150-MHz requirement.
+=== NEW
+A thin line joins the two for each amplifier. The dotted line in (a) marks 45°, and the shaded band in (b) lies below the 150-MHz requirement.
+=== END
+
+=== OLD
+OPA657 (17.2 dB) is drawn at the top edge.
+=== NEW
+OPA657 (17.2 dB) is drawn as a triangle at the top edge.
+=== END
+
+=== OLD
+The shaded band in (a) lies below 150 MHz.
+=== NEW
+The shaded band in (a) lies below 150 MHz, and the dotted line in (b) marks 45°.
+=== END
+
+=== OLD
+Below their bandwidths the TIAs' values do not depend on the tone.
+=== NEW
+Below their bandwidths the TIAs' values do not depend on the tone. LTC6561 lies within 0.15 dB of MAX40660 from 1 mA up, so the two curves coincide there in (c) and at every tone in (d).
+=== END
+
+Captions of Figures 2 and 25: the labels of LMH6629's two compensations; THS4271 and AD8045 at one point; the corner
+that OPA847 and AD8099 occupy, while LTC6268-10 (4 GHz, 4.0 nV/rtHz) stands out by the smallest C_CM + C_DIFF,
+0.45 + 0.1 pF; Figure 25's axes in the order of the note's other captions, and its bars where a high estimate
+differs (OPA858 4.45 to 6.87 dB, OPA859 6.00 to 7.83 dB, OPA955 2.75 to 2.96 dB, OPA818 14.59 to 14.69 dB).
+=== OLD
+LMH6629 appears twice, with its compensation pin high (COMP HI) and low (COMP LO).
+=== NEW
+LMH6629 appears twice, with its compensation pin high (COMP HI) and low (COMP LO), labelled LMH6629 HI and LMH6629 LO.
+=== END
+
+=== OLD
+Values are datasheet typicals (Tables A6.1 and A6.2). The figure is a map, not a ranking: OPA847, AD8099 and LTC6268-10 sit in the attractive corner and fail on stability (Section 6.2).
+=== NEW
+Values are datasheet typicals (Tables A6.1 and A6.2); THS4271 and AD8045 share 400 MHz and 3 nV/√Hz, so their markers coincide. The figure is a map, not a ranking: OPA847 and AD8099 sit in the attractive low-noise, high-GBW corner, and LTC6268-10 pairs a 4-GHz GBW with the smallest $C_{\mathrm{CM}} + C_{\mathrm{DIFF}}$ of all, 0.55 pF, but has 4.0 nV/√Hz; all three fail on stability (Section 6.2).
+=== END
+
+=== OLD
+Bandwidth of the robust design (phase margin ≥ 45°, ≤ 1 dB peaking) against its noise penalty over the 2-kΩ Johnson floor, integrated over 10–150 MHz.
+=== NEW
+Noise penalty over the 2-kΩ Johnson floor, integrated over 10–150 MHz, against bandwidth, for the robust design (phase margin ≥ 45°, ≤ 1 dB peaking).
+=== END
+
+=== OLD
+Vertical bars on FET parts span the central-to-high current-noise estimates of Section 3.7.
+=== NEW
+A vertical bar extends to the high current-noise estimate of Section 3.7 where it differs (OPA858, OPA859 and OPA955; for OPA818 the 0.1-dB difference is hidden by its marker).
+=== END

@@ -31,6 +31,15 @@ INCHES_PER_UNIT = 0.30    # drawing scale shared by all schematics
 CANVAS_IN = 6.5           # width of every saved schematic, inches
 DOT_R = 0.075             # junction dot radius, units
 LABEL_GAP = 0.42          # distance from a component's axis to its label, units
+LABEL_ORIGIN = 0.1        # schemdraw sets a Label element's text 0.1 unit right of and
+                          # above its position (an empty element's bounding box is taken as
+                          # the point (0.1, 0.1)), rotated with the direction of the element
+                          # drawn before it; Sheet.text fixes the direction at 0 degrees and
+                          # subtracts the offset
+TERMINAL_GAP = 0.30       # distance from a terminal's centre to its label, units
+LINE_PITCH_EM = 1.2       # baseline-to-baseline distance of multi-line labels, ems
+ASCENT_EM = 0.716         # Arial ascent of 'l', ems (places multi-line labels)
+DESCENT_EM = 0.210        # Arial descent of 'p', ems
 OPAMP_SCALE = 0.72
 BJT_SCALE = 0.72
 GND_SCALE = 0.85
@@ -74,6 +83,20 @@ class Bead(elm.Element2Term):
         self.segments.append(SegmentPoly([(0, h), (w, h), (w, -h), (0, -h)], fill=INK))
 
 
+class JFetNInward(elm.JFet):
+    """N-channel JFET with its gate arrow pointing into the channel, the convention of the
+    data sheets (the BF862 product specification, Fig. 1, p. 2).  schemdraw's JFetN points
+    the arrow away from the channel, which is the P-channel symbol."""
+
+    def __init__(self, *, circle: bool | None = None, **kwargs):
+        super().__init__(circle=circle, **kwargs)
+        from schemdraw.elements.transistors import fetl, jfetw
+        y = -fetl - jfetw
+        self.segments.append(Segment([(jfetw + 0.25, y), (jfetw, y)], arrow="->",
+                                     arrowwidth=self.params["arrowwidth"],
+                                     arrowlength=self.params["arrowlength"]))
+
+
 def _mid(p1, p2):
     return (0.5 * (p1[0] + p2[0]), 0.5 * (p1[1] + p2[1]))
 
@@ -109,14 +132,38 @@ class Sheet:
         e = elm.Dot(open=True, radius=0.09).at(p)
         self.add(e.color(color) if color else e)
         if text:
-            off = {"right": (0.22, 0.0, "left", "center"), "left": (-0.22, 0.0, "right", "center"),
-                   "top": (0.0, 0.22, "center", "bottom"), "bottom": (0.0, -0.22, "center", "top")}[side]
+            g = TERMINAL_GAP
+            off = {"right": (g, 0.0, "left", "center"), "left": (-g, 0.0, "right", "center"),
+                   "top": (0.0, g, "center", "bottom"), "bottom": (0.0, -g, "center", "top")}[side]
             self.text((p[0] + off[0], p[1] + off[1]), text, ha=off[2], va=off[3], color=color)
 
     def text(self, p, s: str, ha: str = "left", va: str = "center", color: str | None = None,
              size: float = FONT_SIZE):
-        self.add(elm.Label().at(p).label(s, fontsize=size, color=color or COLORS["text"],
-                                         halign=ha, valign=va))
+        """Label at p.  A multi-line label is set one line at a time on a baseline pitch of
+        LINE_PITCH_EM: schemdraw gives matplotlib a line spacing of 1, which lets a subscript
+        on one line touch the line below.  The block is placed as matplotlib places a
+        single line (va 'center' centres the span from the first line's ascent to the last
+        line's descent)."""
+        color = color or COLORS["text"]
+        p = (p[0] - LABEL_ORIGIN, p[1] - LABEL_ORIGIN)
+        lines = s.split("\n")
+        if len(lines) == 1:
+            self.add(elm.Label().theta(0).at(p).label(s, fontsize=size, color=color, halign=ha,
+                                                      valign=va))
+            return
+        em = size / 72.0 / INCHES_PER_UNIT          # one em in drawing units
+        pitch = LINE_PITCH_EM * em
+        n = len(lines)
+        if va == "top":
+            b1 = p[1] - ASCENT_EM * em
+        elif va == "bottom":
+            b1 = p[1] + DESCENT_EM * em + (n - 1) * pitch
+        else:
+            b1 = p[1] - 0.5 * (ASCENT_EM - DESCENT_EM) * em + 0.5 * (n - 1) * pitch
+        for i, line in enumerate(lines):
+            if line:
+                self.add(elm.Label().theta(0).at((p[0], b1 - i * pitch)).label(
+                    line, fontsize=size, color=color, halign=ha, valign="base"))
 
     def arrow(self, tail, tip, color: str = CURRENT, width: float = 0.16, length: float = 0.22,
               lw: float | None = None):
@@ -260,7 +307,7 @@ class Sheet:
 
     def njfet(self, gate_at, mirror: bool = False, name: str | None = None, side: str = "right",
               angle: float = 0.0):
-        e = elm.JFetN(circle=True).theta(angle).scale(BJT_SCALE)
+        e = JFetNInward(circle=True).theta(angle).scale(BJT_SCALE)
         if mirror:
             e = e.reverse()
         e = self.add(e.anchor("gate").at(gate_at))
@@ -296,7 +343,7 @@ class Sheet:
         out = (xa + sgn * lead, y0)
         self.wire((xa, y0), out)
         if text:
-            self.text((xb + sgn * 0.866 * h * 0.36, y0), text, ha="center", va="center")
+            self.text((xb + sgn * 0.866 * h / 3.0, y0), text, ha="center", va="center")  # centroid
         return out
 
     def box(self, x0, y0, x1, y1, text: str | None = None, color=None, dashed=False):

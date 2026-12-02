@@ -13,7 +13,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.ticker import LogFormatterMathtext, NullFormatter
+from matplotlib.ticker import FixedLocator, FuncFormatter, LogFormatterMathtext, NullFormatter
 
 import tia_model as tm
 from parts_db import PARTS
@@ -88,14 +88,19 @@ def fig_noise(res, parts, R_F, tag, stem, f_max=1e9):
             ax.fill_between(f, lo, hi, color=c, alpha=0.18, lw=0, label="_nolegend_")
     i_rf = tm.johnson_current_asd(R_F) * 1e12
     ax.axhline(i_rf, color=COLORS["neutral"], lw=LW, ls=":", label="_nolegend_")
-    ax.text(1.15e6, i_rf * 0.86, rf"$R_F$ Johnson ({i_rf:.2f})", color=COLORS["neutral"], va="top")
+    # The notes start at 1.25 MHz, clear of the inward tick marks at 2 and 20 pA/rtHz
+    ax.text(1.25e6, i_rf * 0.86, rf"$R_F$ Johnson ({i_rf:.2f})", color=COLORS["neutral"], va="top")
     for idc, txt in ((1e-4, "0.1 mA"), (1e-3, "1 mA")):
         s = tm.shot_current_asd(idc) * 1e12
         ax.axhline(s, color=COLORS["annotation"], lw=LW, ls=DASH, label="_nolegend_")
-        ax.text(1.15e6, s * 1.06, f"shot noise, {txt} ({s:.1f})", color=COLORS["annotation"], va="bottom")
+        ax.text(1.25e6, s * 1.06, f"shot noise, {txt} ({s:.1f})", color=COLORS["annotation"], va="bottom")
     log_axes(ax)
     ax.set_xlim(1e6, f_max)
     ax.set_ylim(1, 60)
+    # Plain numbers between the decades as well: the curves span 1-50 pA/rtHz,
+    # where powers of ten alone would label only 1 and 10
+    ax.yaxis.set_major_locator(FixedLocator([1, 2, 3, 5, 10, 20, 30, 50]))
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
     ax.set_xlabel(r"Frequency, $f$ (Hz)")
     ax.set_ylabel(r"Input-referred current noise (pA/$\sqrt{\mathrm{Hz}}$)")
     ax.legend(loc="lower right", ncol=2, handlelength=2.2, columnspacing=1.0)
@@ -124,17 +129,22 @@ def fig_response(res, parts, R_F, tag, stem):
     ax.set_ylim(20 * np.log10(R_F) - 20, 20 * np.log10(R_F) + 6)
     ax.set_xlabel(r"Frequency, $f$ (Hz)")
     ax.set_ylabel(r"Transimpedance, $|Z_T|$ (dB$\Omega$)")
-    ax.legend(loc="lower left", ncol=2, handlelength=2.2)
+    # One column, in the empty corner below the plateau: a second column would sit
+    # on the shaded 150-200 MHz band
+    ax.legend(loc="lower left", ncol=1, handlelength=2.2)
     export(fig, stem)
 
 
 LANDSCAPE_OFFSETS = {   # label offsets in points (third item: draw a leader line)
-    "OPA846": (-30, 7), "THS4021": (5, 2), "OPA856": (-62, -30, True), "LMH6624": (-44, -22, True),
-    "ADA4895-1": (30, 30, True), "LTC6228": (-75, -14, True), "LMH6629 (COMP HI)": (5, -9),
-    "LMH6629 (COMP LO)": (6, -13), "THS4271": (5, 4), "AD8045": (5, -9),
-    "LTC6268-10": (-20, -11), "OPA847": (5, -4), "AD8099": (5, 1), "OPA955": (-12, -11),
-    "OPA843": (-36, -3), "LT6230-10": (-56, 3, True), "LT6200-10": (12, -16, True),
+    "OPA846": (-30, 7), "THS4021": (5, 2), "OPA856": (-62, -30, True), "LMH6624": (-36, -22, True),
+    "ADA4895-1": (21, 5.5, True), "LTC6228": (-75, -14, True), "LMH6629 (COMP HI)": (2, -13),
+    "LMH6629 (COMP LO)": (-2, -13), "THS4271": (5, 4), "AD8045": (5, -9),
+    "LTC6268-10": (-20, -11), "OPA847": (5, -4), "AD8099": (5, -1), "OPA955": (-12, -11),
+    "OPA843": (-36, -3), "LT6230-10": (-60, 5, True), "LT6200-10": (8, -18, True),
 }
+# Horizontal alignment of a label at its offset, where it is not "left". The two LMH6629
+# labels share one noise level, so they hang away from each other, each under its own marker.
+LANDSCAPE_HA = {"LMH6629 (COMP LO)": "right"}
 
 
 def fig_landscape(stem):
@@ -150,11 +160,15 @@ def fig_landscape(stem):
         off = LANDSCAPE_OFFSETS.get(name, (4, 3))
         arrow = dict(arrowstyle="-", lw=0.6, color=COLORS["annotation"]) if len(off) > 2 else None
         ax.annotate(label, (p["gbw"], p["en"] * 1e9), xytext=off[:2], textcoords="offset points",
-                    color=COLORS["text"], arrowprops=arrow)
+                    color=COLORS["text"], arrowprops=arrow, ha=LANDSCAPE_HA.get(name, "left"))
     log_axes(ax)
     ax.set_xlim(2e8, 2e10)
     ax.set_ylim(0.5, 8)
-    ax.set_xlabel("Gain-bandwidth product, GBW (Hz)")
+    # Plain numbers on the noise axis: it spans 0.5-8 nV/rtHz, where powers of ten
+    # would label only 1
+    ax.yaxis.set_major_locator(FixedLocator([0.5, 1, 2, 3, 5]))
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.set_xlabel("Gain–bandwidth product, GBW (Hz)")
     ax.set_ylabel(r"Input voltage noise, $e_n$ (nV/$\sqrt{\mathrm{Hz}}$)")
     ax.scatter([], [], color=COLORS["primary"], marker="o", label="bipolar, decompensated")
     ax.scatter([], [], color=COLORS["primary"], marker="s", label="bipolar, unity-gain stable")
@@ -186,13 +200,16 @@ def fig_bw_vs_penalty(res, R_F, tag, stem):
         off = {"THS4304": (-40, -3), "OPA859": (5, -9), "OPA955": (-44, -4), "OPA855": (5, 3),
                "LMH6629 (COMP LO)": (-52, 5), "LMH6629 (COMP HI)": (-28, -11),
                "LT6200-10": (-46, -3), "OPA843": (-36, 1), "ADA4899-1": (-50, -3),
-               "ADA4895-1": (4, -5), "LMH6624": (4, 3)}.get(name, (4, 2))
+               "ADA4895-1": (4, -5), "LMH6624": (4, 3),
+               # left of its marker: on the right, OPA859's noise bar reaches its baseline
+               "THS4271": (-38, -1)}.get(name, (4, 2))
         ax.annotate(label, (d["f3_MHz"] * 1e6, pen), xytext=off, textcoords="offset points")
     ax.axvspan(150e6, 200e6, color=COLORS["highlight"], alpha=0.24, lw=0, zorder=0)
     log_axes(ax, x=True, y=False)
     ax.set_xlim(3e7, 1.2e9)
     ax.set_ylim(2.0, 15.5)
-    ax.set_xlabel(r"Bandwidth with $\geq 45^\circ$ phase margin, $f_{-3\,\mathrm{dB}}$ (Hz)")
+    ax.set_xlabel(r"Bandwidth with $\geq 45^\circ$ phase margin and $\leq 1$ dB peaking, "
+                  r"$f_{-3\,\mathrm{dB}}$ (Hz)")
     ax.set_ylabel(r"Noise above $R_F$ Johnson floor, 10–150 MHz (dB)")
     ax.scatter([], [], color=COLORS["primary"], marker="o", s=24, label="bipolar")
     ax.scatter([], [], color=COLORS["primary"], marker="s", s=24, label="FET")
@@ -202,7 +219,8 @@ def fig_bw_vs_penalty(res, R_F, tag, stem):
 
 
 def fig_dr_vs_idc(res, parts, R_F, tag, stem, f0=100e6):
-    """Dynamic range in 150 MHz vs DC photocurrent, DC-coupled vs DC-cancelled."""
+    """Dynamic range in 150 MHz vs DC photocurrent, with no DC in R_F (solid) and with
+    the DC carried by R_F (dashed)."""
     i_dc = np.logspace(-6, -2, 200)
     band = np.linspace(1e4, 150e6, 20001)
     fig, ax = plt.subplots(figsize=(4.2, 3.24), constrained_layout=True)
@@ -218,11 +236,18 @@ def fig_dr_vs_idc(res, parts, R_F, tag, stem, f0=100e6):
         Z, _, _ = tm.tia_tf(np.array([f0]), ol, R_F, C_T, cf)
         VOL, VOH = s["swing_light"]
         lo_icr, hi_icr = s["icr"]
+        # Eq. (25): the DC current at which the better photodiode orientation has no
+        # headroom left. The dashed curve falls into it as 20 log10(I_DC,max - I_DC), so
+        # the grid also gets dense points just below it, and the point itself; on the
+        # 4.7 % steps of i_dc alone that fall would be drawn as a chord ending up to one
+        # step short of I_DC,max.
+        i_max = max(min(hi_icr, VOH) - VOL, VOH - max(lo_icr, VOL)) / R_F
+        grid = np.union1d(i_dc, i_max * (1 - np.append(np.logspace(-5, -1, 41), 0.0)))
         v_slew = s["sr"] * 1e6 / (2 * np.pi * f0)
         base = tm.noise_components(band, R_F, C_T, cf, nz)
         S0 = np.trapezoid(base["total"], band)
         dr_c, dr_cancel = [], []
-        for idc in i_dc:
+        for idc in grid:
             n_rms = np.sqrt(S0 + 2 * tm.Q_E * idc * (band[-1] - band[0]))
             # DC-coupled: centre the output if the input common-mode range allows it,
             # for both photodiode orientations, and keep the better one
@@ -238,15 +263,18 @@ def fig_dr_vs_idc(res, parts, R_F, tag, stem, f0=100e6):
             v_pk2 = min(0.5 * (VOH - VOL), v_slew)
             dr_cancel.append(20 * np.log10(v_pk2 / abs(Z[0]) / np.sqrt(2) / n_rms))
         c = COLOR_CYCLE[i % len(COLOR_CYCLE)]
-        ax.plot(i_dc * 1e3, dr_cancel, color=c, lw=LW, ls="-", label=f"{name}")
-        ax.plot(i_dc * 1e3, dr_c, color=c, lw=LW, ls=DASH, label="_nolegend_")
+        ax.plot(grid * 1e3, dr_cancel, color=c, lw=LW, ls="-", label=f"{name}")
+        ax.plot(grid * 1e3, dr_c, color=c, lw=LW, ls=DASH, label="_nolegend_")
     log_axes(ax, x=True, y=False)
     ax.set_xlim(1e-3, 10)
     ax.set_ylim(20, 90)
     ax.set_xlabel(r"DC photocurrent, $I_{\mathrm{DC}}$ (mA)")
     ax.set_ylabel("Dynamic range in 150 MHz (dB)")
-    ax.plot([], [], color=COLORS["neutral"], lw=LW, ls="-", label="DC cancelled")
-    ax.plot([], [], color=COLORS["neutral"], lw=LW, ls=DASH, label="DC coupled")
+    # Legend words follow the caption and Section 6.4.3: solid, the imbalance servoed to
+    # zero or the DC removed before R_F; dashed, a single-ended detector whose DC flows
+    # through R_F
+    ax.plot([], [], color=COLORS["neutral"], lw=LW, ls="-", label=r"no DC in $R_F$")
+    ax.plot([], [], color=COLORS["neutral"], lw=LW, ls=DASH, label=r"DC through $R_F$")
     ax.legend(loc="lower left", ncol=2, handlelength=2.2)
     export(fig, stem)
 

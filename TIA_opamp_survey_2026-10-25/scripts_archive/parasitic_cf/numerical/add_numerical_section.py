@@ -435,8 +435,9 @@ def values() -> dict:
     V["table_opa846"] = "\n".join(rows)
     if all846:
         V["o846_min"], V["o846_max"] = f(min(all846), 0), f(max(all846), 0)
-        b0s = [t["C_B0"] for k, t in raw.items() if k[1] != "parts"]
-        V["o846B0_min"], V["o846B0_max"] = f(min(b0s), 0), f(max(b0s), 0)
+        # the summing node's capacitance to ground with the 0402, the size Table G.14 lists it for
+        b0s = [t["C_B0"] for k, t in raw.items() if k[1] == "0402"]
+        V["o846B0_0402_min"], V["o846B0_0402_max"] = f(min(b0s), 0), f(max(b0s), 0)
     # Section G.14.11 places the OPA855 network between the lower corner and the nominal value of
     # Table 1.1 (0.05 and 0.08 pF); read that off the record too.
     if o:

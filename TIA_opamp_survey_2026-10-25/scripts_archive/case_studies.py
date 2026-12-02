@@ -3,14 +3,19 @@
 Usage:
     python case_studies.py run    [--ngspice <library>] [--spice <spice folder>] [--steps nominal cd cf tone]
     python case_studies.py tables [--spice <spice folder>] [--out <markdown file>]
+    python case_studies.py notetables [--spice <spice folder>] [--out <markdown file>]
+    python case_studies.py modelstep [--spice <spice folder>] [--parts OPA855 OPA846]
 
 'run' simulates each design with the vendor's macromodel in ngspice, with the fixtures and the
 loop-gain method of Chapter 5 (decks under <spice>/runs/case_studies/, which the archive does not
 keep), evaluates our analytical model of Chapter 3 at the same points, and writes everything to
 <spice>/results/case_studies.json.  --steps runs only the named parts and keeps the others from
 the existing file.  'tables' prints the tables of Appendix A4 from that file and writes them to
-../data/results/case_studies_tables.md.  make_case_figures.py draws the figures from the same file;
-neither runs a simulation.
+../data/results/case_studies_tables.md, and 'notetables' writes the rows of Tables A4.1 and A4.2
+to ../data/results/case_studies_note_tables.md.  'modelstep' recomputes only our model's step
+response (Analytic.step) at every point of the C_D sweep and writes its metrics and the nominal
+curve back into the same file, leaving the SPICE results as they are.  make_case_figures.py draws
+the figures from the same file; none of the last four runs a simulation.
 
 The designs (Table 4.1 of the note): photodiode capacitance C_D = 1 pF at the summing node, board
 capacitance 0.35 pF, R_F = 2 kOhm, total feedback capacitance C_F = 0.20 pF for OPA855 (the
@@ -263,7 +268,7 @@ class Analytic:
         c = tm.noise_components(np.asarray(f, float), R_F, self.C_T(C_D), C_F, self.nz, i_dc=i_dc)
         return np.sqrt(c["total"]), c
 
-    def step(self, R_F, C_D, C_F, f_max=40e9, df=1e6):
+    def step(self, R_F, C_D, C_F, f_max=40e9, df=1e6, pad=8):
         """Step response of the model's transimpedance to the photocurrent step of the SPICE
         runs (Figures 4c and 6c): STEP_A with a linear rise of STEP_RISE, starting at 2 ns.
 
@@ -273,29 +278,49 @@ class Analytic:
         transform of H(f) = Z_T(f) sinc(f tau) exp(-j pi f tau), times STEP_A, and the output
         is its running integral.
 
-        Numerically: Z_T is sampled at f_k = k df, k = 0..N-1 (df = 1 MHz up to 40 GHz).  With
-        M = 2(N - 1) real samples spaced dt = 1/(M df), numpy's irfft returns
-        (1/M) sum_k H_k exp(j 2 pi k n/M) over the Hermitian spectrum, which is h(t_n) dt; so
-        the running integral of h is simply cumsum(irfft(H)), and its last value is H_0 =
-        Z_T(0) = -R_F, i.e. the 20-mV final value for 10 uA.  The record is periodic in
-        1/df = 1 us, far longer than the 30 ns kept, so the wrap-around is negligible.  Z_T is
-        evaluated at 1 Hz in place of f = 0 (the curve is interpolated in log f) and its
+        Numerically: Z_T is sampled at f_k = k df, k = 0..N-1 (df = 1 MHz up to 40 GHz), and the
+        spectrum is zero-padded to M = 2(N - 1) pad real samples spaced dt = 1/(M df).  numpy's
+        irfft then returns (1/M) sum_k H_k exp(j 2 pi k n/M) over the Hermitian spectrum, which is
+        h(t_n) dt, so the running integral of h is cumsum(irfft(H, M)), and over one period it
+        sums to H_0 = Z_T(0) = -R_F, the 20-mV final value for 10 uA.  The padding interpolates
+        the same band-limited response on a 1.56-ps grid, close to the 1-ps grid of the SPICE
+        step, instead of 12.5 ps, on which rise and settling times would come out in steps of
+        12.5 ps.
+
+        The integral starts half a period (0.5 us) before the step.  The model's open-loop gain
+        interpolates the datasheet's magnitude and phase separately (tia_model.InterpOpenLoop),
+        so the two do not quite obey the gain-phase relation and the transform is not strictly
+        causal: at C_D = 1 pF about 1 % of the step's area arrives before the input, nine tenths
+        of it in the last 2 ns (+0.19 mV for OPA855, -0.15 mV for OPA846).  An integral started
+        at the step drops that area, which wraps to the end of the period, and the curve then
+        settles about 1 % away from Z_T(0) STEP_A (19.81 mV for OPA855, 20.15 mV for OPA846);
+        started earlier, it keeps it, settles at Z_T(0) STEP_A and shows the small precursor
+        before 2 ns.  The causal pole-delay fit of the same datasheet points
+        (run_analysis.open_loop_model), run through the same transform, has no precursor, so the
+        transform itself is not the cause.  The record is periodic in 1/df = 1 us, far longer than
+        the 60 ns kept, so the wrap-around is otherwise negligible.
+
+        Z_T is evaluated at 1 Hz in place of f = 0 (the curve is interpolated in log f) and its
         imaginary part there dropped.  The sign is flipped like the SPICE output of the
-        inverting TIA, and the time axis shifted by the 2-ns delay of the SPICE pulse.  Above
-        the datasheet curve's last point the model's A(f) is extrapolated (InterpOpenLoop);
-        |Z_T| is small there and the step does not depend on it."""
+        inverting TIA.  The time axis is that of the SPICE runs (the pulse starts at 2 ns) and
+        runs from 30 ns before the step to 30 ns after it: step_metrics takes the level before
+        the step as the mean below 1.9 ns, which over these 30 ns lies close to the true zero,
+        whereas over the 1.9 ns that the SPICE record has before its step it would take in most
+        of the precursor.  Above the datasheet curve's last point the model's A(f) is
+        extrapolated (InterpOpenLoop); |Z_T| is small there and the step does not depend on it."""
         n = int(round(f_max / df)) + 1
         f = np.arange(n) * df
         f[0] = 1.0                                       # stands for DC (log10(0) is undefined)
         Z, _, _ = tm.tia_tf(f, self.ol, R_F, self.C_T(C_D), C_F)
         Z[0] = Z[0].real
         win = np.sinc(f * STEP_RISE) * np.exp(-1j * np.pi * f * STEP_RISE)   # the 20-ps ramp of the source
-        h = np.fft.irfft(Z * win)                        # h(t_n) dt for a unit-area input pulse
-        dt = 1 / (len(h) * df)
+        m = 2 * (n - 1) * pad
+        h = np.fft.irfft(Z * win, n=m)                   # h(t_n) dt over one period, from the step on
+        h = np.roll(h, m // 2)                           # the same period from 0.5 us before the step
+        t = (np.arange(m) - m // 2) / (m * df) + 2e-9    # the SPICE pulse starts at 2 ns
         v = -np.cumsum(h) * STEP_A                       # running integral; flipped like the SPICE output
-        t = np.arange(len(h)) * dt + 2e-9                # the SPICE pulse starts at 2 ns
-        keep = t <= 32e-9
-        return np.concatenate([[0.0, 2e-9 - dt], t[keep]]), np.concatenate([[0.0, 0.0], v[keep]])
+        keep = (t >= -28e-9) & (t <= 32e-9)
+        return t[keep], v[keep]
 
 
 # ---------------------------------------------------------------- helpers
@@ -455,8 +480,7 @@ def run_case(ng, spice, part, steps, old):
                 keep = slice(None, None, 5)
                 curves["step_t_ns"] = [round(float(x) * 1e9, 4) for x in ts[keep]]
                 curves["step_mV"] = [round(float(x) * 1e3, 5) for x in vstep[keep]]
-                curves["step_analytical_t_ns"] = [round(float(x) * 1e9, 4) for x in ta]
-                curves["step_analytical_mV"] = [round(float(x) * 1e3, 5) for x in va]
+                curves["step_analytical_t_ns"], curves["step_analytical_mV"] = stored_step_curve(ta, va)
                 res["nominal"] = row
                 res["first_estimate"] = first_estimate(part, an, R_F, C_F, a["zt_100MHz_ohm"])
             print(f"{part} C_D {c_pF:4.2f} pF, C_F {C_F * 1e12:.2f} pF | SPICE f_c {ac['f_c_MHz']:.0f} MHz, "
@@ -874,9 +898,39 @@ def note_tables(res):
     return "\n".join(L)
 
 
+def stored_step_curve(t, v):
+    """Our model's step as kept in case_studies_curves.json: from 0 to 32 ns on a 12.5-ps grid, every eighth point
+    of Analytic.step, as the record of the curve that Figures 4c and 6c draw from Analytic.step itself."""
+    sel = np.nonzero(t >= 0)[0][::8]
+    return [round(float(x) * 1e9, 4) for x in t[sel]], [round(float(x) * 1e3, 5) for x in v[sel]]
+
+
+def main_modelstep(a):
+    """Recompute our model's step response (Analytic.step) at every point of the C_D sweep and write its metrics,
+    and the nominal design's curve, back into case_studies.json and case_studies_curves.json.  The SPICE results
+    and every other model result stay as they are.  No simulation."""
+    spice = Path(a.spice)
+    res = load_results(spice)
+    for part in a.parts:
+        cs, r = CASES[part], res[part]
+        an = Analytic(part)
+        for row in r["cd_sweep"]:
+            ta, va = an.step(cs["R_F"], row["C_D_pF"] * 1e-12, cs["C_F"])
+            metrics = {k: v for k, v in step_metrics(ta, va).items() if k != "step_mV"}
+            row["analytical"].update(metrics)
+            if abs(row["C_D_pF"] - C_D_NOM * 1e12) < 1e-9:
+                r["nominal"]["analytical"].update(metrics)
+                r["curves"]["step_analytical_t_ns"], r["curves"]["step_analytical_mV"] = stored_step_curve(ta, va)
+            print(f"{part} C_D {row['C_D_pF']:4.2f} pF: model step settles at {va[-1] * 1e3:.3f} mV, overshoot "
+                  f"{metrics['overshoot_pct']:.2f} %, rise {metrics['rise_10_90_ps']:.1f} ps, "
+                  f"settling {metrics['settle_1pct_ns']:.3f} ns")
+    save_results(spice, res)
+    print("written", spice / "results" / "case_studies.json", "and case_studies_curves.json")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("action", choices=("run", "tables", "notetables"))
+    ap.add_argument("action", choices=("run", "tables", "notetables", "modelstep"))
     ap.add_argument("--ngspice", default=None, help="path of the ngspice shared library")
     ap.add_argument("--spice", default=str(HERE.parent / "spice"), help="spice folder (models/, runs/, results/)")
     ap.add_argument("--parts", nargs="+", default=list(CASES), choices=list(CASES))
@@ -888,6 +942,8 @@ def main():
         main_run(a)
     elif a.action == "tables":
         main_tables(a)
+    elif a.action == "modelstep":
+        main_modelstep(a)
     else:
         out = Path(a.out) if a.out else HERE.parent / "data" / "results" / "case_studies_note_tables.md"
         out.write_text(note_tables(load_results(Path(a.spice))), encoding="utf-8", newline="\n")

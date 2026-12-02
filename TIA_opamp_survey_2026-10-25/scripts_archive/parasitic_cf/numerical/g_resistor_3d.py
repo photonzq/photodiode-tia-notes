@@ -342,9 +342,8 @@ def _fillets():
 # of that omission as unknown).
 # Where the resistor sits is an assumption too: Figure 53 is a schematic drawing of the datasheet's
 # layout example without dimensions for the resistor's position, which here is centred on pin 2 with
-# its pads 0.35 mm from the pin pads.  Figure 53 also draws the resistor's pads 0.50 mm long with a
-# 0.50-mm gap; the model uses the Vishay 28950 land pattern of Table G.2 (0.55 mm, gap 0.40 mm), as
-# every other case does.
+# its pads 0.35 mm from the pin pads.  The resistor's pads are the Vishay 28950 land pattern of
+# Table G.2 (0.55 mm, gap 0.40 mm), as in every other case; Figure 53 draws the same layout.
 # ================================================================================================
 def opa855_layout(half: float = ENCLOSURE[0], with_package: bool = True, plane: bool = False,
                   plane_edge: float = 0.04):

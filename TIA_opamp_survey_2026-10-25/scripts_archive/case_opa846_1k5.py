@@ -632,13 +632,17 @@ def draw(res, out_stem):
     ax.plot([float(k) for k in ml], [m["pm_deg"] for m in ml.values()], color=grey, lw=LW, ls=DASH,
             label="analytical model")
     ax.axvline(CF_FLAT * 1e12, color=ann, lw=0.8, ls=":")
-    ax.text(0.085, 41.5, "parasitic\nalone", ha="center", va="top")
+    # centred a little right of the band (0.05-0.12 pF), so that it clears the 40-deg tick on the left axis
+    ax.text(0.105, 41.5, "parasitic\nalone", ha="center", va="top")
     ax.text(0.72, 8.0, "0.70-pF design", ha="left", va="center")
     ax.set_xlim(0, 1.15)
-    ax.set_ylim(-20, 45)
+    # up to 50 deg: the panel letter at the top right then clears the 1.1-pF SPICE point at 39.6 deg
+    ax.set_ylim(-20, 50)
     ax.set_xlabel(r"Total feedback capacitance $C_F$ (pF)")
     ax.set_ylabel("Phase margin (°)")
-    ax.legend(loc="lower right")
+    # a little closer to the corner than the default, so that the legend's lines start clear of the dotted
+    # 0.70-pF line rather than 0.4 mm from it
+    ax.legend(loc="lower right", borderaxespad=0.2)
     panel_label(ax, "(a)", x=0.94)
 
     # (b) the parasitic alone, kicked by a 10-uA step: the last 12 ns of the 400-ns run, and Eq. (36b)
@@ -704,7 +708,11 @@ def draw(res, out_stem):
     ax.set_ylim(0.01, 10)
     ax.set_xlabel("Tone frequency (Hz)")
     ax.set_ylabel("Output amplitude (V peak)")
-    ax.legend(loc="lower left", fontsize=7.2)
+    # short entries first (Eq. (26) and the SPICE symbols): the long ones then sit in the lowest rows, which end left
+    # of where the falling -60-dBc lines pass; in plotting order the dashed one ran through the text of the second row
+    h, l = ax.get_legend_handles_labels()
+    order = sorted(range(len(l)), key=lambda i: not (l[i] == "Eq. (26)" or "SPICE" in l[i]))   # stable sort
+    ax.legend([h[i] for i in order], [l[i] for i in order], loc="lower left", fontsize=7.2)
     panel_label(ax, "(d)", x=0.94)
 
     # (e) the datasheet's distortion test (G = +10, 2 Vpp, 200 ohm): datasheet, macromodel, Eqs. (36e) and (36f)

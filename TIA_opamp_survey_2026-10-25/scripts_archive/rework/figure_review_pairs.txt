@@ -1,0 +1,24 @@
+Old/new text pairs of the figure review of 2 December 2026, applied with apply_pairs.py. Figure 53 now draws
+the resistor on the land pattern of Table G.2, placed as in the field solution of Section G.14.9, so the caption
+says so and Section G.14.9 no longer needs to set the drawing apart from the model. The summary of Section G.14.11
+gives the capacitance to ground of the summing node for the 0402 in both packages, as Table G.14 lists it (the
+earlier range, 157-334 fF, ran over the SOT-23-5 layouts with either resistor, and the 0603 values are not in the
+table). Usage:
+python apply_pairs.py figure_review_pairs.txt 9b496ddc8acd
+
+=== OLD
+ Figure 53 draws the resistor's pads 0.50 mm long with a 0.50-mm gap; the model keeps the land pattern of Table G.2.
+=== NEW
+=== END
+
+=== OLD
+with an 0402 $R_F$ beside pins 1–3 as in the datasheet's layout example (OPA855 p29, Fig 9-12). (a) Top view;
+=== NEW
+with an 0402 $R_F$ beside pins 1–3 as in the datasheet's layout example (OPA855 p29, Fig 9-12), on the land pattern of Table G.2 and placed as in the field solution of Section G.14.9. (a) Top view;
+=== END
+
+=== OLD
+- The networks' own capacitance to ground at the summing node, $C_{B0}$, is 127 fF for the OPA855 network and 157–334 fF for the OPA846 layouts, with the enclosure at 8 mm.
+=== NEW
+- With the 0402 and the enclosure at 8 mm, the networks' own capacitance to ground at the summing node, $C_{B0}$, is 127 fF for the OPA855 network, 157–314 fF for the OPA846 layouts in SOT-23-5 and 298–363 fF in SO-8 (Table G.14).
+=== END

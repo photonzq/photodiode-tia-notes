@@ -29,7 +29,10 @@ Where the curves come from (equation numbers of the note as of 4 November 2026):
                        Z_T = -Z_F T/(1 + T) (Eq. (9)) on 1200 log-spaced points, 100 kHz-10 GHz,
                        with C_T = C_D + 0.35 pF + C_CM + C_DIFF (Eq. (7));
       (c)              Analytic.step: the inverse Fourier transform of that Z_T times the
-                       spectrum of the SPICE source's 20-ps ramp (derivation in its docstring);
+                       spectrum of the SPICE source's 20-ps ramp, integrated over the whole
+                       period, so that it settles at Z_T(0) x 10 uA, on a 1.56-ps grid; its
+                       overshoot, rise and settling are computed here with
+                       case_studies.step_metrics, the definitions of the SPICE numbers;
       (d)              Analytic.noise: Eq. (19) and its terms 4kT/R_F, i_n^2 and
                        e_n^2 [1/R_F^2 + (w C_tot)^2], C_tot = C_T + C_F;
       design space     the model rows of case_studies.json, written by Analytic.loop
@@ -50,9 +53,10 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
+from matplotlib.ticker import FixedLocator, FormatStrFormatter, MultipleLocator
 
 import tia_model as tm
-from case_studies import CASES, C_D_NOM, F0, Analytic, cd_key, load_results
+from case_studies import CASES, C_D_NOM, F0, Analytic, cd_key, load_results, step_metrics
 from make_figures import COLORS, DASH, LW, configure_plot_style, export, log_axes
 from run_analysis import C_PCB_NOM
 
@@ -67,7 +71,8 @@ STEMS = {"OPA855": "fig33_case_opa855_simulation", "OPA846": "fig35_case_opa846_
 
 
 def panel_label(ax, text, x=0.025, y=0.965):
-    ax.text(x, y, text, transform=ax.transAxes, ha="left", va="top", fontweight="bold")
+    # regular weight, like the panel letters of the note's other figures
+    ax.text(x, y, text, transform=ax.transAxes, ha="left", va="top")
 
 
 def cd_label(c):
@@ -125,8 +130,8 @@ def fig_case(res, part, stem):
     ax2.set_ylim(-300, 60)
     ax2.set_ylabel(r"Loop phase $\angle T$ (deg)", color=COLORS["primary"])
     ax2.tick_params(axis="y", colors=COLORS["primary"])
-    for x in (s["f_c_MHz"],):
-        ax.axvline(x * 1e6, color=COLORS["annotation"], lw=0.8, ls=DOT)
+    # the SPICE crossover; the line stops below the two lines of numbers at the top, which it would cross
+    ax.axvline(s["f_c_MHz"] * 1e6, ymax=0.85, color=COLORS["annotation"], lw=0.8, ls=DOT)
     ax.text(0.97, 0.95, f"SPICE: $f_c$ {s['f_c_MHz']:.0f} MHz, $\\phi_M$ {s['pm_deg']:.1f}°, GM {s['gm_dB']:.1f} dB\n"
                         f"model: $f_c$ {m['f_c_MHz']:.0f} MHz, $\\phi_M$ {m['pm_deg']:.1f}°, GM {m['gm_dB']:.1f} dB",
             transform=ax.transAxes, ha="right", va="top")
@@ -139,19 +144,22 @@ def fig_case(res, part, stem):
     ax = axs[1, 0]
     t_s, v_s = np.array(cur["step_t_ns"]), np.array(cur["step_mV"])
     v_s = v_s - np.mean(v_s[t_s < 1.9])          # the output's DC level before the step (bias current x R_F)
-    # the model's step, saved by case_studies.py: Analytic.step, the inverse FFT of Z_T(f) times the
-    # spectrum of the 20-ps ramp of the SPICE source
-    t_m, v_m = np.array(cur["step_analytical_t_ns"]), np.array(cur["step_analytical_mV"])
-    ax.plot(t_s, v_s, color=COLORS["neutral"], lw=LW, label="SPICE")
-    ax.plot(t_m, v_m, color=COLORS["neutral"], lw=LW, ls=DASH, label="analytical model")
+    # the model's step from Analytic.step at full resolution (the saved curve keeps every eighth point); its
+    # numbers come from the same curve, with the definitions of the SPICE numbers (case_studies.step_metrics)
+    t_m, v_m = an.step(R_F, C_D_NOM, C_F)
+    m_step = step_metrics(t_m, v_m)
     t_end = 8.0 if part == "OPA855" else 14.0
+    vis = (t_m >= 0.5e-9) & (t_m <= (t_end + 0.5) * 1e-9)
+    ax.plot(t_s, v_s, color=COLORS["neutral"], lw=LW, label="SPICE")
+    ax.plot(t_m[vis] * 1e9, v_m[vis] * 1e3, color=COLORS["neutral"], lw=LW, ls=DASH, label="analytical model")
     ax.set_xlim(1.0, t_end)
     ax.set_ylim(-1, 26)
     ax.set_xlabel("Time (ns)")
     ax.set_ylabel("Output (mV)")
     ax.text(0.97, 0.06, f"SPICE: {s['overshoot_pct']:.1f} % overshoot, {s['rise_10_90_ps']:.0f} ps rise,\n"
                         f"1 % settling {s['settle_1pct_ns']:.2f} ns\n"
-                        f"model: {m['overshoot_pct']:.1f} %, {m['rise_10_90_ps']:.0f} ps, {m['settle_1pct_ns']:.2f} ns",
+                        f"model: {m_step['overshoot_pct']:.1f} %, {m_step['rise_10_90_ps']:.0f} ps, "
+                        f"{m_step['settle_1pct_ns']:.2f} ns",
             transform=ax.transAxes, ha="right", va="bottom")
     ax.legend(loc="upper right")
     panel_label(ax, "(c)")
@@ -168,7 +176,9 @@ def fig_case(res, part, stem):
     # the terms of Eq. (19) with the datasheet values
     s_rf, s_in, s_en = (np.sqrt(comp[k]) * 1e12 for k in ("RF", "i_n", "e_n"))
     ax.plot(fq, s_rf, color=COLORS["cool_accent"], lw=LW, ls=DASH, label=r"$\sqrt{4k_BT/R_F}$")
-    ax.plot(fq, s_in, color=COLORS["purple_accent"], lw=LW, ls=DASH, label=r"$i_n$")
+    # dotted: for OPA846, i_n = 2.8 pA/rtHz lies only 2.4 % below the 2.87 pA/rtHz of R_F, and two dashed lines
+    # there would show as one
+    ax.plot(fq, s_in, color=COLORS["purple_accent"], lw=LW, ls=DOT, label=r"$i_n$")
     ax.plot(fq, s_en, color=COLORS["primary"], lw=LW, ls=DASH,
             label=r"$e_n\sqrt{1/R_F^2+(\omega C_{\mathrm{tot}})^2}$")
     for i_dc, lab in ((1e-4, "0.1 mA"), (1e-3, "1 mA")):
@@ -177,7 +187,8 @@ def fig_case(res, part, stem):
         ax.text(1.15e6, lvl * 1.06, f"shot noise, {lab}", ha="left", va="bottom", color=COLORS["annotation"])
     log_axes(ax)
     ax.set_xlim(1e6, 1e9)
-    ax.set_ylim(0.08, 40)
+    # OPA846's noise reaches 60 pA/rtHz at 1 GHz in SPICE (OPA855's 15), so its axis goes higher
+    ax.set_ylim(0.08, 40 if part == "OPA855" else 100)
     ax.set_xlabel("Frequency (Hz)")
     ax.set_ylabel(r"Input-referred noise (pA/$\sqrt{\mathrm{Hz}}$)")
     ax.legend(loc="lower right", ncol=1)
@@ -202,7 +213,13 @@ def fig_case(res, part, stem):
         ax.plot(fn, cur["noise_in_pA"][cd_key(c)], color=FAMILY_COLORS[c], lw=LW, label=r"$C_D$ = " + cd_label(c))
     log_axes(ax)
     ax.set_xlim(1e6, 1e9)
-    ax.set_ylim(1.2, 60)
+    # OPA846's noise reaches 103 pA/rtHz at 1 GHz with C_D = 5 pF, so its axis goes higher than OPA855's
+    # (39 pA/rtHz there), and a little lower, to keep the legend below the curves
+    ax.set_ylim(*((1.2, 60) if part == "OPA855" else (1.0, 150)))
+    # the default labels only the powers of ten, and OPA855's axis holds one of them, 10: label 2, 3 and 5 of
+    # each decade as well, on both designs' axes alike
+    ax.yaxis.set_major_locator(FixedLocator([2, 3, 5, 10, 20, 30, 50, 100]))
+    ax.yaxis.set_major_formatter(FormatStrFormatter("%g"))
     ax.set_xlabel("Frequency (Hz)")
     ax.set_ylabel(r"Input-referred noise (pA/$\sqrt{\mathrm{Hz}}$), SPICE")
     ax.legend(loc="lower right", ncol=2)
@@ -237,8 +254,9 @@ def fig_design_space(res, stem):
         if unstable_s.any():
             j = int(np.argmax(unstable_s))
             x_u = cf[j]
+            # the text starts 0.06 pF right of the last stable point, so that it ends clear of the legend
             axs[0, 0].annotate(f"{part} oscillates in SPICE\nfrom {x_u:.2f} pF", xy=(cf[j - 1], pm_s[j - 1]),
-                               xytext=(cf[j - 1] + 0.12, pm_s[j - 1] + 12), ha="left", va="bottom", color=col,
+                               xytext=(cf[j - 1] + 0.06, pm_s[j - 1] + 12), ha="left", va="bottom", color=col,
                                arrowprops=dict(arrowstyle="-", color=col, lw=0.8))
         # against the photodiode capacitance, C_F fixed
         sw = r["cd_sweep"]
@@ -254,8 +272,9 @@ def fig_design_space(res, stem):
         axs[1, 1].plot(cd, f3_rd, color=col, lw=LW, ls=DOT, label=f"{part}, SPICE, $C_F$ chosen at each $C_D$")
         axs[1, 1].plot(cd[ok], f3_rd[ok], "s", color=col, ms=4, mfc="white", mew=1.1)
         axs[1, 1].plot(cd[~ok], f3_rd[~ok], "x", color=col, ms=5, mew=1.2)
+        # both SPICE, so both solid like every SPICE curve of the figure; the markers tell them apart
         axs[2, 0].plot(cd, get("spice", "gm_dB"), "o-", color=col, lw=LW, ms=3.5, label=f"{part}, gain margin")
-        axs[2, 0].plot(cd, get("spice", "peak_dB"), "^", color=col, ls=DASH, lw=LW, ms=3.5, label=f"{part}, peaking")
+        axs[2, 0].plot(cd, get("spice", "peak_dB"), "^-", color=col, lw=LW, ms=3.5, label=f"{part}, peaking")
         pen_s = np.array([x["spice"]["noise"]["penalty_10_150_dB"] for x in sw])
         # Eq. (21): Eq. (19) integrated over 10-150 MHz against the Johnson noise of R_F (Analytic.noise)
         pen_m = np.array([x["analytical"]["noise"]["penalty_10_150_dB"] for x in sw])
@@ -282,11 +301,14 @@ def fig_design_space(res, stem):
     a.set_ylim(0, 900)
     a.legend(loc="upper right")
     panel_label(a, "(b)")
+    # panels (c)-(f): the C_D axis runs a little beyond 0 and 5 pF, so that the frame does not cut the
+    # markers at the two ends in half
+    cd_lim = (-0.1, 5.1)
     a = axs[1, 0]
     a.axhline(45, color=COLORS["annotation"], lw=0.8, ls=DOT)
     a.set_xlabel(r"Photodiode capacitance $C_D$ (pF), $C_F$ fixed")
     a.set_ylabel(r"Phase margin $\phi_M$ (deg)")
-    a.set_xlim(0, 5)
+    a.set_xlim(*cd_lim)
     a.set_ylim(20, 75)
     a.legend(loc="lower left", ncol=2)
     panel_label(a, "(c)")
@@ -294,7 +316,7 @@ def fig_design_space(res, stem):
     a.axhline(150, color=COLORS["annotation"], lw=0.8, ls=DOT)
     a.set_xlabel(r"Photodiode capacitance $C_D$ (pF)")
     a.set_ylabel(r"$-3$-dB bandwidth (MHz)")
-    a.set_xlim(0, 5)
+    a.set_xlim(*cd_lim)
     a.set_ylim(0, 1000)
     a.legend(loc="upper right", fontsize=7.2)
     panel_label(a, "(d)")
@@ -303,14 +325,17 @@ def fig_design_space(res, stem):
     a.axhline(1, color=COLORS["annotation"], lw=0.8, ls=DOT)
     a.set_xlabel(r"Photodiode capacitance $C_D$ (pF), $C_F$ fixed")
     a.set_ylabel("Gain margin and peaking (dB), SPICE")
-    a.set_xlim(0, 5)
-    a.set_ylim(0, 18)
+    a.set_xlim(*cd_lim)
+    # from -0.5 dB: OPA846 does not peak up to 4 pF, and its curve would otherwise lie on the bottom frame;
+    # the ticks stay at whole steps of 2 dB
+    a.set_ylim(-0.5, 18)
+    a.yaxis.set_major_locator(MultipleLocator(2))
     a.legend(loc="lower right", bbox_to_anchor=(1.0, 0.16))
     panel_label(a, "(e)")
     a = axs[2, 1]
     a.set_xlabel(r"Photodiode capacitance $C_D$ (pF), $C_F$ fixed")
     a.set_ylabel("Noise penalty, 10–150 MHz (dB)")
-    a.set_xlim(0, 5)
+    a.set_xlim(*cd_lim)
     a.set_ylim(0, 10)
     a.legend(loc="upper left")
     panel_label(a, "(f)", x=0.94)

@@ -46,6 +46,9 @@ CONFIG_COLORS = {"1 pF, 2 kOhm": COLORS["primary"], "1 pF, 1.5 kOhm": COLORS["wa
 PART_COLORS = {"OPA855": COLORS["primary"], "OPA818": COLORS["warm_accent"], "OPA856": COLORS["cool_accent"],
                "LMH6629": COLORS["purple_accent"], "OPA858": COLORS["teal_accent"], "OPA859": COLORS["brown_accent"],
                "OPA846": COLORS["grey_accent"]}
+# LMH6629 runs with its COMP pin high throughout, and the captions name it so
+COMP_HI = {"LMH6629": "LMH6629 (COMP HI)"}
+LABEL_NAMES = {"OPA855": "OPA855 (A)", "OPA818": "OPA818 (B)", **COMP_HI}   # names in Figures 11 and 12
 
 
 def config_label(key):
@@ -62,7 +65,8 @@ def wrdata(path):
 
 
 def panel_label(ax, text, x=0.025, y=0.965):
-    ax.text(x, y, text, transform=ax.transAxes, ha="left", va="top", fontweight="bold")
+    # regular weight, like the panel letters of the note's other figures
+    ax.text(x, y, text, transform=ax.transAxes, ha="left", va="top")
 
 
 def db(x):
@@ -173,7 +177,11 @@ def fig_hidden_margin(spice, stem):
 
     ax = axs[0, 1]
     ax.plot(f, ph, color=COLORS["primary"], lw=LW, label="SPICE, double injection")
-    ax.plot(fs, phs, color=COLORS["neutral"], lw=LW, ls=DASH, label="analytical model, datasheet curve")
+    # the digitized datasheet phase ends at 4.5 GHz, well before its magnitude (9.7 GHz); beyond
+    # that the model's phase is an extrapolation, so the dashed phase stops where the curve does
+    f_ph_end = max(q[0] for q in PARTS[VENDOR_MODELS["OPA855"]["db"]]["ol"]["points"] if q[2] is not None)
+    k_ph = fs <= f_ph_end
+    ax.plot(fs[k_ph], phs[k_ph], color=COLORS["neutral"], lw=LW, ls=DASH, label="analytical model, datasheet curve")
     ax.axhline(-180, color=COLORS["annotation"], lw=0.8, ls=DOT)
     ax.plot([m["f_c_MHz"] * 1e6], [m["pm_deg"] - 180], "o", ms=3.5, color=COLORS["primary"])
     ax.annotate(f"PM = {m['pm_deg']:.1f}°", xy=(m["f_c_MHz"] * 1e6, m["pm_deg"] - 180), xytext=(1.2e8, -150),
@@ -190,7 +198,9 @@ def fig_hidden_margin(spice, stem):
     ax = axs[1, 0]
     ax.plot(f[show7], db(Zw[show7] / R_F), color=COLORS["primary"], lw=LW,
             label=f"0.35 / 0.8 pF: GM {m['gm_dB']:.1f} dB")
-    ax.plot(zn[0], db((zn[1] + 1j * zn[2]) / R_F), color=COLORS["neutral"], lw=LW, ls=DASH,
+    # both curves here come from SPICE, so both are solid; dashed stays reserved for the
+    # analytical model, as in (a) and (b)
+    ax.plot(zn[0], db((zn[1] + 1j * zn[2]) / R_F), color=COLORS["neutral"], lw=LW,
             label="0.25 / 1.0 pF (nominal): GM 5.1 dB")
     ax.axhline(-3, color=COLORS["annotation"], lw=0.8, ls=DOT)
     ax.text(1.15e7, -3.6, "−3 dB", color=COLORS["annotation"], va="top")
@@ -213,10 +223,16 @@ def fig_hidden_margin(spice, stem):
     ax.plot(f6, db(Tv6), color=COLORS["warm_accent"], lw=LW, ls=DASH,
             label=f"voltage injection alone, Eq. (37): GM {mv6['gm_dB']:.1f} dB")
     ax.axhline(0, color=COLORS["annotation"], lw=0.8, ls=DOT)
+    # loop_metrics_from_T gives the first sweep point at or above 0 dB (100 points per decade,
+    # 10.63 GHz here), up to one step past the crossing; the label gives where the drawn curve
+    # crosses, interpolated like f_c and f_180
+    f2 = None
     if mv6["second_crossing_MHz"]:
-        f2 = mv6["second_crossing_MHz"] * 1e6
+        f2 = cross_down(f6, -db(Tv6), 0.0, int(np.searchsorted(f6, mv6["f_c_MHz"] * 1e6)))
         ax.annotate(f"false second crossing\nat {f2/1e9:.1f} GHz", xy=(f2, 0), xytext=(1.5e9, 22), ha="center",
                     color=COLORS["text"], arrowprops=dict(arrowstyle="-", color=COLORS["annotation"], lw=0.6))
+    # (a)-(c) show OPA855; this panel changes amplifier, so it names it
+    ax.text(0.97, 0.965, f"OPA856, $C_F$ = {F6*1e12:.2f} pF", transform=ax.transAxes, ha="right", va="top")
     log_x(ax, 1e7, 3e10)
     ax.set_ylim(-55, 55)
     ax.set_xlabel(r"Frequency, $f$ (Hz)")
@@ -228,13 +244,25 @@ def fig_hidden_margin(spice, stem):
           f"{m['gm_dB']:.2f} dB at {f180/1e9:.2f} GHz; survey PM {ms['pm_deg']:.1f}, back to 0 dB at "
           f"{f_second} Hz (max {db(Ts[fs > 3e9]).max():.2f} dB); Z_T bump {db(Zw[k_b]/R_F):.1f} dB at {f[k_b]/1e9:.2f} GHz, "
           f"in-band max {db(Zw[f < 1e9] / R_F).max():.2f} dB; Eq. (7) vs direct Z_T at 0.34 pF: max {dev:.2f} dB (1 MHz-4 GHz)")
+    f2_txt = "none" if f2 is None else f"{f2 / 1e6:.0f} MHz"
     print(f"       OPA856: double GM {m6['gm_dB']:.1f} dB, voltage-only GM {mv6['gm_dB']:.1f} dB, "
-          f"false crossing {mv6['second_crossing_MHz']} MHz")
+          f"false crossing {f2_txt} (first sweep point above 0 dB: {mv6['second_crossing_MHz']} MHz)")
     mid = (f > m["f_c_MHz"] * 1e6) & (f < f180)
     print(f"       OPA855 corner: |T| between f_c and f_180 spans {db(T[mid]).min():.2f} to {db(T[mid]).max():.2f} dB")
 
 
 # ---------------------------------------------------------------- Figure 8
+F_OL = (1e7, 2e10)          # frequency range of Figure 8, Hz
+
+
+def unclipped_points(ax, x, y, ylim):
+    """Draw the digitized points that lie inside the axes once more, unclipped, so that the one on
+    the left frame (10 MHz) shows whole instead of halved.  Only those inside: the digitized curves
+    start far below 10 MHz (1 kHz and 103 kHz), and unclipped they would run off the panel."""
+    k = (x >= F_OL[0]) & (x <= F_OL[1]) & (y >= ylim[0]) & (y <= ylim[1])
+    ax.plot(x[k], y[k], ls="none", marker="o", ms=2.5, color=COLORS["neutral"], clip_on=False, label="_nolegend_")
+
+
 def fig_open_loop(spice, stem):
     loop = load(spice, "loop")
     fig, axs = plt.subplots(2, 2, figsize=(2 * PANEL[0], 2 * PANEL[1]), constrained_layout=True)
@@ -252,10 +280,12 @@ def fig_open_loop(spice, stem):
             if row == 0:
                 ax.plot(pts[:, 0], pts[:, 1], color=COLORS["neutral"], lw=LW, marker="o", ms=2.5,
                         label="datasheet curve (digitized)")
+                ylim = (-25, 65)
+                unclipped_points(ax, pts[:, 0], pts[:, 1], ylim)
                 ax.plot(fa, db(Ap), color=COLORS["primary"], lw=LW, label=r"macromodel, $A_+$")
                 ax.plot(fi, db(Am), color=COLORS["warm_accent"], lw=LW, ls=DASH, label=r"macromodel, $A_-$")
                 ax.axhline(0, color=COLORS["annotation"], lw=0.8, ls=DOT)
-                ax.set_ylim(-25, 65)
+                ax.set_ylim(*ylim)
                 ax.set_ylabel(r"Open-loop gain, $|A|$ (dB)")
                 ax.text(0.97, 0.965, f"{part}, $R_L$ = {rl:g} Ω", transform=ax.transAxes, ha="right", va="top")
                 ax.legend(loc="lower left")
@@ -263,15 +293,17 @@ def fig_open_loop(spice, stem):
                 ok = ~np.isnan(pts[:, 2])
                 ax.plot(pts[ok, 0], pts[ok, 2], color=COLORS["neutral"], lw=LW, marker="o", ms=2.5,
                         label="datasheet curve (digitized)")
+                ylim = (-250, -50)
+                unclipped_points(ax, pts[ok, 0], pts[ok, 2], ylim)
                 ax.plot(fa, phase_deg(Ap), color=COLORS["primary"], lw=LW, label=r"macromodel, $A_+$")
                 ax.plot(fi, phase_deg(Am), color=COLORS["warm_accent"], lw=LW, ls=DASH, label=r"macromodel, $A_-$")
                 ax.axhline(-180, color=COLORS["annotation"], lw=0.8, ls=DOT)
-                ax.set_ylim(-250, -50)
+                ax.set_ylim(*ylim)
                 ax.set_ylabel(r"Open-loop phase, $\angle A$ (°)")
                 ax.legend(loc="lower left")
             ax.text(np.sqrt(min(fc) * max(fc)), 0.97, "TIA\ncrossover", transform=ax.get_xaxis_transform(),
                     ha="center", va="top", color=COLORS["annotation"])
-            log_x(ax, 1e7, 2e10)
+            log_x(ax, *F_OL)
             ax.set_xlabel(r"Frequency, $f$ (Hz)")
             panel_label(ax, "(" + "abcd"[2 * row + col] + ")")
         print(f"Fig 8: {part}: TIA crossovers {min(fc)/1e6:.0f}-{max(fc)/1e6:.0f} MHz; datasheet magnitude to "
@@ -315,20 +347,19 @@ def fig_scan_A(spice, stem):
     cf = np.array(s["cf_pF"])
     w = s["window_all_corners"]
     fig, axs = plt.subplots(2, 2, figsize=(2 * PANEL[0], 2 * PANEL[1]), constrained_layout=True)
+    # the peaking axis starts just below 0 dB, so that the zero-peaking stretches show as lines
+    # above the frame instead of vanishing into it
     spec = (("pm_deg", r"Phase margin, PM (°)", 45.0, (0, 90)),
             ("gm_dB", r"Gain margin, GM (dB)", 3.0, (-4, 20)),
-            ("peak_dB", r"Peaking of $|Z_T|$ (dB)", 1.0, (0, 8)))
+            ("peak_dB", r"Peaking of $|Z_T|$ (dB)", 1.0, (-0.3, 8)))
     for ax, (q, ylab, lev, ylim), lab in zip((axs[0, 0], axs[0, 1], axs[1, 0]), spec, "abc"):
         ax.axvspan(w["lo_pF"], w["hi_pF"], color=COLORS["highlight"], alpha=0.24, lw=0, label="_nolegend_", zorder=0)
         for dcd in CF_DCD_pF:
-            # the loop gain is a valid small-signal result at every point, so PM and GM are drawn
-            # throughout (PM while positive); the closed-loop peaking only where the loop is stable
+            # all three only where the loop is stable, as for the analytical model: at the first
+            # unstable step (GM just below 0 dB) the loop still shows 58-62° of phase margin at
+            # f_c, which drawn would read as a sound design although the circuit oscillates
             k = f"{dcd:+.1f}"
-            y = _grid(s["grid"], k, q)
-            if q == "pm_deg":
-                y = np.where(y > 0, y, np.nan)
-            elif q == "peak_dB":
-                y = np.where(_stable(s["grid"], k), y, np.nan)
+            y = np.where(_stable(s["grid"], k), _grid(s["grid"], k, q), np.nan)
             ax.plot(cf, y, color=CD_COLORS[dcd], lw=LW, label=rf"SPICE, $C_D$ = {1 + dcd:.1f} pF")
         ys = np.array([np.nan if (r[q] is None or not r["stable"]) else r[q] for r in s["survey"]["+0.0"]], float)
         ax.plot(cf, ys, color=COLORS["grey_accent"], lw=LW, ls=DASH, label=r"analytical model, $C_D$ = 1.0 pF")
@@ -367,8 +398,11 @@ def fig_scan_A(spice, stem):
     ax.set_ylim(-4, 22)
     ax.set_xlabel(r"High-frequency noise gain, $NG_\infty = 1 + C_T/C_F$")
     ax.set_ylabel(r"Gain margin, GM (dB)")
+    # an opaque box without a frame: the dotted line at NG_inf = 7.5 then stops below the legend
+    # instead of running through its text
     ax.legend(loc="upper left", title="OPA855 configuration, SPICE", title_fontsize=8, alignment="left",
-              bbox_to_anchor=(0.06, 1.0))
+              bbox_to_anchor=(0.06, 1.0), frameon=True, framealpha=1.0, facecolor=COLORS["background"],
+              edgecolor="none")
     panel_label(ax, "(d)")
     export(fig, stem)
     print(f"Fig 9: window 1 pF/2 kOhm {w['lo_pF']:.3f}-{w['hi_pF']:.3f} pF; c_in {c_in:.3f} pF")
@@ -437,8 +471,9 @@ def fig_scan_B(spice, stem):
     panel_label(ax, "(a)")
     ax = axs[0, 1]
     ax.axhline(150, color=COLORS["annotation"], lw=0.8, ls=DOT)
-    ax.text(0.79, 155, "150 MHz", ha="right", va="bottom", color=COLORS["annotation"])
-    ax.plot([], [], "o", ms=4.5, mfc="white", mew=1.0, color=COLORS["neutral"], label="present design")
+    # at the left end, far above the curves; at the right end they cross 150 MHz under the label
+    ax.text(0.16, 155, "150 MHz", ha="left", va="bottom", color=COLORS["annotation"])
+    ax.plot([], [], "o", ms=4.5, mfc="white", mew=1.0, color=COLORS["neutral"], label="designs of Table A8.11")
     ax.plot([], [], "s", ms=4.0, color=COLORS["neutral"], label=r"40°, $C_F$ ± 0.05 pF")
     ax.set_ylim(100, 500)
     ax.set_ylabel(r"Bandwidth at nominal $C_D$, $f_{-3\,\mathrm{dB}}$ (MHz)")
@@ -446,17 +481,20 @@ def fig_scan_B(spice, stem):
     panel_label(ax, "(b)")
     ax = axs[1, 0]
     ax.axhline(1, color=COLORS["annotation"], lw=0.8, ls=DOT)
-    ax.set_ylim(0, 16)
+    # just below 0 dB, so that the zero-peaking ends and the design circles sit above the frame
+    ax.set_ylim(-0.5, 16)
     ax.set_ylabel(r"Largest peaking of $|Z_T|$ over $C_D$ ± 0.2 pF (dB)")
     panel_label(ax, "(c)")
     ax = axs[1, 1]
     for lev in (45, 40):
         ax.axvline(lev, color=COLORS["annotation"], lw=0.8, ls=DOT)
-    ax.set_xlim(5, 50)
-    ax.set_ylim(150, 450)
+    # wide enough for the whole scan: 2 pF, 2 kOhm reaches 52.5° and the bandwidths fall to
+    # about 125 MHz at 0.8 pF, as in (a) and (b)
+    ax.set_xlim(5, 55)
+    ax.set_ylim(100, 450)
     ax.set_xlabel(r"Worst-case phase margin over $C_D$ ± 0.2 pF (°)")
     ax.set_ylabel(r"Bandwidth at nominal $C_D$, $f_{-3\,\mathrm{dB}}$ (MHz)")
-    ax.text(0.03, 0.04, r"along each curve $C_F$ rises from" + "\nupper left to bottom right", transform=ax.transAxes,
+    ax.text(0.03, 0.04, r"along each curve $C_F$ rises from" + "\nupper left to lower right", transform=ax.transAxes,
             ha="left", va="bottom", color=COLORS["annotation"])
     panel_label(ax, "(d)")
     export(fig, stem)
@@ -470,22 +508,28 @@ def fig_noise(spice, stem):
     R_F, C_D = 2000.0, 1e-12
     fig, axs = plt.subplots(1, 2, figsize=(2 * PANEL[0], PANEL[1]), constrained_layout=True)
     ax = axs[0]
+    band_col = COLORS["neutral"]
     for part, C_F in NOISE_SET:
         n = wrdata(spice / "runs" / "noise" / tag(part, R_F, C_D, C_F) / "noise.txt")
         col = PART_COLORS[part]
-        name = {"OPA855": "OPA855 (A)", "OPA818": "OPA818 (B)"}.get(part, part)
+        name = LABEL_NAMES.get(part, part)
         ax.plot(n[:, 0], n[:, 1] * 1e12, color=col, lw=LW, label=f"{name}, $C_F$ = {C_F*1e12:.2f} pF")
         fs = np.logspace(6, 9, 300)
         ax.plot(fs, survey_noise(part, R_F, C_D, C_F, fs) * 1e12, color=col, lw=LW, ls=DASH, label="_nolegend_")
         if "high" in noise_models_for(PARTS[VENDOR_MODELS[part]["db"]]):
             ax.fill_between(fs, survey_noise(part, R_F, C_D, C_F, fs) * 1e12,
                             survey_noise(part, R_F, C_D, C_F, fs, "high") * 1e12, color=col, alpha=0.18, lw=0)
+            band_col = col
     j = tm.johnson_current_asd(R_F) * 1e12
     ax.axhline(j, color=COLORS["neutral"], lw=LW, ls=DOT)
     ax.text(1.15e6, j * 0.93, rf"$R_F$ Johnson ({j:.2f})", color=COLORS["neutral"], va="top")
-    ax.plot([], [], color=COLORS["neutral"], lw=LW, label="SPICE")
-    ax.plot([], [], color=COLORS["neutral"], lw=LW, ls=DASH, label="analytical model, central estimate")
-    ax.fill_between([], [], [], color=COLORS["neutral"], alpha=0.18, lw=0, label="analytical model, central to high (FET)")
+    # the style keys in black after a blank row, so that they do not read as a fifth amplifier next
+    # to the grey OPA846; the band key takes the colour of the band actually drawn (OPA818, the
+    # only FET input of the four)
+    ax.plot([], [], color="none", label=" ")
+    ax.plot([], [], color=COLORS["text"], lw=LW, label="SPICE")
+    ax.plot([], [], color=COLORS["text"], lw=LW, ls=DASH, label="analytical model, central estimate")
+    ax.fill_between([], [], [], color=band_col, alpha=0.18, lw=0, label="up to the high estimate (FET)")
     log_axes(ax)
     ax.yaxis.set_major_locator(FixedLocator([2, 3, 5, 10, 20, 30]))
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:g}"))
@@ -494,7 +538,9 @@ def fig_noise(spice, stem):
     ax.set_xlabel(r"Frequency, $f$ (Hz)")
     ax.set_ylabel(r"Input-referred current noise (pA/$\sqrt{\mathrm{Hz}}$)")
     ax.legend(loc="upper left")
-    panel_label(ax, "(a)", x=0.94)
+    # the curves leave through the top right and the legend fills the top left, so both panel
+    # letters go to the empty lower right corner
+    panel_label(ax, "(a)", x=0.94, y=0.08)
 
     ax = axs[1]
     C_F = 0.55e-12
@@ -523,7 +569,7 @@ def fig_noise(spice, stem):
     ax.set_xlabel(r"Frequency, $f$ (Hz)")
     ax.set_ylabel(r"Noise density, input-referred (pA/$\sqrt{\mathrm{Hz}}$)")
     ax.legend(loc="upper left", fontsize=7.0)
-    panel_label(ax, "(b)", x=0.94)
+    panel_label(ax, "(b)", x=0.94, y=0.08)
     export(fig, stem)
     k = int(np.argmin(np.abs(f - 1e8)))
     print(f"Fig 11: OPA818 at {f[k]/1e6:.0f} MHz: i_n {i_n[k]*1e12:.2f} pA, en*w*C {en[k]*2*np.pi*f[k]*C_tot[k]*1e12:.2f} pA, "
@@ -531,11 +577,15 @@ def fig_noise(spice, stem):
 
 
 # ---------------------------------------------------------------- Figure 12
-LABEL_OFFSETS = {  # (dx, dy) in points and alignment, for (a) and (b)
+LABEL_OFFSETS = {  # (dx, dy) in points and alignment, for (a) and (b), from the SPICE marker
+    # (from the analytical marker where a fourth entry says so).  In (a) the labels keep off the
+    # lines joining each pair and off the dotted 45° line; in (b) OPA856 is labelled right of its
+    # analytical marker, clear of the 150-MHz band and of LMH6629
     "OPA855": ((6, -10, "left"), (6, -10, "left")), "OPA818": ((6, -9, "left"), (6, 4, "left")),
-    "OPA856": ((6, 2, "left"), (-6, 9, "right")), "LMH6629": ((6, -9, "left"), (6, -9, "left")),
-    "OPA858": ((6, 3, "left"), (-2, -11, "center")), "OPA859": ((6, 2, "left"), (-7, 0, "right")),
-    "OPA846": ((6, 2, "left"), (-7, 0, "right"))}
+    "OPA856": ((6, 2, "left"), (6, 0, "left", "analytical")), "LMH6629": ((-7, 0, "right"), (6, -9, "left")),
+    "OPA858": ((6, 9, "left"), (-2, -11, "center")), "OPA859": ((6, -9, "left"), (-7, 0, "right")),
+    "OPA846": ((-7, -9, "right"), (-7, 0, "right"))}
+BAR_ALPHA = 0.5            # tone of the bars up to the high noise estimate
 
 
 def fig_comparison(spice, stem):
@@ -556,12 +606,15 @@ def fig_comparison(spice, stem):
             col = PART_COLORS[r["part"]]
             ax.plot([r[xsv], r[xs]], [r["pen_s"][0], r["pen"]], color=COLORS["annotation"], lw=0.6, zorder=1)
             if len(r["pen_s"]) > 1:
-                ax.plot([r[xsv]] * 2, r["pen_s"], color=col, lw=1.0, zorder=1)
+                # a lighter tone, so that a marker lying on another part's bar (OPA859 on OPA858's
+                # in (a)) still reads as a marker
+                ax.plot([r[xsv]] * 2, r["pen_s"], color=col, lw=1.0, alpha=BAR_ALPHA, zorder=1)
             ax.plot([r[xsv]], [r["pen_s"][0]], "o", ms=5, mfc="white", mew=1.0, color=col, zorder=2)
             ax.plot([r[xs]], [r["pen"]], "o", ms=5, color=col, zorder=3)
-            name = {"OPA855": "OPA855 (A)", "OPA818": "OPA818 (B)"}.get(r["part"], r["part"])
-            dx, dy, ha = LABEL_OFFSETS[r["part"]][j]
-            ax.annotate(name, xy=(r[xs], r["pen"]), xytext=(dx, dy), textcoords="offset points",
+            name = LABEL_NAMES.get(r["part"], r["part"])
+            dx, dy, ha, *at = LABEL_OFFSETS[r["part"]][j]
+            xy = (r[xsv], r["pen_s"][0]) if at else (r[xs], r["pen"])
+            ax.annotate(name, xy=xy, xytext=(dx, dy), textcoords="offset points",
                         color=COLORS["text"], va="center", ha=ha)
         ax.set_ylabel(r"Noise above $R_F$ Johnson floor, 10–150 MHz (dB)")
         ax.set_ylim(2, 9)
@@ -571,7 +624,7 @@ def fig_comparison(spice, stem):
     ax.set_xlabel(r"Worst-case phase margin, $C_F$ ± 0.1 pF and $C_D$ ± 0.2 pF (°)")
     ax.plot([], [], "o", ms=5, color=COLORS["neutral"], label="SPICE")
     ax.plot([], [], "o", ms=5, mfc="white", mew=1.0, color=COLORS["neutral"], label="analytical model")
-    ax.plot([], [], color=COLORS["neutral"], lw=1.0, label="up to the high estimate (FET)")
+    ax.plot([], [], color=COLORS["neutral"], lw=1.0, alpha=BAR_ALPHA, label="up to the high estimate (FET)")
     ax.legend(loc="upper left")
     panel_label(ax, "(a)", x=0.92)
     ax = axs[1]
@@ -632,14 +685,18 @@ def fig_bench(spice, stem):
 
 # ---------------------------------------------------------------- Figure 14
 SCAN_LABEL_OFFSETS = {   # part: ((dx, dy, ha) for (a), (dx, dy, ha) for (b)), points
-    "OPA855": ((-7, 0, "right"), (0, -10, "center")), "OPA846": ((-7, 0, "right"), (-7, 0, "right")),
-    "ADA4899-1": ((-7, 0, "right"), (-7, -4, "right")), "LMH6624": ((-7, 0, "right"), (6, 0, "left")),
-    "THS4021": ((0, 9, "center"), (0, -10, "center")), "OPA856": ((6, 0, "left"), (-2, 9, "right")),
+    # each label beside its own marker only, and clear of the other labels, of the dotted 45° line
+    # in (b) and of the ticks along the top edge.  In (b) the cluster ADA4899-1, OPA855, OPA856
+    # (65-73°) is labelled left, below and above, LMH6629 to the left of the 45° line, and OPA847,
+    # only 3.7° short of that line, above its marker and a little to the left
+    "OPA855": ((0, -10, "center"), (0, -12, "center")), "OPA846": ((-7, 0, "right"), (-7, 0, "right")),
+    "ADA4899-1": ((-7, 0, "right"), (-7, 0, "right")), "LMH6624": ((-7, 0, "right"), (6, 0, "left")),
+    "THS4021": ((0, 9, "center"), (0, 9, "center")), "OPA856": ((0, -10, "center"), (0, 9, "center")),
     "OPA859": ((6, 0, "left"), (-7, 0, "right")), "ADA4817-1": ((6, 0, "left"), (-7, 0, "right")),
-    "OPA847": ((6, 0, "left"), (6, 4, "left")), "ADA4895-1": ((6, 0, "left"), (-7, 0, "right")),
-    "LMH6629": ((6, -2, "left"), (6, 0, "left")),
+    "OPA847": ((6, 0, "left"), (-4, 9, "center")), "ADA4895-1": ((6, -3, "left"), (-7, 0, "right")),
+    "LMH6629": ((6, -2, "left"), (-7, 0, "right")),
     "OPA955": ((-7, 0, "right"), (6, 0, "left")), "OPA817": ((6, 0, "left"), (-7, 0, "right")),
-    "OPA814": ((-7, 0, "right"), (-7, 0, "right")),
+    "OPA814": ((-7, 0, "right"), (-7, 0, "right")), "OPA657": ((6, -7, "left"), (0, -19, "center")),
 }
 PEN_MAX = 15.5             # dB; a part above it is drawn at the top edge with its value
 
@@ -661,9 +718,13 @@ def fig_all_parts(spice, stem):
         y = PEN_MAX - 0.35 if off else pen
         for j, (ax, x) in enumerate(zip(axs, (d["f3_nominal_MHz"], e["best_pm"]["worst_pm"]))):
             ax.plot([x], [y], "^" if off else mk, ms=5.5, mfc=face, mew=1.0, color=col, zorder=3)
-            name = part if robust or j == 1 else f"{part} ({d['worst_pm']:.0f}°)"
+            shown = COMP_HI.get(part, part)
+            # one decimal, as in Table A6.32: OPA846's 44.5° must not read as 45°
+            name = shown if robust or j == 1 else f"{shown} ({d['worst_pm']:.1f}°)"
             if off:
-                name += f": {pen:.1f} dB, off scale"
+                # in (b) on three short lines under the marker: to its right runs the dotted 45° line,
+                # and to its left a line of text would read on from the panel letter
+                name += f":\n{pen:.1f} dB,\noff scale" if j == 1 else f": {pen:.1f} dB, off scale"
             dx, dy, ha = SCAN_LABEL_OFFSETS.get(part, ((6, 0, "left"), (6, 0, "left")))[j]
             ax.annotate(name, xy=(x, y), xytext=(dx, dy), textcoords="offset points", color=COLORS["text"],
                         va="center", ha=ha)
@@ -739,7 +800,7 @@ def fig_dynamic_range(spice, stem):
     for part, e in ops.items():
         for k, ls in (("spice", "-"), ("survey", DASH)):
             ax.plot(*_idc_curve(e[k]["vs_idc"]), color=DR_COLORS.get(part, COLORS["neutral"]), lw=LW, ls=ls,
-                    label=part if k == "spice" else "_nolegend_")
+                    label=COMP_HI.get(part, part) if k == "spice" else "_nolegend_")
     ax.plot([], [], color=COLORS["neutral"], lw=LW, label="SPICE, best design")
     ax.plot([], [], color=COLORS["neutral"], lw=LW, ls=DASH, label=r"analytical model, same $C_F$")
     _dr_idc_axes(ax)
@@ -831,7 +892,8 @@ def fig_dr_limits(spice, stem):
     floors = [("dark", fl["amp_spice"], "top")] + [(rf"$I_1 + I_2$ = {k}", v, "bottom") for k, v in tot.items()]
     for text, y, va in floors:
         ax.axhline(y, color=COLORS["cool_accent"], lw=LW)
-        ax.text(10.6, y * (0.86 if va == "top" else 1.14), text, va=va, color=COLORS["text"])
+        # starts a few points right of the inward y ticks (10^3 sits beside the 10-mA label)
+        ax.text(11.5, y * (0.86 if va == "top" else 1.14), text, va=va, color=COLORS["text"])
     ax.axhline(fl["johnson"], color=COLORS["grey_accent"], lw=LW, ls=DASH)
     ax.axvline(lim["B_MHz"], color=COLORS["annotation"], lw=0.8, ls=DOT)
     ax.text(lim["B_MHz"] * 1.04, 3e3, "noise band\nedge", ha="left", va="bottom", color=COLORS["annotation"])

@@ -10,9 +10,9 @@
 | -3 dB bandwidth (MHz) | 557 | 563 |
 | peaking (dB) | 0.00 | 0.00 |
 | abs Z_T at 100 MHz (kOhm) | 1.996 | 2.001 |
-| step overshoot (%) | 4.0 | 4.2 |
-| step rise 10-90 % (ps) | 600 | 603 |
-| step settling to 1 % (ns) | 1.95 | 1.92 |
+| step overshoot (%) | 3.9 | 4.2 |
+| step rise 10-90 % (ps) | 595 | 603 |
+| step settling to 1 % (ns) | 1.96 | 1.92 |
 | noise at 1 MHz (pA/rtHz) | 3.90 | 4.00 |
 | noise at 10 MHz (pA/rtHz) | 3.91 | 3.86 |
 | noise at 50 MHz (pA/rtHz) | 3.97 | 3.91 |
@@ -84,9 +84,9 @@ DR_shot: {"1 mA": 67.78, "10 mA": 57.78, "20 mA": 54.77}
 | -3 dB bandwidth (MHz) | 233 | 163 |
 | peaking (dB) | 0.00 | 0.00 |
 | abs Z_T at 100 MHz (kOhm) | 1.935 | 1.712 |
-| step overshoot (%) | 2.2 | 0.0 |
-| step rise 10-90 % (ps) | 1475 | 2130 |
-| step settling to 1 % (ns) | 5.39 | 5.05 |
+| step overshoot (%) | 2.3 | 0.0 |
+| step rise 10-90 % (ps) | 1459 | 2130 |
+| step settling to 1 % (ns) | 5.40 | 5.05 |
 | noise at 1 MHz (pA/rtHz) | 4.06 | 4.09 |
 | noise at 10 MHz (pA/rtHz) | 4.08 | 4.08 |
 | noise at 50 MHz (pA/rtHz) | 4.64 | 4.41 |

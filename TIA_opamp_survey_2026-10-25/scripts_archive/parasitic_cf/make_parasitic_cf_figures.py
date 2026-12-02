@@ -79,6 +79,11 @@ def panel_label(ax, text, x=0.01, y=0.99):
     ax.text(x, y, text, transform=ax.transAxes, ha="left", va="top", fontsize=FONT_SIZE)
 
 
+def panel_title(ax, text):
+    """Panel letter above the axes, for panels whose curves reach the top-left corner."""
+    ax.set_title(text, loc="left", fontsize=FONT_SIZE)
+
+
 def dim(ax, p0, p1, label, text_offset=(0.0, 0.0), color=COLORS["text"], ha="center", va="center"):
     """Dimension arrow between p0 and p1 with a label at the midpoint plus an offset (data units)."""
     ax.annotate("", xy=p1, xytext=p0, arrowprops=dict(arrowstyle="<->", lw=0.6, color=color, shrinkA=0, shrinkB=0))
@@ -228,7 +233,7 @@ def fig_regions(outdir: Path):
     ax.plot([-X, -s / 2], [0, 0], color=C_B, lw=2.6, solid_capstyle="butt")
     ax.text(0, -0.45, r"$\varepsilon_\mathrm{pcb}$", ha="center", va="center")
     ax.set_xlim(-1.2, 1.2)
-    ax.set_ylim(-0.9, 0.25)
+    ax.set_ylim(-0.9, 0.35)              # room for the panel letter above the cut
     ax.set_aspect("equal")
     ax.set_xticks([])
     ax.set_yticks([])
@@ -296,7 +301,7 @@ def fig_cps_maps(outdir: Path):
     ax.set_aspect("equal")
     ax.set_xlabel(r"$x$ (mm)")
     ax.set_ylabel(r"$z$ (mm)")
-    panel_label(ax, "(a)")
+    panel_title(ax, "(a)")
     # (b) t-plane
     ax = axs[1]
     tr = np.linspace(-1.5, 2.5, 401)
@@ -311,11 +316,11 @@ def fig_cps_maps(outdir: Path):
         ax.plot([xv], [0], "o", ms=2.5, color=COLORS["text"])
         ax.text(xv + {0: -0.05, 1: 0.0}.get(xv, 0.06), -0.08, lab, ha={0: "right", 1: "center"}.get(xv, "left"), va="top")
     ax.set_xlim(-1.5, 2.5)
-    ax.set_ylim(-0.3, 2.0)
+    ax.set_ylim(-0.55, 2.0)              # the point labels clear the inward ticks of the lower axis
     ax.set_aspect("equal")
     ax.set_xlabel(r"$\mathrm{Re}\,t$")
     ax.set_ylabel(r"$\mathrm{Im}\,t$")
-    panel_label(ax, "(b)")
+    panel_title(ax, "(b)")
     # (c) rectangle
     ax = axs[2]
     for p in phi_levels:
@@ -334,7 +339,7 @@ def fig_cps_maps(outdir: Path):
     ax.set_aspect("equal")
     ax.set_xlabel(r"$\mathrm{Re}\,f$")
     ax.set_ylabel(r"$\mathrm{Im}\,f$")
-    panel_label(ax, "(c)")
+    panel_title(ax, "(c)")
     export(fig, outdir, "fig40_parasitic_cf_cps_maps")
     return m
 
@@ -386,20 +391,25 @@ def fig_pins(outdir: Path):
     xc = -0.95
     ax.add_patch(Rectangle((-1.0, -1.0), 2.0, 2.0, fc=COLORS["neutral"], alpha=0.06, ec=COLORS["neutral"], lw=0.8, ls=(0, (5, 2))))
     ax.add_patch(Rectangle((-0.45, -0.8), 0.9, 1.6, fc=C_CU, alpha=0.30, ec=C_CU, lw=0.6))
-    ax.text(0.0, 0.0, "thermal pad\n(VS$-$)", ha="center", va="center")
-    names = {1: "FB", 2: "NC", 3: r"IN$-$", 4: "IN+"}
+    ax.text(0.0, 0.0, "thermal pad\n(VS−)", ha="center", va="center")
+    names = {1: "FB", 2: "NC", 3: "IN−", 4: "IN+"}
     cols = {1: C_A, 2: COLORS["neutral"], 3: C_B, 4: COLORS["neutral"]}
     for k, yv in ((1, 0.75), (2, 0.25), (3, -0.25), (4, -0.75)):
         ax.add_patch(Rectangle((xc - plen / 2, yv - b / 2), plen, b, fc=cols[k], alpha=0.55 if k in (1, 3) else 0.25, ec=cols[k], lw=0.6))
-        ax.text(xc, yv, str(k), ha="center", va="center")
-        ax.text(0.52, yv, names[k], ha="left", va="center")
-    # 0402 feedback resistor alongside pins 1-3, as in the datasheet's layout example
-    xr = -1.85
-    for yv, col in ((0.75, C_A), (-0.25, C_B)):
-        ax.add_patch(Rectangle((xr - 0.30, yv - 0.25), 0.60, 0.50, fc=C_CU, alpha=0.55, ec=C_CU, lw=0.6))
-        ax.plot([xr + 0.30, xc - plen / 2], [yv, yv], color=C_CU, lw=3.0, alpha=0.55, solid_capstyle="butt")
-    ax.add_patch(Rectangle((xr - 0.25, 0.25 - 0.5), 0.5, 1.0, fc="#F7F7F4", ec=COLORS["neutral"], lw=0.8))
-    ax.text(xr, 0.25, r"$R_F$", ha="center", va="center")
+        ax.text(xc, yv, f"{k} {names[k]}", ha="center", va="center")
+    # 0402 feedback resistor beside pins 1-3, as in the datasheet's layout example, on the land pattern
+    # of Table G.2 (pads w long along the resistor, l wide, gap s), centred on pin 2 with its pads
+    # 0.35 mm from the pin pads, and joined to pins 1 and 3 by traces 0.2 mm wide centred on the pins:
+    # the layout of the field solution of Section G.14.9 (g_resistor_3d.py, opa855_layout)
+    P = est.PADS["0402"]
+    xr, yr = -1.85, 0.25
+    x_pad = xr + P["l"] / 2                       # the pads' edge facing the pins
+    for sgn, yv in ((1, 0.75), (-1, -0.25)):
+        yp = yr + sgn * (P["s"] / 2 + P["w"] / 2)
+        ax.add_patch(Rectangle((xr - P["l"] / 2, yp - P["w"] / 2), P["l"], P["w"], fc=C_CU, alpha=0.55, ec=C_CU, lw=0.6))
+        ax.add_patch(Rectangle((x_pad, yv - 0.1), xc - plen / 2 - x_pad, 0.2, fc=C_CU, alpha=0.55, ec="none"))
+    ax.add_patch(Rectangle((xr - 0.25, yr - 0.5), 0.5, 1.0, fc="#F7F7F4", ec=COLORS["neutral"], lw=0.8))
+    ax.text(xr, yr, r"$R_F$", ha="center", va="center")
     ax.plot([-2.25, -1.75], [-1.12, -1.12], color=COLORS["text"], lw=1.2)
     ax.text(-2.0, -1.10, "0.5 mm", ha="center", va="bottom")
     ax.set_xlim(-2.35, 1.05)
@@ -482,7 +492,7 @@ def fig_plane(outdir: Path):
         ax.plot([squash(v)], [0], "o", ms=2.5, color=COLORS["text"])
         ax.text(squash(v), -0.25, lab, ha="center", va="top")
     ax.text(squash(-20), 0.25, "plane", ha="center", va="bottom")
-    ax.text(0.0, 0.25, "wall", ha="center", va="bottom")
+    ax.text(0.0, 0.25, "centre line", ha="center", va="bottom")
     ax.text(squash(math.sqrt(u1 * u2)), 0.25, "pad A", ha="center", va="bottom", color=C_A)
     ax.set_xlim(squash(-200), squash(30 * u2))
     ax.set_ylim(-0.9, 0.9)

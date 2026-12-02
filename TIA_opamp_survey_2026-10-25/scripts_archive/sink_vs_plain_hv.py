@@ -334,7 +334,7 @@ def draw(out_stem):
                 arrowprops=dict(arrowstyle="->", color=colors["annotation"], linewidth=0.8, shrinkA=4, shrinkB=4))
     ax.set_xscale("log")
     ax.set_xlim(1, 100)
-    ax.set_ylim(0, 14)
+    ax.set_ylim(-0.5, 14)            # the plain TIA's 0-dB plateau sits above the axis line, not on it
     ticks = [1, 2, 5, 10, 20, 50, 100]
     ax.xaxis.set_major_locator(FixedLocator(ticks))
     ax.xaxis.set_major_formatter(FixedFormatter([str(t) for t in ticks]))

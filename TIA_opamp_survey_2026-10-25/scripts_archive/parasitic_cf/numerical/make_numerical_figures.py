@@ -115,7 +115,8 @@ def fig44():
     # zoom > 1 enlarges the drawn box inside its square (iso_axes, point 2); 1.25 was chosen by eye
     # so that the tick labels still clear the panels below.
     ax.set_box_aspect([w[1] - w[0] for w in win], zoom=1.25)
-    ax.set_xticks([-1.0, -0.5, 0.0, 0.5, 1.0])
+    # no number at x = 1.0: at the box's front corner it stood directly above panel (c)'s letter
+    ax.set_xticks([-1.0, -0.5, 0.0, 0.5])
     ax.set_yticks([-0.5, 0.0, 0.5])
     ax.set_zticks([0.0, 0.4])
     pl.export(fig, FIGS / "fig44_parasitic_cf_numerical_model")
@@ -294,7 +295,7 @@ def fig50():
         # all three at the finer of the two mesh levels (levels[-1] = 5.66), at which the plane variant
         # was also solved (g_resistor_3d.py, opa855_layout)
         fine = t[f"refine_{t['levels'][-1]}"]
-        labels = ["resistor\nand pads", "whole\nnetwork", "network,\nplane cut out"]
+        labels = ["resistor\nand pads", "whole\nnetwork", "network over\ncut-out plane"]
         vals = [fine["alone"], fine["network"], t["plane_cutout"]["network"]]
         ax = fig.add_subplot(gs[0, 2])
         ax.bar(range(3), vals, color=[C["grey_accent"], C["primary"], C["cool_accent"]], width=0.6)
@@ -306,7 +307,10 @@ def fig50():
         ax.set_ylim(0, max(vals) * 1.2)
         panel(ax, "(b)")
     (ax,) = iso_axes(fig, [(gs[0, 0], "(a)")])
-    pl.draw_iso(ax, lay, ((-1.4, 0.95), (-0.45, 2.0), (-0.2, 0.9)))
+    # Seen from 40 degrees above the board: at the default 24 degrees the resistor's body hides the
+    # trace from its B pad to pin 3, which runs behind it as seen from the front.
+    pl.draw_iso(ax, lay, ((-1.4, 0.95), (-0.45, 2.0), (-0.2, 0.9)), elev=40.0, azim=-58.0)
+    ax.set_zticks([0.0, 0.4, 0.8])
     pl.export(fig, FIGS / "fig50_parasitic_cf_numerical_opa855")
 
 
@@ -323,7 +327,8 @@ def fig51():
              "around": "trace around the package"}
     ax = fig.add_subplot(gs[1, :])          # the 2-D panel first (iso_axes, point 1)
     xs = np.arange(len(g8.LAYOUTS))
-    for j, (size, col) in enumerate((("0402", C["primary"]), ("0603", C["warm_accent"]))):
+    # green and purple, not the red and blue that mark the two nets in panels (a)-(c)
+    for j, (size, col) in enumerate((("0402", C["cool_accent"]), ("0603", C["purple_accent"]))):
         vals = [r.get(f"{lay}_{size}", {}).get("table", {}).get("refine_5.66", {}).get("C_F", np.nan)
                 for lay in g8.LAYOUTS]
         ax.bar(xs + (j - 0.5) * 0.36, vals, width=0.34, color=col, label=f"{size} $R_F$")
@@ -354,6 +359,9 @@ def fig51():
         if k < len(axes) - 1:
             ax.set_zticklabels([])
             ax.set_zlabel("")
+            # the y-axis label ran into the x-axis numbers of the panel to the right; the y scale is
+            # the same in all three panels, so the last one names it
+            ax.set_ylabel("")
     pl.export(fig, FIGS / "fig51_parasitic_cf_numerical_opa846")
 
 

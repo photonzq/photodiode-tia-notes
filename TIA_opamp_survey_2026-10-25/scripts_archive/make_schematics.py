@@ -108,7 +108,8 @@ def single_pd(s: ss.Sheet, x: float = 0.0) -> None:
 
 def tia(s: ss.Sheet, x_node0: float, x_in: float, x_fl: float, rf: str, cf: str | None,
         name: str | None = None, name_at: str = "below", y_r: float = 1.35, y_c: float = 2.45,
-        vref: str | None = r"$V_{\mathrm{REF}}$", x_vref: float | None = None, out_ext: float = 0.75):
+        vref: str | None = r"$V_{\mathrm{REF}}$", x_vref: float | None = None, out_ext: float = 0.75,
+        vref_side: str = "bottom"):
     """Inverting TIA: summing-node wire from x_node0 to the - input at x_in, R_F (and C_F
     above it) from the output column back to the node at x_fl, + input to a V_REF
     terminal.  Returns the op-amp element and the x of the output column."""
@@ -129,7 +130,7 @@ def tia(s: ss.Sheet, x_node0: float, x_in: float, x_fl: float, rf: str, cf: str 
     if vref:
         xv = x_vref if x_vref is not None else x_in - 0.6
         s.wire(op.in2, (xv, op.in2[1]), (xv, -1.6))
-        s.terminal((xv, -1.6), vref, side="bottom")
+        s.terminal((xv, -1.6), vref, side=vref_side)
     return op, x_fr
 
 
@@ -206,17 +207,17 @@ def fig21_discrete_composite(out: Path) -> None:
     s = ss.Sheet()
     pd_pair(s, 0.0)
     s.text((-0.55, 8.0), "(a)", va="bottom")
-    s.wire((0, 0), (1.7, 0))
+    s.wire((0, 0), (2.5, 0))
     s.dot((0.9, 0))
-    s.text((1.0, 0.15), "$v_g$ ≈ 0 V", va="bottom")
-    s.res((1.7, 0), (3.2, 0), "$R_g$  10 Ω", side="bottom")
+    s.text((1.08, 0.12), "$v_g$ ≈ 0 V", va="bottom")
+    s.res((2.5, 0), (3.8, 0), "$R_g$  10 Ω", side="bottom")
     q1 = s.njfet((4.2, 0), mirror=True, name="Q1")
     q2 = s.njfet((4.2, 1.9), mirror=True, name="Q2")
-    s.wire((3.2, 0), q1.gate)
+    s.wire((3.8, 0), q1.gate)
     s.wire(q1.drain, q2.source)
     x = q1.source[0]
     s.dot((x, 1.1))
-    s.text((x-0.2, 1.1), "$v_x$ ≈ 2.5 V", ha="right")
+    s.text((x-0.3, 1.1), "$v_x$ ≈ 2.5 V", ha="right")
     s.wire(q1.source, (x, -0.9))
     s.dot((x, -0.9))
     s.text((x+0.2, -0.68), "$v_s$ ≈ 0.5 V", ha="left", va="bottom")
@@ -225,8 +226,8 @@ def fig21_discrete_composite(out: Path) -> None:
     s.wire((x, -0.9), (7.0, -0.9))
     s.cap((7.0, -0.9), (7.0, -2.5), "$C_{S1}$  100 nF $\\parallel$ 1 nF", side="right")
     s.ground((7, -2.5))
-    s.wire(q2.gate, (2.6, 1.9))
-    s.terminal((2.6, 1.9), "$V_{B2}$ ≈ 2 V from (b)", side="top")
+    s.wire(q2.gate, (2.53, 1.9))         # label centred between the R_F column and Q2
+    s.terminal((2.53, 1.9), "$V_{B2}$ ≈ 2 V from (b)", side="top")
     yd = 3.5
     s.wire(q2.drain, (x, yd))
     s.dot((x, yd))
@@ -246,12 +247,13 @@ def fig21_discrete_composite(out: Path) -> None:
     op = s.opamp((10.8, yd-0.9), minus_on_top=False, name="OPA859\n±2.5 V", name_at="above")
     # Anchors use the element's actual input spacing.
     s.wire((10.8, yd), (10.45, yd), (10.45, op.in2[1]), op.in2)
-    xo = op.out[0] + 0.65
+    xt = op.out[0] + 0.3                 # follower's own feedback tap
+    xo = op.out[0] + 0.95                # v_o node: R_F, C_F and the load
     s.wire(op.out, (xo, op.out[1]))
     s.dot((xo, op.out[1]))
     s.text((xo+0.1, op.out[1]+0.12), "$v_o$ ≈ 0 V", va="bottom")
-    s.wire((xo-0.3, op.out[1]), (xo-0.3, 0.75), (10.1, 0.75), (10.1, op.in1[1]), op.in1)
-    s.dot((xo-0.3, op.out[1]))
+    s.wire((xt, op.out[1]), (xt, 0.35), (10.1, 0.35), (10.1, op.in1[1]), op.in1)
+    s.dot((xt, op.out[1]))
     s.wire((xo, op.out[1]), (xo+1.1, op.out[1]))
     s.res((xo+1.1, op.out[1]), (xo+1.1, 1.25), "200 Ω", side="right")
     s.ground((xo+1.1, 1.25))
@@ -287,7 +289,7 @@ def fig21b_discrete_dc(out: Path) -> None:
     s.text((-0.4, y), "$v_d$ from Q2\n≈ 4.43 V DC", ha="right")
     s.wire((0, y), (1.0, y))
     s.dot((1, y))
-    s.res((1, y), (4.1, y), "$R_T$  1 kΩ", side="bottom")
+    s.res((1, y), (4.1, y), "$R_T$  1 kΩ", side="top")
     s.wire((1, y), (1, 2.3))
     s.cap((1, 2.3), (4.1, 2.3), "$C_T'$  2.4 pF", side="top")
     s.wire((4.1, 2.3), (4.1, y))
@@ -312,7 +314,7 @@ def fig21b_discrete_dc(out: Path) -> None:
     xm, yr = 9.0, -2.9
     s.wire(op.in1, (xm, op.in1[1]), (xm, yr))
     s.dot((xm, yr))
-    s.res((xm, yr), (xo, yr), "$R_{F2}$  100 Ω", side="bottom")
+    s.res((xm, yr), (xo, yr), "$R_{F2}$  100 Ω", side="top")
     s.wire((xo, yr), (xo, op.out[1]))
     s.res((xm, yr), (xm, -4.9), "$R_{G2}$  300 Ω", side="right")
     s.dot((xm, -4.9))
@@ -395,7 +397,7 @@ def fig23_option_a(out: Path) -> None:
     s = ss.Sheet()
     single_pd(s, 0.0)
     x_s = 1.9
-    op, x_fr = tia(s, 0.0, 5.6, 4.8, "$R_F$", "$C_F$", x_vref=5.1)
+    op, x_fr = tia(s, 0.0, 5.6, 4.8, "$R_F$", "$C_F$", x_vref=5.1, vref_side="left")
     s.dot((x_s, 0.0))
     y_x = -3.3
     s.res((x_s, 0.0), (x_s, y_x), "$R_s = V_S/I_{\\mathrm{DC}}$\n500 Ω at 10 mA", side="left")
@@ -507,7 +509,7 @@ def fig27_bootstrap(out: Path) -> None:
     x_in = 5.1
     o = s.buffer((x_in, y_b), left=True)
     s.wire(o, (2.6, y_b))
-    s.text((x_in - 1.0, y_b + 0.85), "follower, bipolar, 1 mA", ha="center", va="bottom")
+    s.text((x_in - 1.0, y_b + 0.85), "follower\nbipolar, 1 mA", ha="center", va="bottom")
     s.dot((x_in, 0.0))
     s.wire((x_in, 0.0), (x_in, y_b))
     op, x_fr = tia(s, 0.0, 6.9, 6.1, "$R_F$", "$C_F$", y_r=3.4, y_c=4.5)
@@ -696,10 +698,10 @@ def fig31_front_end(out: Path) -> None:
     s.wire(op.in2, (9.8, op.in2[1]), (9.8, -1.5))
     s.terminal((9.8, -1.5), "$V_{\\mathrm{REF}}$", side="left")
     # post-filter and output
-    s.wire((x_fr, op.out[1]), (x_fr + 0.5, op.out[1]))
-    s.box(x_fr + 0.5, op.out[1] - 0.75, x_fr + 3.0, op.out[1] + 0.75, "low-pass\n200–250 MHz")
-    s.wire((x_fr + 3.0, op.out[1]), (x_fr + 3.5, op.out[1]))
-    s.terminal((x_fr + 3.5, op.out[1]), "to ADC")
+    s.wire((x_fr, op.out[1]), (x_fr + 0.4, op.out[1]))
+    s.box(x_fr + 0.4, op.out[1] - 0.75, x_fr + 3.4, op.out[1] + 0.75, "low-pass\n200–250 MHz")
+    s.wire((x_fr + 3.4, op.out[1]), (x_fr + 3.9, op.out[1]))
+    s.terminal((x_fr + 3.9, op.out[1]), "to ADC")
     # the imbalance servo below: sense, integrate, inject
     y_s = -4.6
     s.wire((x_fr, op.out[1]), (x_fr, y_s))
@@ -707,10 +709,10 @@ def fig31_front_end(out: Path) -> None:
     s.dot((x_fr - 1.7, y_s))
     s.cap((x_fr - 1.7, y_s), (x_fr - 1.7, y_s - 1.2), "1 nF", side="right")
     s.ground((x_fr - 1.7, y_s - 1.2))
-    s.box(x_fr - 5.3, y_s - 0.7, x_fr - 2.3, y_s + 0.7, "integrator, ±12 V\n$\\tau$ = 13 µs")
-    s.wire((x_fr - 1.7, y_s), (x_fr - 2.3, y_s))
+    s.box(x_fr - 5.5, y_s - 0.7, x_fr - 2.1, y_s + 0.7, "integrator, ±12 V\n$\\tau$ = 13 µs")
+    s.wire((x_fr - 1.7, y_s), (x_fr - 2.1, y_s))
     x_x = 6.3
-    s.res((x_fr - 5.3, y_s), (x_x + 0.0, y_s), "3.3 kΩ", side="top")
+    s.res((x_fr - 5.5, y_s), (x_x + 0.0, y_s), "3.3 kΩ", side="top")
     s.dot((x_x, y_s))
     s.cap((x_x, y_s), (x_x, y_s - 1.3), "10 nF\n$\\parallel$ 100 pF", side="left")
     s.ground((x_x, y_s - 1.3))
@@ -764,7 +766,7 @@ def case_schematic(out: Path, stem: str, part: str, c_cm: str, c_diff: str, cf_e
     s.supply((op.vd[0], op.vd[1] + 0.45), f"+{vs}", side="right")
     s.wire(op.vs, (op.vs[0], op.vs[1] - 0.45))
     s.supply((op.vs[0], op.vs[1] - 0.45), f"−{vs}", up=False, side="right")
-    s.text((op.vs[0] - 0.42, op.vs[1] - 0.45), part, ha="right", va="center")
+    s.text((op.vs[0] - 0.42, op.vs[1] - 0.45 - 0.32), part, ha="right", va="center")  # level with the supply's label
     # feedback: R_F, then the capacitors above it, 1.3 units apart
     x_fl, x_fr = x_in - 0.6, op.out[0] + 0.8
     y_r, dy = 1.75, 1.3

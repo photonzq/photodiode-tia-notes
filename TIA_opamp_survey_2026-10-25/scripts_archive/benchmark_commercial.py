@@ -55,9 +55,10 @@ smaller R_F gives both the gain and the bandwidth.
 
 No simulation; about five minutes (the design searches). Writes data/results/benchmark_commercial.json; --tables
 prints the rows of Tables A6.40, A6.41 and A6.42; --figure draws Figure 34 (figures/fig20b_benchmark_commercial.png
-and .pdf) from the saved results, in the style of make_narrative_figures.py.
+and .pdf) from the saved results, in the style of make_narrative_figures.py, and --fig-dir <dir> writes it to <dir>
+instead (an output folder alone also selects --figure, so it can never start the design searches).
 
-Usage: python benchmark_commercial.py [--tables or --figure]
+Usage: python benchmark_commercial.py [--tables or --figure [--fig-dir <dir>]]
 """
 import json
 import sys
@@ -464,7 +465,7 @@ def tables():
         print(f"| {rf_s} ({g_s}) | {g3(r['johnson'] * 1e12)} | {wide} | " + " | ".join(cells) + " |")
 
 
-def figure():
+def figure(fig_dir=ROOT / "figures"):
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     from matplotlib.ticker import LogFormatterMathtext, NullFormatter
@@ -481,6 +482,9 @@ def figure():
     nudge = {"fixed": 1.0, "LN": 0.88, "HS": 1.14}   # the two modes at one gain drawn slightly apart
     def kind(key):
         return "fixed" if key.startswith("f") else key[-2:]
+    # only where both modes share a gain: 10^2 V/A is compared in the low-noise mode alone and stays at its gain
+    shared = ({r["g50"] for key, r in res["settings"].items() if kind(key) == "LN"}
+              & {r["g50"] for key, r in res["settings"].items() if kind(key) == "HS"})
     fig = plt.figure(figsize=(6.4, 2 * 2.75 + 0.62), constrained_layout=True)
     gs = fig.add_gridspec(3, 2, height_ratios=[2.75, 2.75, 0.62])
     a1, a2 = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])
@@ -491,7 +495,7 @@ def figure():
     a1.plot(gp, 1 / (2 * np.pi * 2 * gp * C_FPAR) / 1e6, color=C["annotation"], lw=LW, ls=DASH)
     for key, r in res["settings"].items():
         k = kind(key)
-        xg = r["g50"] * nudge[k]
+        xg = r["g50"] * (nudge[k] if r["g50"] in shared else 1.0)
         a1.plot(xg, r["bw_instrument"] / 1e6, marker=marker[k], ls="none", ms=5.5, mfc="white",
                 mec=C["warm_accent"], mew=1.2)
         di = np.array(r["compared"]["density_instrument"]) * 1e12
@@ -527,10 +531,11 @@ def figure():
     a2.set_ylim(0.1, 400)
     a2.set_ylabel("Input noise averaged over the\ncommon band (pA/$\\sqrt{\\mathrm{Hz}}$)")
     a3.set_ylim(0.2, 50)
-    a3.set_ylabel("Lowest input noise of a\nsingle stage (pA/$\\sqrt{\\mathrm{Hz}}$)")
+    # (c) and (d) draw the lookup table's production parts only; OPA955 is preproduction (Table A6.42 gives it apart)
+    a3.set_ylabel("Lowest input noise of a\nproduction single stage (pA/$\\sqrt{\\mathrm{Hz}}$)")
     a4.set_yscale("linear")
     a4.yaxis.set_major_formatter(plt.ScalarFormatter())
-    a4.set_ylabel("Largest dark dynamic range\nof a single stage (dB)")
+    a4.set_ylabel("Largest dark dynamic range of a\nproduction single stage (dB)")
     for ax, lab in ((a1, "(a)"), (a2, "(b)"), (a3, "(c)"), (a4, "(d)")):
         ax.text(0.97, 0.93, lab, transform=ax.transAxes, ha="right")
     handles = [Line2D([], [], color=C["primary"], lw=LW, label="widest single stage"),
@@ -543,16 +548,20 @@ def figure():
     handles += [Line2D([], [], color=col, lw=LW, marker="o", ms=3.5, label=f"band {b} MHz") for b, col in band_col.items()]
     leg.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.0, 1.0), ncol=4, borderaxespad=0.0, borderpad=0.0,
                columnspacing=1.2, handletextpad=0.5)
-    stem = ROOT / "figures" / "fig20b_benchmark_commercial"
+    fig_dir.mkdir(parents=True, exist_ok=True)
+    stem = fig_dir / "fig20b_benchmark_commercial"
     nf.export(fig, stem)
-    print("wrote", stem.relative_to(ROOT).as_posix() + ".png and .pdf")
+    print("wrote", stem.name + ".png and .pdf to", fig_dir)
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     if "--tables" in sys.argv:
         tables()
-    elif "--figure" in sys.argv:
-        figure()
+    elif "--figure" in sys.argv or "--fig-dir" in sys.argv:
+        k = sys.argv.index("--fig-dir") + 1 if "--fig-dir" in sys.argv else None
+        if k is not None and (k >= len(sys.argv) or sys.argv[k].startswith("--")):
+            sys.exit("--fig-dir needs a folder")
+        figure(Path(sys.argv[k]) if k is not None else ROOT / "figures")
     else:
         main()

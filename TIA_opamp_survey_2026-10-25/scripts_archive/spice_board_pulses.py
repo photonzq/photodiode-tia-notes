@@ -52,7 +52,7 @@ and the output.
 The comparison ('report'): tia_pulse_response's time-domain model with the macromodel's A_- (its rational fit), on
 its own fit of the measured gain (the note's 'macromodel A_-' case: C_T 7.43 pF, C_F 0.318 pF), at SPICE's charges;
 its internal slew rate is calibrated in the datasheet's test (tia_pulse_response.calibrate_sr), and 625 V/us taken as
-the steepest slope is run as well; the swing is the datasheet's +/-3.3 V into 100 ohm (OPA846 p. 3).  Both
+the internal value is run as well; the swing is the datasheet's +/-3.3 V into 100 ohm (OPA846 p. 3).  Both
 descriptions are fitted to the same measured gain, so their linear responses should agree; what can differ is the
 large-signal mechanism: the model's tanh stage with a linear node capacitance against the macromodel's transistors.
 """
@@ -559,8 +559,10 @@ def draw(res, cmp, rol, sr_cal, stem):
     ax = axs[0, 0]
     s = res["slew"]["wave"]
     ax.plot(np.array(s["t"]) * 1e9, s["vo"], color=grey, lw=LW, label="macromodel (SPICE)")
-    for sr, col, ls, lab in ((sr_cal, red, "-", f"model, {sr_cal / 1e6:.0f} V/µs (calibrated)"),
-                             (625e6, blue, DASH, "model, 625 V/µs as steepest slope")):
+    # both are internal slew rates of the model's tanh stage, the one calibrated in this test and the datasheet's
+    # 625 V/us used directly (its steepest output slope in this test is then 623 V/us, Table 4.9)
+    for sr, col, ls, lab in ((sr_cal, red, "-", f"model, {sr_cal / 1e6:.1f} V/µs (calibrated)"),
+                             (625e6, blue, DASH, "model, 625 V/µs taken as the internal value")):
         # the same test as Test 2 of tia_pulse_response (g10_step_test), its waveform centred on 0 V and timed from
         # the middle of the input edge, as the SPICE waveform is
         _, (t, v) = tp.g10_step_test(rol, [sr], return_wave=True)
@@ -677,8 +679,11 @@ def draw_summary(res, cmp, sr_cal, stem):
     axs[2, 0].axhline(0, color=COLORS["annotation"], lw=0.6)
     axs[2, 1].axhline(tp.VDIFF_MAX_OPA846 * 1e3, color=COLORS["annotation"], lw=0.8, ls=DASH)
     axs[2, 1].text(0.05, tp.VDIFF_MAX_OPA846 * 1e3 * 1.15, "absolute maximum, 1.2 V", color=COLORS["annotation"])
+    # headroom above the 0-dB line in (b) and the 1.2-V line in (f), which otherwise run through the panel letters
+    axs[0, 1].set_ylim(-12, 2)
+    axs[2, 1].set_ylim(top=5e3)
     for ax, lab in zip(axs.flat, ("(a)", "(b)", "(c)", "(d)", "(e)", "(f)")):
-        panel_label(ax, lab, x=0.025 if lab not in ("(b)",) else 0.9)
+        panel_label(ax, lab, x=0.025)
     handles, labels = axs[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="outside lower center", ncol=2)
     Path(stem).parent.mkdir(parents=True, exist_ok=True)

@@ -98,8 +98,8 @@ def dr_cancelled(res, name, i_ma):
                f"{i_ma:g} mA", "DR_150MHz_dB")
 
 
-def part_axis(ax, names):
-    ax.set_ylim(len(names) - 0.4, -0.6)
+def part_axis(ax, names, top=-0.6):
+    ax.set_ylim(len(names) - 0.4, top)
     ax.yaxis.set_major_locator(FixedLocator(range(len(names))))
     ax.set_yticklabels([short(n) for n in names])
     ax.tick_params(axis="y", which="both", right=False)
@@ -108,21 +108,26 @@ def part_axis(ax, names):
 def fig_bandwidth(res, stem):
     names = sorted(res, key=lambda n: -(robust(res, n, 2000)[0] or 0.0))
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.4, 4.6), sharey=True, constrained_layout=True)
+    # 2 kOhm a little above the row line and 1.5 kOhm a little below, as in fig_noise and the same distance on paper:
+    # where the two values coincide (THS4304's flat designs have 68.5 deg at both) the open marker would otherwise
+    # hide the filled one
+    rows = ((2000, True, -0.15), (1500, False, 0.15))
     for i, n in enumerate(names):
-        for rf, filled in ((2000, True), (1500, False)):
+        for rf, filled, dy in rows:
             f3, add = robust(res, n, rf)
             if f3 is None:
                 continue
             col = COLORS["warm_accent"] if add and add > 0.01 else COLORS["primary"]
-            a1.plot(f3 * 1e6, i, marker="o", ms=4.5, color=col, mfc=col if filled else "white", mew=1.0, ls="none")
+            a1.plot(f3 * 1e6, i + dy, marker="o", ms=4.5, color=col, mfc=col if filled else "white", mew=1.0,
+                    ls="none")
         if robust(res, n, 2000)[0] is None and robust(res, n, 1500)[0] is None:
             a1.text(3.3e7, i, "no robust design", va="center", color=COLORS["annotation"])
-        for rf, filled in ((2000, True), (1500, False)):
+        for rf, filled, dy in rows:
             pm = flat_pm(res, n, rf)
             if pm is None:
                 continue
-            a2.plot(pm, i, marker="o", ms=4.5, color=COLORS["primary"], mfc=COLORS["primary"] if filled else "white",
-                    mew=1.0, ls="none")
+            a2.plot(pm, i + dy, marker="o", ms=4.5, color=COLORS["primary"],
+                    mfc=COLORS["primary"] if filled else "white", mew=1.0, ls="none")
         if flat_pm(res, n, 2000) is None and flat_pm(res, n, 1500) is None:
             a2.text(2, i, "no stable flat design", va="center", color=COLORS["annotation"])
     a1.set_xscale("log")
@@ -134,15 +139,18 @@ def fig_bandwidth(res, stem):
     a2.axvline(45, color=COLORS["annotation"], lw=LW, ls=DASH)
     a2.set_xlim(0, 90)
     a2.set_xlabel(r"Phase margin of the flat design ($^\circ$)")
-    part_axis(a1, names)
+    part_axis(a1, names, top=-0.75)   # room above the first row's 2-kOhm markers, which sit above the row line,
+                                      # so that they keep clear of the ticks along the top
     a2.tick_params(axis="y", which="both", left=False)
     handles = [Line2D([], [], marker="o", ms=4.5, color=COLORS["primary"], ls="none", label=r"$R_F$ = 2 k$\Omega$"),
                Line2D([], [], marker="o", ms=4.5, color=COLORS["primary"], mfc="white", ls="none",
                       label=r"$R_F$ = 1.5 k$\Omega$"),
                Line2D([], [], marker="o", ms=4.5, color=COLORS["warm_accent"], ls="none", label="input C added")]
     a1.legend(handles=handles, loc="lower right")
-    a1.text(0.02, 0.995, "(a)", transform=a1.transAxes, va="top")
-    a2.text(0.02, 0.995, "(b)", transform=a2.transAxes, va="top")
+    # the letters are set in from the corner by a fixed distance in points, which keeps them clear of the first row's
+    # tick on the left axis of (a) and of the minor ticks along the top whatever the size of the axes
+    for ax, lab in ((a1, "(a)"), (a2, "(b)")):
+        ax.annotate(lab, xy=(0, 1), xycoords="axes fraction", xytext=(6, -4), textcoords="offset points", va="top")
     export(fig, stem)
 
 
@@ -157,7 +165,9 @@ def fig_noise(res, bench, stem):
             ph = penalty(res, n, rf, "high")
             col = COLORS["warm_accent"] if n in FET_PARTS else COLORS["primary"]
             if ph is not None and ph > p + 0.05:
-                ax.plot([p, ph], [i + dy] * 2, color=col, lw=1.0)
+                # butt ends, so that the bar stops at the high estimate rather than half a line width beyond it;
+                # OPA955's bars, 0.2-0.3 dB long, end inside its markers
+                ax.plot([p, ph], [i + dy] * 2, color=col, lw=1.0, solid_capstyle="butt")
             ax.plot(p, i + dy, marker="o", ms=4.5, color=col, mfc=col if filled else "white", mew=1.0, ls="none")
     for rf, ls in (("2000", DASH), ("1500", ":")):
         ax.axvline(bench["penalty_vs_RF_dB"][rf], color=COLORS["neutral"], lw=LW, ls=ls)
@@ -208,21 +218,31 @@ def fig_benchmark(stem):
     i_dc = np.logspace(-5, np.log10(2e-2), 600)
     n50 = bm.bench_noise0()
     designs = bm.designs()
-    style = {"OPA955": (COLORS["teal_accent"], "-"), "OPA855": (COLORS["primary"], "-"),
+    # OPA955 lies within 0.4 dB of the pHEMT composite throughout (a) and below 0.6 mA in (b), and within 0.2 dB of
+    # OPA855 in (b) from 0.6 mA up, so it is drawn on top of the other curves, dash-dotted: the curve beneath shows
+    # through its gaps
+    style = {"OPA955": (COLORS["teal_accent"], (0, (5, 2.5, 1.5, 2.5))), "OPA855": (COLORS["primary"], "-"),
              "OPA818": (COLORS["warm_accent"], "-"), "CE3512K2 composite": (COLORS["purple_accent"], DASH),
              "HV composite (G2 = 5.5)": (COLORS["cool_accent"], "-")}
+    on_top = {"OPA955": 2.5}
     # the names the report uses: the composites of Sections 7.1 and 7.2
     labels = {"CE3512K2 composite": "pHEMT composite", "HV composite (G2 = 5.5)": "high-voltage composite"}
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.4, 3.24), constrained_layout=True)
+    # one legend below both panels: inside the panels the shaded band would run behind the legends' text
+    fig = plt.figure(figsize=(6.4, 3.24 + 0.3), constrained_layout=True)
+    gs = fig.add_gridspec(2, 2, height_ratios=[3.24, 0.3])
+    a1, a2 = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])
+    leg = fig.add_subplot(gs[1, :])
+    leg.axis("off")
     for name, d in designs.items():
         col, ls = style[name]
+        z = on_top.get(name, 2)
         nt = bm.noise(d["n0"], i_dc)
         nb = bm.noise(n50, i_dc)
-        a1.plot(i_dc * 1e3, 20 * np.log10(nb / nt), color=col, lw=LW, ls=ls, label=labels.get(name, name))
-        a2.plot(i_dc * 1e3, bm.usable(d["i_max"], nt, i_dc), color=col, lw=LW, ls=ls)
+        a1.plot(i_dc * 1e3, 20 * np.log10(nb / nt), color=col, lw=LW, ls=ls, label=labels.get(name, name), zorder=z)
+        a2.plot(i_dc * 1e3, bm.usable(d["i_max"], nt, i_dc), color=col, lw=LW, ls=ls, zorder=z)
     for p, col in ((-20.0, COLORS["grey_accent"]), (-10.0, COLORS["neutral"]), (0.0, COLORS["brown_accent"])):
         a2.plot(i_dc * 1e3, bm.usable(bm.bench_imax(p), bm.noise(n50, i_dc), i_dc), color=col, lw=LW, ls=":",
-                label=f"50 $\\Omega$, {p:g} dBm")
+                label=f"50 $\\Omega$, {p:g}".replace("-", "−") + " dBm")   # a true minus, as in the text
     for ax in (a1, a2):
         ax.set_xscale("log")
         ax.xaxis.set_major_formatter(LogFormatterMathtext())
@@ -233,10 +253,12 @@ def fig_benchmark(stem):
     a1.axhline(0, color=COLORS["annotation"], lw=0.8)
     a1.set_ylim(-1, 20)
     a1.set_ylabel("Advantage over the 50-$\\Omega$ benchmark,\nsame small signal (dB)")
-    a1.legend(loc="upper right")
     a2.set_ylim(30, 85)
     a2.set_ylabel("Usable dynamic range in 150 MHz (dB)")
-    a2.legend(loc="lower right")
+    h1, l1 = a1.get_legend_handles_labels()
+    h2, l2 = a2.get_legend_handles_labels()
+    leg.legend(h1 + h2, l1 + l2, loc="upper left", bbox_to_anchor=(0.0, 1.0), ncol=4, borderaxespad=0.0,
+               borderpad=0.0, columnspacing=1.2, handletextpad=0.5)
     a1.text(0.03, 0.93, "(a)", transform=a1.transAxes)
     a2.text(0.03, 0.93, "(b)", transform=a2.transAxes)
     export(fig, stem)

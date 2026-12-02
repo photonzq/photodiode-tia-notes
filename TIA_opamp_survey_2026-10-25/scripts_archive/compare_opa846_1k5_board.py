@@ -46,8 +46,12 @@ and the scale that minimises it follows in closed form,
 A coarse grid (C_T 2-16 pF in 0.25 pF, C_F 0.02-1.2 pF in 0.02 pF) is refined around its best point (0.025 pF and
 0.002 pF).  |Z_F T/(1 + T)| is finite and resonant also for an unstable loop, so the candidates are ranked by eps and
 the first whose loop passes tia_model.loop_metrics (one crossing, 180 deg + angle T(f_c) > 0, no second crossing above
-1.2 f_c) is the fit; the unconstrained minimum is printed beside it.  How tightly a fit is fixed is shown by every
-stable loop within 1.2 eps of the best.
+1.2 f_c) is the fit.  eps has a valley on each side of the zero-margin line, so the lowest unstable loop is searched
+in the same way, with the test reversed, and printed beside the fit: the two minima then lie on the same fine lattice
+and can be compared.  The coarse grid alone does not rank the valleys reliably: with the datasheet curve and the
+input pole its best point lies in the unstable valley (2.05 %, against 2.29 % at its best stable point), while the
+stable valley, refined, reaches 1.91 %.  How tightly a fit is fixed is shown by every stable loop within 1.2 eps of
+the best.
 
 The noise: Eq. (19), i^2 = 4kT/R_F + i_n^2 + e_n^2 [1/R_F^2 + (w C_tot)^2], with T = 295 K and the datasheet's
 e_n = 1.2 nV/rtHz and i_n = 2.8 pA/rtHz, against the measured input-referred noise from 25 MHz up; the excess is also
@@ -158,21 +162,22 @@ def is_stable(ol, ct, cf):
     return bool(m["stable"]) and np.isfinite(m["pm_deg"]) and m["pm_deg"] > 0, m
 
 
-def grid_best(f, g, ol, h, ct_grid, cf_grid, stable_only):
+def grid_best(f, g, ol, h, ct_grid, cf_grid, stable):
+    # the lowest eps among the stable loops of the grid (stable=True) or among its unstable loops (stable=False)
     cand = sorted((*residual(f, g, ol, h, ct, cf), ct, cf) for ct in ct_grid for cf in cf_grid)
-    if not stable_only:
-        return cand[0]
     for c in cand:
-        if is_stable(ol, c[2], c[3])[0]:
+        if is_stable(ol, c[2], c[3])[0] == stable:
             return c
     return None
 
 
-def fit(f, g, ol, h, stable_only):
+def fit(f, g, ol, h, stable):
+    # stable=True gives the fit; stable=False the lowest unstable loop, refined on the same lattice so that the two
+    # valleys of eps compare like with like
     eps, k, ct, cf = grid_best(f, g, ol, h, np.arange(2e-12, 16.01e-12, 0.25e-12), np.arange(0.02e-12, 1.201e-12, 0.02e-12),
-                               stable_only)
+                               stable)
     eps, k, ct, cf = grid_best(f, g, ol, h, np.arange(max(ct - 0.5e-12, 1e-12), ct + 0.501e-12, 0.025e-12),
-                               np.arange(max(cf - 0.04e-12, 0.002e-12), cf + 0.0401e-12, 0.002e-12), stable_only)
+                               np.arange(max(cf - 0.04e-12, 0.002e-12), cf + 0.0401e-12, 0.002e-12), stable)
     ok, m = is_stable(ol, ct, cf)
     fpk, pk = tia_peak(ol, ct, cf)
     return dict(eps=eps, k=k, ct=ct, cf=cf, stable=ok, m=m, fpk=fpk, pk=pk)
@@ -475,19 +480,24 @@ def main():
     an = cs.Analytic(PART)
     models = {"datasheet": (an.ol, an.c_in), "macromodel": (macro_open_loop(a.aol), C_IN_MACRO)}
     fits = {}
-    print("Table 4.4 (stable fits) and the unconstrained minima:")
+    print("Table 4.4 (stable fits) and the lowest unstable loops, searched in the same way:")
     for name, (ol, c_in) in models.items():
         for kind in CHAINS:
             h = chain(f, kind)
-            for stable_only in (True, False):
-                r = fit(f, g, ol, h, stable_only)
+            for stable in (True, False):
+                r = fit(f, g, ol, h, stable)
                 r.update(ol=ol, c_in=c_in, kind=kind)
-                fits[(name, kind, stable_only)] = r
+                fits[(name, kind, stable)] = r
                 m = r["m"]
-                print(f"  {name:10s} {kind:4s} {'stable' if stable_only else 'free  '}: C_T {r['ct'] * 1e12:.2f} pF "
+                # an unstable minimum on the grid's smallest C_F is no closed valley, only the edge of a slope
+                edge = "; on the grid's edge, no closed valley" if not stable and r["cf"] < 0.003e-12 else ""
+                print(f"  {name:10s} {kind:4s} {'stable  ' if stable else 'unstable'}: C_T {r['ct'] * 1e12:.2f} pF "
                       f"(external {(r['ct'] - c_in) * 1e12:.2f}), C_F {r['cf'] * 1e12:.3f} pF, K {r['k']:.3f}, eps {100 * r['eps']:.2f} %, "
                       f"f_c {m['f_c'] / 1e6:.0f} MHz, PM {m['pm_deg']:.1f} deg, GM {m['gm_dB']:.1f} dB, stable {r['stable']}, "
-                      f"TIA peak {r['pk']:+.1f} dB at {r['fpk'] / 1e6:.0f} MHz")
+                      f"TIA peak {r['pk']:+.1f} dB at {r['fpk'] / 1e6:.0f} MHz{edge}")
+            # which valley holds the lowest eps of all loops, i.e. whether the stability condition changes the fit
+            deeper = "stable" if fits[(name, kind, True)]["eps"] <= fits[(name, kind, False)]["eps"] else "unstable"
+            print(f"    lowest eps of all loops: the {deeper} one")
     print("stable loops within 1.2 eps of the best, chain rc:")
     for name, (ol, c_in) in models.items():
         r = fits[(name, "rc", True)]
@@ -574,17 +584,22 @@ def draw(f, g, fits, models, b, usen, a0, stem):
     cts = np.arange(4.0e-12, 9.001e-12, 0.05e-12)
     cfs = np.arange(0.0, 0.8001e-12, 0.005e-12)
     eps = np.array([[residual(f, g, ol, h, ct, cf)[0] for ct in cts] for cf in cfs])
-    cs_ = ax.contour(cts * 1e12, cfs * 1e12, 100 * eps, levels=(2.5, 3, 4, 6, 10), colors=COLORS["grey_accent"],
-                     linewidths=0.8)
-    ax.clabel(cs_, fmt=lambda v: f"{v:g} %", fontsize=7)
+    levels = (2.5, 3, 4, 6, 10)
+    ax.contour(cts * 1e12, cfs * 1e12, 100 * eps, levels=levels, colors=COLORS["grey_accent"], linewidths=0.8)
+    # the rings of each valley lie only a few points apart, too close for labels on the lines, so the legend lists
+    # the levels (they rise outward in both valleys)
+    ax.plot([], [], color=COLORS["grey_accent"], lw=0.8,
+            label=r"contours of $\varepsilon$: " + ", ".join(f"{v:g}" for v in levels) + " %")
     ctb = np.arange(4.0e-12, 9.001e-12, 0.1e-12)
     bnd = np.array([stability_boundary(ol, ct) for ct in ctb])
     ax.fill_between(ctb * 1e12, 0, bnd * 1e12, color=COLORS["highlight"], alpha=0.24, lw=0, zorder=0)
     ax.plot(ctb * 1e12, bnd * 1e12, color=red, lw=LW, label="zero phase margin (stable above)")
-    rs, rf = fits[("datasheet", "rc", True)], fits[("datasheet", "rc", False)]
-    ax.plot(rf["ct"] * 1e12, rf["cf"] * 1e12, "o", color=red, mfc="white", mew=1.2, ms=6,
-            label=f"best without the constraint ({100 * rf['eps']:.2f} %)")
+    # the lowest eps on each side of the zero-margin line, both refined on the same lattice by fit(); the stable one
+    # is the fit, and here also the lowest of all loops
+    rs, ru = fits[("datasheet", "rc", True)], fits[("datasheet", "rc", False)]
     ax.plot(rs["ct"] * 1e12, rs["cf"] * 1e12, "o", color=blue, ms=6, label=f"best stable loop ({100 * rs['eps']:.2f} %)")
+    ax.plot(ru["ct"] * 1e12, ru["cf"] * 1e12, "o", color=red, mfc="white", mew=1.2, ms=6,
+            label=f"best unstable loop ({100 * ru['eps']:.2f} %)")
     ax.errorbar([NOTE_CT * 1e12], [0.08], yerr=[[0.03], [0.04]], fmt="s", color=grey, ms=5, capsize=2, elinewidth=1.0,
                 label="the note's parasitic alone (Table 1.1)")
     ax.set_xlim(4, 9)
@@ -647,10 +662,10 @@ def draw(f, g, fits, models, b, usen, a0, stem):
     c_gain = rs["ct"] + rs["cf"]
     fq = np.linspace(20e6, 200e6, 300)
     for extra, c, col, ls, lab in (
-            (0.0, c_gain, blue, "-", f"Eq. (19), $C_{{tot}}$ = {c_gain * 1e12:.2f} pF of the gain fit"),
+            (0.0, c_gain, blue, "-", f"Eq. (19), $C_{{\\mathrm{{tot}}}}$ = {c_gain * 1e12:.2f} pF of the gain fit"),
             (w2, math.sqrt(c2f), green, DASH,
-             f"Eq. (19) + {math.sqrt(w2) * 1e12:.1f} pA/$\\sqrt{{\\mathrm{{Hz}}}}$ white, $C_{{tot}}$ = {math.sqrt(c2f) * 1e12:.2f} pF (fit)"),
-            (0.0, 5.35e-12, red, "-", r"Eq. (19), $C_{tot}$ = 5.35 pF, the note's node")):
+             f"Eq. (19) + {math.sqrt(w2) * 1e12:.1f} pA/$\\sqrt{{\\mathrm{{Hz}}}}$ white, $C_{{\\mathrm{{tot}}}}$ = {math.sqrt(c2f) * 1e12:.2f} pF (fit)"),
+            (0.0, 5.35e-12, red, "-", r"Eq. (19), $C_{\mathrm{tot}}$ = 5.35 pF, the note's node")):
         ax.plot(fq / 1e6, np.sqrt(a0 + extra + (E_N * 2 * math.pi * fq * c) ** 2) * 1e12, color=col, lw=LW, ls=ls, label=lab)
     ax.set_xlim(0, 200)
     ax.set_ylim(0, 12)
@@ -676,11 +691,13 @@ def draw_noise(nz, stem):
     wn = (E_N * 2 * math.pi * f) ** 2
     c_ds, c_mm = nz["ctots"]["datasheet"], nz["ctots"]["macromodel"]
 
-    # (a) at the scope's input
+    # (a) at the scope's input; S_0, S_scope and X are power densities (V^2/Hz), so the axis in nV/rtHz shows their
+    # square roots, and the legend says so
     ax = axs[0]
-    ax.plot(f / 1e6, np.sqrt(nz["s0"]) * 1e9, "o", ms=1.8, color=COLORS["grey_accent"], label="floor without light, $S_0$")
-    ax.plot(f / 1e6, np.sqrt(nz["ssc"]) * 1e9, "-", lw=1.0, color=COLORS["grey_accent"], label="oscilloscope alone (TIA off)")
-    ax.plot(f / 1e6, np.sqrt(x) * 1e9, "o", ms=2.2, color=grey, label="the TIA's part, $S_0 - S_{\\mathrm{scope}}$")
+    ax.plot(f / 1e6, np.sqrt(nz["s0"]) * 1e9, "o", ms=1.8, color=COLORS["grey_accent"], label="floor without light, $\\sqrt{S_0}$")
+    ax.plot(f / 1e6, np.sqrt(nz["ssc"]) * 1e9, "-", lw=1.0, color=COLORS["grey_accent"],
+            label="oscilloscope alone (TIA off), $\\sqrt{S_{\\mathrm{scope}}}$")
+    ax.plot(f / 1e6, np.sqrt(x) * 1e9, "o", ms=2.2, color=grey, label="the TIA's part, $\\sqrt{S_0 - S_{\\mathrm{scope}}}$")
     for c, col, lab in ((c_ds, blue, "datasheet-curve fit"), (c_mm, red, "fit with the macromodel's $A_-$")):
         ax.plot(f / 1e6, np.sqrt(g ** 2 * (a0 + wn * c ** 2)) * 1e9, color=col, lw=LW,
                 label=f"Eq. (19) through $G$, {c * 1e12:.2f} pF ({lab})")
@@ -716,7 +733,7 @@ def draw_noise(nz, stem):
     ax.axvspan(25, 100, color=COLORS["highlight"], alpha=0.24, lw=0, zorder=0)
     ax.text(62.5, 0.62, "excess nearly\nindependent of $e_nC_{\\mathrm{tot}}$", ha="center", va="bottom", fontsize=7.0)
     ax.set_xlim(0, 200)
-    ax.set_ylim(0.5, 200)
+    ax.set_ylim(0.5, 400)          # headroom above the 125-pA/rtHz point at 10.5 MHz, clear of the panel letter
     log_axes(ax, x=False, y=True)
     ax.set_xlabel("Frequency (MHz)")
     ax.set_ylabel(r"Excess referred to the input (pA/$\sqrt{\mathrm{Hz}}$)")
