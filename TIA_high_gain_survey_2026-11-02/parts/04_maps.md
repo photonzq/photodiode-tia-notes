@@ -4,11 +4,11 @@ Chapters 2 and 3 give each noise term and each bandwidth limit as a formula. Thi
 
 ### 4.1 Maps of the largest noise term
 
-Figure 10 shows, for every feedback resistance from 10 kΩ to 10 GΩ and every frequency from 0.01 Hz to 100 MHz, which of the five terms of Eq. (8) is largest. The amplifier is ADA4625-1, a low-noise JFET op amp that is a reasonable choice over most of the range. The left panel is the small silicon photodiode (20 pF, 2 GΩ) and the right panel the large InGaAs photodiode (1 nF, 6.5 MΩ). The black line is the −3 dB bandwidth of each design, and frequencies above it are paled, because noise there is filtered out.
+Figure 11 shows, for every feedback resistance from 10 kΩ to 10 GΩ and every frequency from 0.01 Hz to 100 MHz, which of the five terms of Eq. (8) is largest. The amplifier is ADA4625-1, a low-noise JFET op amp that is a reasonable choice over most of the range. The left panel is the small silicon photodiode (20 pF, 2 GΩ) and the right panel the large InGaAs photodiode (1 nF, 6.5 MΩ). The black line is the −3 dB bandwidth of each design, and frequencies above it are paled, because noise there is filtered out.
 
-![Figure 10](figures/fig4_dominant_term_maps.png)
+![Figure 11](figures/fig4_dominant_term_maps.png)
 
-*Figure 10. The largest term of the input-referred noise, Eq. (8), against feedback resistance and frequency, for ADA4625-1 with $C_{par}$ = 0.1 pF and 1 pF of board capacitance. Left: S1336-18BK-like photodiode, 20 pF and 2 GΩ. Right: G12180-050A-like photodiode, 1 nF and 6.5 MΩ. The black line is the −3 dB bandwidth of the design at each $R_F$, and the region above it is paled.*
+*Figure 11. The largest term of the input-referred noise, Eq. (8), against feedback resistance and frequency, for ADA4625-1 with $C_{par}$ = 0.1 pF and 1 pF of board capacitance. Left: S1336-18BK-like photodiode, 20 pF and 2 GΩ. Right: G12180-050A-like photodiode, 1 nF and 6.5 MΩ. The black line is the −3 dB bandwidth of the design at each $R_F$, and the region above it is paled.*
 
 Five regions appear, and each has a boundary given by an equation of Chapters 2–3.
 
@@ -22,15 +22,15 @@ The fifth term, the voltage noise on the conductance (purple), appears only in t
 
 ### 4.2 Noise spectra of the six gain decades
 
-Figure 11 shows the input-referred noise density itself, for the six gain decades, with ADA4625-1 on the 380-pF silicon photodiode. Each curve is flat at the floor of Eq. (10) at low frequency (dashed), turns up at $f_e$, and rises as $f$ above it, along a single asymptote $e_n\,2\pi f\,C_T$ that is the same for every gain. Only the 10-kΩ curve rises again below about 10 Hz, where the amplifier's flicker noise acts on the conductance $1/R_F$ (Section 6.8). The circles mark the bandwidth of each design. Raising $R_F$ by a decade lowers the floor by $\sqrt{10}$ but moves $f_e$ down by $\sqrt{10}$ as well, and the bandwidth down by $\sqrt{10}$ while the amplifier limits it. The band of every design up to 100 MΩ therefore ends in the same position relative to the asymptote, about 5.5 times above $f_e$ (Eq. (21) gives $f_e/f_{-3\,\mathrm{dB}}$ = 0.18), so the voltage noise dominates every one of them.
+Figure 12 shows the input-referred noise density itself, for the six gain decades, with ADA4625-1 on the 380-pF silicon photodiode. Each curve is flat at the floor of Eq. (10) at low frequency (dashed), turns up at $f_e$, and rises as $f$ above it, along a single asymptote $e_n\,2\pi f\,C_T$ that is the same for every gain. Only the 10-kΩ curve rises again below about 10 Hz, where the amplifier's flicker noise acts on the conductance $1/R_F$ (Section 6.8). The circles mark the bandwidth of each design. Raising $R_F$ by a decade lowers the floor by $\sqrt{10}$ but moves $f_e$ down by $\sqrt{10}$ as well, and the bandwidth down by $\sqrt{10}$ while the amplifier limits it. The band of every design up to 100 MΩ therefore ends in the same position relative to the asymptote, about 5.5 times above $f_e$ (Eq. (21) gives $f_e/f_{-3\,\mathrm{dB}}$ = 0.18), so the voltage noise dominates every one of them.
 
-![Figure 11](figures/fig5_noise_spectra.png)
+![Figure 12](figures/fig5_noise_spectra.png)
 
-*Figure 11. Input-referred noise density of a TIA with ADA4625-1 on a 380-pF, 0.4-GΩ silicon photodiode (S1336-8BK) at $R_F$ = 10 kΩ to 1 GΩ. Solid: total, Eq. (8). Dashed: the floor of Eq. (10). Circles: the −3 dB bandwidth of each design.*
+*Figure 12. Input-referred noise density of a TIA with ADA4625-1 on a 380-pF, 0.4-GΩ silicon photodiode (S1336-8BK) at $R_F$ = 10 kΩ to 1 GΩ. Solid: total, Eq. (8). Dashed: the floor of Eq. (10). Circles: the −3 dB bandwidth of each design.*
 
 ### 4.3 How much each term contributes
 
-Table 4a gives the two largest terms in the band of each design, and their shares of the integrated noise power, for ADA4625-1 on all five photodiodes of the sweep. Table 4b gives the same for the electrometer ADA4530-1. The pattern of Figures 10 and 11 holds across all of them, and the shares show how strongly one term dominates.
+Table 4a gives the two largest terms in the band of each design, and their shares of the integrated noise power, for ADA4625-1 on all five photodiodes of the sweep. Table 4b gives the same for the electrometer ADA4530-1. The pattern of Figures 11 and 12 holds across all of them, and the shares show how strongly one term dominates.
 
 *Table 4a. The two largest terms of Eq. (8) in the band [1 Hz, $f_{-3\,\mathrm{dB}}$] and their shares of the noise power, with the bandwidth of the design; "R" marks a resistor-limited design. ADA4625-1, $C_{par}$ = 0.1 pF. `hg_analysis.py`, `hg_tables.py`.*
 

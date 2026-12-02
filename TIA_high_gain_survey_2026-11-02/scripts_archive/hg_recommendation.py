@@ -8,11 +8,14 @@ photodiodes whose shunt resistance is not well above R_F. A part whose own desig
 gain and whose bandwidth reaches the commercial amplifier's bandwidth B at that transimpedance is held to B as
 hg_commercial_benchmark.held_candidate holds it (a larger C_F, or a low-pass filter after its own design where a
 larger C_F would take a decompensated part below its minimum stable gain), and its excess noise over [1 Hz, B] is
-set against the commercial amplifier's from Eq. (30c). Parts that fail the open-loop-gain condition of Section 3.1,
-and the preproduction OPA955, are left out. A part that cannot reach B even with C_F at the resistor's own 0.1 pF,
-by Eq. (19) with a margin of 1.5, is not designed.
+set against the commercial amplifier's from Eq. (30c). Parts whose built design, held or with a filter, fails the
+open-loop-gain condition of Section 3.1, and the preproduction OPA955, are left out; the condition is judged on the
+built design because holding to B raises C_F and so lowers the noise gain. A part that cannot reach B even with C_F
+at the resistor's own 0.1 pF, by Eq. (19) with a margin of 1.5, is not designed.
 
-Designs within EPS_DB of the quietest count as equally quiet. Among them the recommended design is, below DC_FROM,
+Below DC_FROM a bipolar-input part counts as the quietest only where it is more than BIPOLAR_DB quieter than every
+FET-input design: a smaller margin lies within the model's error, and its bias current costs volts of output error
+at these gains. Designs within EPS_DB of the quietest count as equally quiet. Among them the recommended design is, below DC_FROM,
 a monolithic op amp where there is one and otherwise a discrete-JFET composite, and from DC_FROM up the part with
 the smallest error from bias current and offset at 85 C (Section 6.5). The secondary option is, below DC_FROM, the
 quietest design of the other kind (composite or monolithic op amp; the next op amp where no composite reaches B),
@@ -43,8 +46,8 @@ import numpy as np
 
 import hg_model as m
 from hg_analysis import C_PAR, C_STRAY, design_row
-from hg_commercial_benchmark import (AMPS, COLORS, GAINS, PREPRODUCTION, commercial_dn, configure_plot_style,
-                                     held_candidate, setting)
+from hg_commercial_benchmark import (AMPS, BIPOLAR_DB, COLORS, GAINS, PREPRODUCTION, bipolar, commercial_dn,
+                                     configure_plot_style, held_candidate, setting)
 from hg_tables import eng
 
 RESULTS = m.DATA / "results" / "recommendations.json"
@@ -71,9 +74,9 @@ def cell(g: float, c_pf: float) -> dict:
         if 1.5 * math.sqrt(a.gbw / (2 * math.pi * g * (c_node + C_PAR))) < band:
             continue
         r = design_row(a, g, src)
-        if r["a0_over_ng"] < 10 or not r["stable_vs_min_gain"] or r["f3_Hz"] < band * 0.999:
+        if not r["stable_vs_min_gain"] or r["f3_Hz"] < band * 0.999:
             continue
-        c = held_candidate(a, g, src, band, r["cf_pF"] * 1e-12)
+        c = held_candidate(a, g, src, band, r["cf_pF"] * 1e-12)   # judges the open-loop gain on the built design
         if c is not None:
             c["i_err_85_A"] = r["i_err_85_A"]       # bias current plus offset over the node, at 85 C (Section 6.5)
             cands.append(c)
@@ -112,8 +115,14 @@ def _near(pool: list[dict]) -> list[dict]:
 
 def adm_recommended(c: dict) -> list[dict]:
     """The designs that may be recommended: within EPS_DB of the quietest; below DC_FROM only the monolithic op
-    amps among them where there are any."""
-    near = _near(c["candidates"])
+    amps among them where there are any. Below DC_FROM a bipolar-input part counts as the quietest only where it is
+    more than BIPOLAR_DB quieter than every FET-input design (hg_commercial_benchmark.prefer_fet)."""
+    pool = c["candidates"]                        # sorted by excess noise in cell()
+    if c["gain"] < DC_FROM and pool and bipolar(pool[0]["amp"]):
+        fet = [x for x in pool if not bipolar(x["amp"])]
+        if fet and fet[0]["dN_dB"] <= pool[0]["dN_dB"] + BIPOLAR_DB:
+            pool = fet
+    near = _near(pool)
     if c["gain"] < DC_FROM:
         return [x for x in near if not _comp(x)] or near
     return near
@@ -305,6 +314,12 @@ def table_6_10(res: dict | None = None) -> str:
             by_spice = [c for c in grp if c.get("spice_corrected")]
             if by_spice:
                 remark += f"; chosen by SPICE at {_caps(by_spice)} (Appendix A.11)"
+            bip = [c for c in grp if c["secondary"] and bipolar(c["secondary"]["amp"])
+                   and c["secondary"]["dN_dB"] < c["recommended"]["dN_dB"]]
+            if bip:
+                d = _span([c["recommended"]["dN_dB"] - c["secondary"]["dN_dB"] for c in bip])
+                remark += (f"; the bipolar {bip[0]['secondary']['amp']} is {d} dB quieter at {_caps(bip)}, "
+                           "within the model's error (Section 6.10)")
         out.append(f"| {g_cell} | {_caps(grp)} | {rec} | {sec} | {inst} dB | {remark} |")
     return "\n".join(out)
 
@@ -348,8 +363,8 @@ def figure_a3(res: dict | None = None) -> None:
     div = LinearSegmentedColormap.from_list("muted_classic", ["#385C9E", "#7891B8", "#C4CEDD", "#F7F7F4",
                                                               "#E2C2BC", "#BE7773", "#9E403D"], N=256)
     n_abs = PowerNorm(gamma=0.5, vmin=0.0, vmax=float(math.ceil(np.nanmax(absolute))))
-    n_div = TwoSlopeNorm(vmin=min(-1.0, float(np.nanmin(margin))), vcenter=0.0,
-                         vmax=max(1.0, float(np.nanmax(margin))))
+    lim = max(1.0, float(np.nanmax(np.abs(margin))))       # symmetric, so that a near-tie stays near white
+    n_div = TwoSlopeNorm(vmin=-lim, vcenter=0.0, vmax=lim)
 
     fig = plt.figure(figsize=(7.2, 4.1), constrained_layout=True)
     gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 0.05])
@@ -422,20 +437,23 @@ def figure_a3(res: dict | None = None) -> None:
     plt.close(fig)
 
 
-def figure_a3_markdown() -> str:
-    """The image line and caption of Figure A.3 for Appendix A."""
+def figure_a3_markdown(res: dict | None = None) -> str:
+    """The image line and caption of Figure A.3 for Appendix A; the sentences on cells where the commercial amplifier
+    is recommended appear only where there are such cells."""
+    res = res or json.loads(RESULTS.read_text(encoding="utf-8"))
+    inst = any(c["status"] == "instrument" for c in choices(res))
     return ("![Figure A.3](figures/fig_recommendation_map.png)\n\n"
             "*Figure A.3. Table 6.10 as two maps, for each transimpedance $G$ and photodiode capacitance $C_D$ (E6 "
             "steps from 1 pF to 1 nF, shunt resistance well above $R_F$), with every excess noise $\\Delta N$ taken "
-            "over the commercial amplifier's bandwidth $B$. (a) The excess noise of the recommended design, or of "
-            "the commercial amplifier where it is the recommendation, on a square-root colour scale, so that the "
-            "many designs within 0–5 dB stay apart. (b) The commercial amplifier's $\\Delta N$ in its low-noise "
-            "setting minus that of the recommended design: red where the recommended design is quieter, blue where "
-            "the commercial amplifier is, near white where they are equal; where the commercial amplifier is "
-            "recommended, it is set against the quietest design. Each run of capacitances with the same "
-            "recommendation carries its name, a composite under the name of its JFET, written vertically where "
-            "the run is too narrow; black lines separate the runs, and 'comm.' marks the commercial amplifier. "
-            "`hg_recommendation.py`.*")
+            "over the commercial amplifier's bandwidth $B$. (a) The excess noise of the recommended design"
+            + (", or of the commercial amplifier where it is the recommendation," if inst else "")
+            + " on a square-root colour scale, so that the many designs within 0–5 dB stay apart. (b) The commercial "
+            "amplifier's $\\Delta N$ in its low-noise setting minus that of the recommended design: red where the "
+            "recommended design is quieter, blue where the commercial amplifier is, near white where they are equal"
+            + ("; where the commercial amplifier is recommended, it is set against the quietest design" if inst else "")
+            + ". Each run of capacitances with the same recommendation carries its name, a composite under the name "
+            "of its JFET, written vertically where the run is too narrow, and black lines separate the runs"
+            + ("; 'comm.' marks the commercial amplifier" if inst else "") + ". `hg_recommendation.py`.*")
 
 
 def main() -> None:

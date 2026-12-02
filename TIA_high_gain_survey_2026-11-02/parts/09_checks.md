@@ -13,21 +13,21 @@ Each TIA deck holds the macromodel, $R_F$ and the $C_F$ of the analytic design, 
 
 ### 9.2 The TIA designs
 
-The most direct check builds the designs of the sweep in SPICE, with each vendor's macromodel in place of the single-pole amplifier and the datasheet noise, and compares their bandwidth and excess noise with the analytic model. Twelve amplifiers were run at the five gains from 100 kΩ to 1 GΩ on the 20-pF and 380-pF silicon photodiodes. Figure 17 compares the bandwidth and the excess noise of all 120 designs with the analytic model, and Table 9.1 summarizes the deviations for each amplifier.
+The most direct check builds the designs of the sweep in SPICE, with each vendor's macromodel in place of the single-pole amplifier and the datasheet noise, and compares their bandwidth and excess noise with the analytic model. Twelve amplifiers were run at the five gains from 100 kΩ to 1 GΩ on the 20-pF and 380-pF silicon photodiodes. Figure 18 compares the bandwidth and the excess noise of all 120 designs with the analytic model, and Table 9.1 summarizes the deviations for each amplifier.
 
-![Figure 17](figures/fig6_spice_parity.png)
+![Figure 18](figures/fig6_spice_parity.png)
 
-*Figure 17. The TIA designs of the sweep in SPICE against the analytic model: −3 dB bandwidth (left) and excess noise $\Delta N$ of Eq. (16) (right). Circles: ngspice; squares: LTspice; open symbols: designs whose DC open-loop gain is less than ten times the mid-band noise gain (Section 3.1). The dashed lines are 1:1.*
+*Figure 18. The TIA designs of the sweep in SPICE against the analytic model: −3 dB bandwidth (left) and excess noise $\Delta N$ of Eq. (16) (right). Circles: ngspice; squares: LTspice; open symbols: designs whose DC open-loop gain is less than ten times the mid-band noise gain (Section 3.1). The dashed lines are 1:1.*
 
 *Table 9.1. SPICE against the analytic model for each amplifier: the median and the largest deviation of the bandwidth (SPICE over model, minus 1) and of $\Delta N$ (SPICE minus model) over that amplifier's designs, excluding the designs whose DC open-loop gain is less than ten times the mid-band noise gain (last column), which Table 9.2 treats. `hg_spice_tables.py`.*
 
 <!-- table: table_9_1 -->
 
-For the eight precision and low-noise CMOS parts, SPICE confirms the model's bandwidth in every design, within 7.1%, with medians of 0.1–1.2%. Their excess noise agrees within 0.67 dB, with medians of 0.02–0.33 dB, except for OPA2156 on the 380-pF photodiode at 100 MΩ and 1 GΩ. There SPICE gives 1.0 dB more, because OPA2156's macromodel has 6.5 nV/√Hz at 1 kHz against the data sheet's 4.0 nV/√Hz (Table 9.3). The conclusions of Sections 6.1–6.5 for these parts therefore stand as computed. For the wideband parts the agreement is looser but still sufficient for the ranking. OPA818's bandwidth is up to 19% higher in SPICE. Its excess noise is up to 1.7 dB higher, because its model's noise at megahertz frequencies exceeds the datasheet values the model uses. LTC6268-10's excess noise is up to 2.2 dB higher, at 1 GΩ on the large photodiode, because its macromodel has more flicker noise (37 nV/√Hz at 1 kHz) than the estimate of Appendix B.1 (28 nV/√Hz). Figure 18 shows four of the designs in full: the input-referred noise spectra and the normalized transimpedance, SPICE against model.
+For the eight precision and low-noise CMOS parts, SPICE confirms the model's bandwidth in every design, within 7.1%, with medians of 0.1–1.2%. Their excess noise agrees within 0.67 dB, with medians of 0.02–0.33 dB, except for OPA2156 on the 380-pF photodiode at 100 MΩ and 1 GΩ. There SPICE gives 1.0 dB more, because OPA2156's macromodel has 6.5 nV/√Hz at 1 kHz against the data sheet's 4.0 nV/√Hz (Table 9.3). The conclusions of Sections 6.1–6.5 for these parts therefore stand as computed. For the wideband parts the agreement is looser but still sufficient for the ranking. OPA818's bandwidth is up to 19% higher in SPICE. Its excess noise is up to 1.7 dB higher, because its model's noise at megahertz frequencies exceeds the datasheet values the model uses. LTC6268-10's excess noise is up to 2.2 dB higher, at 1 GΩ on the large photodiode, because its macromodel has more flicker noise (37 nV/√Hz at 1 kHz) than the estimate of Appendix B.1 (28 nV/√Hz). Figure 19 shows four of the designs in full: the input-referred noise spectra and the normalized transimpedance, SPICE against model.
 
-![Figure 18](figures/fig7_spice_spectra.png)
+![Figure 19](figures/fig7_spice_spectra.png)
 
-*Figure 18. Input-referred noise density (left axes) and normalized transimpedance (right axes) of four designs, SPICE (solid) against the analytic model (dashed): OPA140 at 1 GΩ on the 20-pF photodiode, ADA4625-1 at 1 MΩ on 380 pF (in LTspice), OPA818 at 10 MΩ on 20 pF and OPA657 at 100 MΩ on 380 pF. The fourth, OPA657, fails the open-loop-gain rule of Section 3.1: its transimpedance falls well before the resistor's own pole.*
+*Figure 19. Input-referred noise density (left axes) and normalized transimpedance (right axes) of four designs, SPICE (solid) against the analytic model (dashed): OPA140 at 1 GΩ on the 20-pF photodiode, ADA4625-1 at 1 MΩ on 380 pF (in LTspice), OPA818 at 10 MΩ on 20 pF and OPA657 at 100 MΩ on 380 pF. The fourth, OPA657, fails the open-loop-gain rule of Section 3.1: its transimpedance falls well before the resistor's own pole.*
 
 **The finite open-loop gain.** The first run of these checks, made while the analytic model still used a DC open-loop gain of 120 dB for every amplifier, found that OPA657 and ADA4817-1 lost most of their bandwidth on the 380-pF photodiode at high gain. At 1 GΩ, for example, OPA657 reached 963 Hz in SPICE against the resistor's 1.59 kHz. The reason is the mid-band noise gain, $(C_T + C_F)/C_F$. Above the noise gain's zero, the loop gain is the open-loop gain divided by this noise gain. On 380 pF with $C_F$ = 0.1 pF the noise gain is about 3,900, while these two wideband amplifiers have DC open-loop gains of only 70 dB (OPA657, 3,160) and 65 dB (ADA4817-1, 1,780) (Table A.1). The loop gain is then below unity, the loop cannot hold the summing node at virtual ground, and the transimpedance falls early. The analytic model now uses each amplifier's datasheet open-loop gain (Table A.1), and Table 9.2 compares the affected designs. The model follows SPICE within 10–35%, pessimistic for OPA657 because its datasheet's 70 dB is lower than its macromodel's. The rule for design is Eq. (19a) of Section 3.1: the DC open-loop gain should exceed the mid-band noise gain at least tenfold. Tables 6.1–6.5 exclude the 63 designs of the sweep that fail it, which are marked "A" in Table A.3. All are wideband parts with 65–92 dB of open-loop gain on photodiodes of 55 pF or more, or on the 20-pF diode for ADA4817-1.
 
@@ -39,29 +39,29 @@ For the eight precision and low-noise CMOS parts, SPICE confirms the model's ban
 
 ### 9.3 The macromodels' own noise
 
-The analytic model takes its noise from the datasheets, and the SPICE models carry their own. Table 9.3 compares the two. Each model's input voltage noise was taken from a unity-gain buffer with its non-inverting input driven, and its input current noise from the same circuit with a noiseless 100-MΩ resistor in series, as the excess over the voltage noise. Figure 19 shows the voltage-noise spectra against the datasheet points.
+The analytic model takes its noise from the datasheets, and the SPICE models carry their own. Table 9.3 compares the two. Each model's input voltage noise was taken from a unity-gain buffer with its non-inverting input driven, and its input current noise from the same circuit with a noiseless 100-MΩ resistor in series, as the excess over the voltage noise. Figure 20 shows the voltage-noise spectra against the datasheet points.
 
 *Table 9.3. Input voltage noise at 1 kHz and input current noise at 10 Hz of each macromodel, against the datasheet values used by the analytic model (Table A.1). For LTC6268-10 the datasheet column is the estimate of Appendix B.1.*
 
 <!-- table: table_9_3 -->
 
-![Figure 19](figures/fig8_macromodel_noise.png)
+![Figure 20](figures/fig8_macromodel_noise.png)
 
-*Figure 19. Input voltage-noise density of the twelve macromodels of Table 9.3 (lines) against the datasheet values (circles).*
+*Figure 20. Input voltage-noise density of the twelve macromodels of Table 9.3 (lines) against the datasheet values (circles).*
 
 The precision parts' models reproduce their datasheets, voltage noise within 8% and current noise within 16%, with one exception: OPA2156's model has 6.5 nV/√Hz at 1 kHz, against 4.0 nV/√Hz in its data sheet. Two wideband models put their low-frequency current noise, 0.25–0.35 fA/√Hz for OPA818 and OPA657, below the shot noise of their own typical bias currents (1.1 and 0.8 fA/√Hz). The analytic model keeps the shot noise as the floor (Section 2.3, Appendix B.1), which is the physical lower limit. The ADA4817-1 model is noisier than its datasheet: 16.2 against 11.8 nV/√Hz at 1 kHz, and 33 fA/√Hz of current noise at 10 Hz. That accounts for its largest deviations in Table 9.1.
 
 ### 9.4 The distributed feedback resistor in a loop
 
-Section 3.4 derived the behaviour of a feedback resistor with distributed capacitance to the conductor beneath it with an ideal amplifier. This check puts it into a real loop. A 1-GΩ resistor is modelled as a ladder of 20 sections, with 0.05 pF end to end and 0.3 pF to the conductor beneath it, on the 20-pF photodiode. The conductor beneath is varied in six ways: absent, grounded, driven from the output, driven at one third of the output, split into four strips each driven at the mid-point potential of its quarter, and graded ideally. The ideal graded guard is the arrangement of Seidl, Swoboda and Zimmermann's integrated resistor (Section 3.4). The drives are ideal voltage-controlled sources. Table 9.4 and Figure 20 give the transimpedance and the response to a 100-pA step for OPA140 and OPA928. The model column evaluates Eq. (6) with the ladder's admittances (`hg_model.ladder_y`) and a single-pole amplifier.
+Section 3.4 derived the behaviour of a feedback resistor with distributed capacitance to the conductor beneath it with an ideal amplifier. This check puts it into a real loop. A 1-GΩ resistor is modelled as a ladder of 20 sections, with 0.05 pF end to end and 0.3 pF to the conductor beneath it, on the 20-pF photodiode. The conductor beneath is varied in six ways: absent, grounded, driven from the output, driven at one third of the output, split into four strips each driven at the mid-point potential of its quarter, and graded ideally. The ideal graded guard is the arrangement of Seidl, Swoboda and Zimmermann's integrated resistor (Section 3.4). The drives are ideal voltage-controlled sources. Table 9.4 and Figure 21 give the transimpedance and the response to a 100-pA step for OPA140 and OPA928. The model column evaluates Eq. (6) with the ladder's admittances (`hg_model.ladder_y`) and a single-pole amplifier.
 
 *Table 9.4. A 1-GΩ feedback resistor with 0.05 pF end to end and 0.3 pF to the conductor beneath it, on the 20-pF photodiode, for six treatments of that conductor: bandwidth in SPICE and in the model, peaking in SPICE and in the model, and the step overshoot in SPICE.*
 
 <!-- table: table_9_4 -->
 
-![Figure 20](figures/fig9_spice_distributed.png)
+![Figure 21](figures/fig9_spice_distributed.png)
 
-*Figure 20. The six treatments of Table 9.4 with OPA140: transimpedance in SPICE (solid) and in the model (dashed), and the SPICE response to a 100-pA step, normalized to its final value. The curves without a conductor and with the ideal graded guard coincide.*
+*Figure 21. The six treatments of Table 9.4 with OPA140: transimpedance in SPICE (solid) and in the model (dashed), and the SPICE response to a 100-pA step, normalized to its final value. The curves without a conductor and with the ideal graded guard coincide.*
 
 SPICE and the model agree within 1% in bandwidth and 0.1 dB in peaking for five of the six treatments, and within 6% and 0.2 dB for the four strips. The predictions of Section 3.4 hold in a real loop.
 
@@ -75,29 +75,29 @@ SPICE and the model agree within 1% in bandwidth and 0.1 dB in peaking for five 
 
 The composite of Section 5.8 was built from Linear Systems' LSBF862 card, the second-source BF862, as typed into the companion note's scripts. J1 is a common-source stage biased at 10 mA, with a cascode J2 and a 1-kΩ drain load, so $g_mR_D \approx 33$. It is followed by an integrator whose unity-gain frequency of 1.5 MHz gives the composite about the 50 MHz assumed in the analytic model. $C_F$ was chosen in SPICE by the rule of Section 1.4.
 
-The second stage is an ideal transconductance-and-capacitor integrator, not an op amp macromodel. With OPA140's macromodel there, the DC solver repeatedly found latched states, with J1 cut off and the op amp's input clamps conducting. The ideal stage leaves out the second stage's own noise. An op amp's 5 nV/√Hz divided by $g_mR_D \approx 33$ is about 0.15 nV/√Hz, beside the LSBF862 model's 0.6 nV/√Hz, so it would add about 0.3 dB to the excess noise. Table 9.5 and Figure 21 compare the composite with the analytic BF862 composite and with OPA140 alone.
+The second stage is an ideal transconductance-and-capacitor integrator, not an op amp macromodel. With OPA140's macromodel there, the DC solver repeatedly found latched states, with J1 cut off and the op amp's input clamps conducting. The ideal stage leaves out the second stage's own noise. An op amp's 5 nV/√Hz divided by $g_mR_D \approx 33$ is about 0.15 nV/√Hz, beside the LSBF862 model's 0.6 nV/√Hz, so it would add about 0.3 dB to the excess noise. Table 9.5 and Figure 22 compare the composite with the analytic BF862 composite and with OPA140 alone.
 
 *Table 9.5. The LSBF862 cascode composite in SPICE against the analytic BF862 composite and OPA140 alone (analytic model): bandwidth and excess noise $\Delta N$ over [1 Hz, $f_{-3\,\mathrm{dB}}$].*
 
 <!-- table: table_9_5 -->
 
-![Figure 21](figures/fig10_spice_composite.png)
+![Figure 22](figures/fig10_spice_composite.png)
 
-*Figure 21. Input-referred noise at $R_F$ = 1 MΩ on the 380-pF and 1-nF photodiodes: the LSBF862 cascode composite in SPICE, the analytic BF862 composite, OPA140 alone, and the resistor-plus-diode floor.*
+*Figure 22. Input-referred noise at $R_F$ = 1 MΩ on the 380-pF and 1-nF photodiodes: the LSBF862 cascode composite in SPICE, the analytic BF862 composite, OPA140 alone, and the resistor-plus-diode floor.*
 
 SPICE confirms the composite's advantage. On the 380-pF photodiode it brings the excess noise from 12.4–12.6 dB with OPA140 to 2.8 dB, at 1.8 times the bandwidth. On the 1-nF photodiode it brings 12.5–16.5 dB down to 3.1–5.2 dB. The SPICE composite is 1.7–2.4 dB quieter than the analytic estimate and about 15% slower. The LSBF862 card's channel noise and capacitances differ from the BF862 datasheet values that the analytic model uses.
 
 ### 9.6 The logarithmic amplifiers
 
-AD8304 and ADL5303 were run from 100 pA to 10 mA, with 10 pF at the input to stand for a photodiode. Each run gives the operating point, the small-signal bandwidth of $V_{LOG}$ and its noise. Table 9.6 and Figure 22 compare them with Eqs. (31), (33) and (35) and with AD8304's measured noise.
+AD8304 and ADL5303 were run from 100 pA to 10 mA, with 10 pF at the input to stand for a photodiode. Each run gives the operating point, the small-signal bandwidth of $V_{LOG}$ and its noise. Table 9.6 and Figure 23 compare them with Eqs. (31), (33) and (35) and with AD8304's measured noise.
 
 *Table 9.6. AD8304 and ADL5303 macromodels against current: the output $V_{LOG}$; the −3 dB bandwidth of $V_{LOG}$, with Eq. (33) for an effective compensation capacitance of 1.5 pF; the output noise at 1 kHz, with AD8304's measured noise read by eye from its data sheet (Rev. A, p. 5, TPC 9) and the shot-noise bound of Eq. (35) at 200 mV per decade.*
 
 <!-- table: table_9_6 -->
 
-![Figure 22](figures/fig11_spice_logamp.png)
+![Figure 23](figures/fig11_spice_logamp.png)
 
-*Figure 22. AD8304 and ADL5303 in LTspice against current: output voltage (left), bandwidth (centre) and output noise at 1 kHz (right), with the 200 mV/decade law, Eq. (33) and Eq. (35), and AD8304's data-sheet values.*
+*Figure 23. AD8304 and ADL5303 in LTspice against current: output voltage (left), bandwidth (centre) and output noise at 1 kHz (right), with the 200 mV/decade law, Eq. (33) and Eq. (35), and AD8304's data-sheet values.*
 
 Four results follow, each against an equation of Section 7.2.
 
@@ -108,11 +108,11 @@ Four results follow, each against an equation of Section 7.2.
 
 ### 9.7 How well the approximate formulas of Chapter 3 hold
 
-Chapter 3 explains the results with approximate formulas: the bandwidth $\sqrt{GBW/(2\pi R_FC_T)}$ of Eq. (19) below $R_F^*$, the resistor's pole $f_R$ of Eq. (4) above it, and the excess noise of Eq. (22). Figure 23 compares them with the full model over the sweep.
+Chapter 3 explains the results with approximate formulas: the bandwidth $\sqrt{GBW/(2\pi R_FC_T)}$ of Eq. (19) below $R_F^*$, the resistor's pole $f_R$ of Eq. (4) above it, and the excess noise of Eq. (22). Figure 24 compares them with the full model over the sweep.
 
-![Figure 23](figures/fig12_closed_form_checks.png)
+![Figure 24](figures/fig12_closed_form_checks.png)
 
-*Figure 23. The approximate formulas of Chapter 3 against the full model, for the designs of the sweep on the four photodiodes with gigaohm-to-megaohm shunt resistance, excluding those that fail the open-loop-gain rule, and OPA1656 and OPA2156, whose open-loop gains are not single poles. Left: bandwidth against Eq. (19) for amplifier-limited designs (blue) and against Eq. (4) for resistor-limited designs (red). Right: excess noise over the resistor alone against Eq. (22), amplifier-limited designs.*
+*Figure 24. The approximate formulas of Chapter 3 against the full model, for the designs of the sweep on the four photodiodes with gigaohm-to-megaohm shunt resistance, excluding those that fail the open-loop-gain rule, and OPA1656 and OPA2156, whose open-loop gains are not single poles. Left: bandwidth against Eq. (19) for amplifier-limited designs (blue) and against Eq. (4) for resistor-limited designs (red). Right: excess noise over the resistor alone against Eq. (22), amplifier-limited designs.*
 
 - **Amplifier-limited bandwidth.** For the 252 amplifier-limited designs, the full model's bandwidth is 1.06–1.09 times Eq. (19). The design rule allows 0.1 dB of peaking, so its response is slightly less damped than maximally flat.
 - **Resistor-limited bandwidth.** For the 82 resistor-limited designs it is 0.92–1.42 times $f_R$. Section 3.2 explains why it lies between $f_R$ and $\sqrt2\,f_R$, and somewhat below $f_R$ where the loop adds a pole.
@@ -145,7 +145,7 @@ The macromodels are TI's for OPA855 (SBOMB43D, Rev. D), OPA858 (SBOMBK7), LMH662
 
 Five of the checks' findings change or qualify the analysis.
 
-1. **The DC open-loop gain** must exceed ten times the mid-band noise gain (Section 3.1). This excludes four of the wideband amplifiers, OPA656, OPA657, OPA818 and ADA4817-1, from large photodiodes at high gain. The model and Tables 6.1–6.5 now apply the rule.
+1. **The DC open-loop gain** must exceed ten times the mid-band noise gain (Section 3.1). This excludes four of the wideband amplifiers, OPA656, OPA657, OPA818 and ADA4817-1, from large photodiodes at high gain. The model and Tables 6.1–6.5 now apply the rule. Section 6.10 applies it to the design held to the commercial amplifier's band, whose larger $C_F$ lowers the noise gain; held to 50 kHz at 10 MΩ, OPA818 meets it on photodiodes up to 1 nF.
 2. **The low-frequency current noise of the wideband parts** is taken as the shot noise of their typical bias current below their specified frequencies, not as the specified high-frequency value (Section 2.3). This lowers OPA818's excess noise at 1 GΩ from 1.5 dB to 0.5 dB.
 3. **The discrete-JFET composite** performs at least as well in SPICE as estimated (Section 5.8).
 4. **The low-current noise of logarithmic amplifiers** is set by their circuits, 5–20 times above the shot-noise bound at 1–100 nA. Their data-sheet noise curves, not Eq. (35), belong in a noise budget (Section 7.2).

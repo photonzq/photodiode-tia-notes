@@ -8,11 +8,12 @@ names the section and the values it shows.  Written to ../figures/ as 600-dpi PN
   schem_split_resistor    Figure 7   (Section 3.4) a split resistor with guarded junctions
   schem_equalizer         Figure 8   (Section 3.5) equalization and its calibration
   schem_t_network         Figure 9   (Section 3.5) T-network against a voltage stage
-  schem_jfet_composite    Figure 12  (Section 5.8) the discrete-JFET composite of Section 9.5
-  schem_gain_ranging      Figure 13  (Section 7.1) gain ranging with T-switches
-  schem_log_amp           Figure 14  (Section 7.2) the transdiode logarithmic amplifier
-  schem_integrator        Figure 15  (Section 7.3) the switched integrator
-  schem_optical_reset     Figure 16  (Section 7.3) optical reset of a charge-sensitive amplifier
+  schem_bootstrap         Figure 10  (Section 3.5) the bootstrapped photodiode
+  schem_jfet_composite    Figure 13  (Section 5.8) the discrete-JFET composite of Section 9.5
+  schem_gain_ranging      Figure 14  (Section 7.1) gain ranging with T-switches
+  schem_log_amp           Figure 15  (Section 7.2) the transdiode logarithmic amplifier
+  schem_integrator        Figure 16  (Section 7.3) the switched integrator
+  schem_optical_reset     Figure 17  (Section 7.3) optical reset of a charge-sensitive amplifier
 
 Usage:  python hg_schematics.py [OUT_DIR] [NAME ...]
 """
@@ -415,7 +416,7 @@ def schem_t_network(out: Path) -> None:
 
 # ------------------------------------------------------------- Section 5.8 --
 def schem_jfet_composite(out: Path) -> None:
-    """Figure 12: the composite of Section 9.5 (hg_spice.composite_text): J1 LSBF862 in
+    """Figure 13: the composite of Section 9.5 (hg_spice.composite_text): J1 LSBF862 in
     common source at the summing node, cascode J2 with its gate at 2.5 V, R_D = 1 kOhm from
     15 V (drain at 5 V, 10 mA, g_m R_D about 33), an integrator sensing the drain against
     5 V through 1 kOhm with C_c = 106 pF (unity gain at 1.5 MHz), R_F || C_F to J1's gate."""
@@ -467,7 +468,7 @@ def schem_jfet_composite(out: Path) -> None:
 
 # ------------------------------------------------------------- Section 7 ----
 def schem_gain_ranging(out: Path) -> None:
-    """Figure 13: two ranges, each with a T-switch at the summing-node end of its feedback
+    """Figure 14: two ranges, each with a T-switch at the summing-node end of its feedback
     resistor: an inner switch S_in, an outer switch S_out and a shunt S_sh that ties their
     junction to the summing node's potential, ground, when the range is off (Section 7.1).
     Range 1 is selected (S_in, S_out closed, S_sh open), range 2 is off."""
@@ -503,7 +504,7 @@ def schem_gain_ranging(out: Path) -> None:
 
 
 def schem_log_amp(out: Path) -> None:
-    """Figure 14: the transdiode logarithmic amplifier of Section 7.2: an NPN with its
+    """Figure 15: the transdiode logarithmic amplifier of Section 7.2: an NPN with its
     collector at the summing node, its base at ground and its emitter driven by the output
     through an optional R_E, and the compensation capacitor C_C across it (Eqs. (31)-(34))."""
     s = ss.Sheet()
@@ -534,7 +535,7 @@ def schem_log_amp(out: Path) -> None:
 
 
 def schem_integrator(out: Path) -> None:
-    """Figure 15: a switched integrator in the arrangement of IVC102 (Section 7.3): the input
+    """Figure 16: a switched integrator in the arrangement of IVC102 (Section 7.3): the input
     switch S1 (integrate or hold), C_int (10, 30 or 60 pF, or all three for 100 pF) in the
     feedback path, the reset switch S2 across it, and an ADC that samples V_1 after the
     reset and V_2 after the integration time T (double sampling)."""
@@ -565,7 +566,7 @@ def schem_integrator(out: Path) -> None:
 
 
 def schem_optical_reset(out: Path) -> None:
-    """Figure 16: optical reset of a charge-sensitive preamplifier (Section 7.3; LBL-8135,
+    """Figure 17: optical reset of a charge-sensitive preamplifier (Section 7.3; LBL-8135,
     LBL-13214): the detector at the gate of the input JFET, a feedback capacitor of about
     0.5 pF, and an LED, switched by a window comparator on the output, whose light raises
     the current of the JFET's drain-gate junction to 0.1-1 uA and so discharges C_F;
@@ -617,10 +618,62 @@ def schem_optical_reset(out: Path) -> None:
     s.save(out / "schem_optical_reset")
 
 
+# ------------------------------------------------------------- Section 3.5 --
+def schem_bootstrap(out: Path) -> None:
+    """Figure 10: the bootstrapped photodiode of Section 3.5 (hg_bootstrap.py). J1, a BF862
+    source follower at I_J = 10 mA, has its gate on the summing node S and drives the
+    photodiode's far terminal P through the level shift R_LS || C_LS, which carries J1's
+    drain current and sets the photodiode's bias (Eq. (29e)); a current source returns that
+    current to the -15 V supply. The drain sits on a quiet +8 V supply, near the 8 V at
+    which the data sheet specifies J1's noise and capacitances. The photodiode's capacitance
+    C_D (grey) sits between S and P, whose voltages move together. Cathode at S, anode at P,
+    so I_J R_LS + V_GS is a reverse bias."""
+    s = ss.Sheet()
+    op, x_fr = tia(s, 0.0, 3.0, 1.0, "$R_F$", "$C_F$")
+    out_terminal(s, x_fr, op.out[1])
+    s.dot((0.0, 0.0))
+    s.text((0.12, 0.25), "S", ha="left", va="bottom")
+    # photodiode: cathode on the summing node, anode on the far terminal P
+    y_p = -2.9
+    s.wire((0.0, 0.0), (0.0, -0.45))
+    s.photodiode((0.0, -2.35), (0.0, -0.45), light="right")
+    s.wire((0.0, -2.35), (0.0, y_p))
+    # its capacitance, drawn in parallel between S and P
+    x_c = -0.8
+    s.dot((0.0, -0.6))
+    s.dot((0.0, -2.2))
+    s.wire((0.0, -0.6), (x_c, -0.6), color=ss.PARASITIC)
+    s.cap((x_c, -0.6), (x_c, -2.2), "$C_D$", side="left", color=ss.PARASITIC)
+    s.wire((x_c, -2.2), (0.0, -2.2), color=ss.PARASITIC)
+    # J1: gate on the summing-node wire, drain to the positive supply, source down
+    j1 = s.njfet((-2.0, 0.0), mirror=False, name="J1", side="left")
+    s.wire(j1.gate, (0.0, 0.0))
+    x_s = j1.source[0]
+    s.wire(j1.drain, (j1.drain[0], 1.0))
+    s.supply((j1.drain[0], 1.0), "+8 V")
+    # level shift R_LS || C_LS from J1's source down to P
+    y_a, y_b = -1.15, -2.55
+    s.wire(j1.source, (x_s, y_a))
+    s.dot((x_s, y_a))
+    s.res((x_s, y_a), (x_s, y_b), "$R_{LS}$", side="right")
+    s.wire((x_s, y_a), (x_s - 1.0, y_a))
+    s.cap((x_s - 1.0, y_a), (x_s - 1.0, y_b), "$C_{LS}$", side="left")
+    s.wire((x_s - 1.0, y_b), (x_s, y_b))
+    s.dot((x_s, y_b))
+    s.wire((x_s, y_b), (x_s, y_p))
+    s.dot((x_s, y_p))
+    s.wire((x_s, y_p), (0.0, y_p))
+    s.text((0.12, y_p - 0.08), "P", ha="left", va="top")
+    # current source carrying J1's drain current to the negative supply
+    s.isource((x_s, y_p), (x_s, y_p - 1.4), "$I_J$", side="right")
+    s.supply((x_s, y_p - 1.4), "−15 V", up=False)
+    s.save(out / "schem_bootstrap")
+
+
 FIGURES = {f.__name__: f for f in (
     schem_tia_noise, schem_rc_line, schem_guard_drives, schem_split_resistor, schem_equalizer,
-    schem_t_network, schem_jfet_composite, schem_gain_ranging, schem_log_amp, schem_integrator,
-    schem_optical_reset)}
+    schem_t_network, schem_bootstrap, schem_jfet_composite, schem_gain_ranging, schem_log_amp,
+    schem_integrator, schem_optical_reset)}
 
 
 def main(argv: list[str]) -> None:

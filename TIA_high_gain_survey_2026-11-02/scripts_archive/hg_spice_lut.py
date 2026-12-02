@@ -447,10 +447,14 @@ def main() -> None:
         res = json.loads(OUT.read_text(encoding="utf-8"))
     else:
         res = compute(set(args) or None)
-        if args and OUT.exists():           # a partial run replaces only its own cases
-            old = json.loads(OUT.read_text(encoding="utf-8"))
+        if args and OUT.exists():           # a partial run replaces only its own cases, in the order of cases()
+            old = {k["case"]: k for k in json.loads(OUT.read_text(encoding="utf-8"))["cases"]}
             new = {k["case"]: k for k in res["cases"]}
-            res["cases"] = [new.get(k["case"], k) for k in old["cases"]]
+            order = [k["case"] for k in cases()]
+            missing = [c for c in order if c not in new and c not in old]
+            if missing:                     # a cell whose recommendation changed has no result yet
+                sys.exit(f"not simulated yet; give these cases as arguments: {' '.join(missing)}")
+            res["cases"] = [new.get(c) or old[c] for c in order]
         OUT.write_text(json.dumps(res, indent=1), encoding="utf-8", newline="\n")
     n = len(res["cases"])
     sim = [k for k in res["cases"] if k["spice"]]

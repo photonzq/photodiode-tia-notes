@@ -4,8 +4,8 @@ simulation).  Writes figures/fig<N>_<name>.png (600 dpi) and .pdf.
     Fig. 2  current window and noise floor against R_F
     Fig. 3  bandwidth ceilings against R_F
     Fig. 5  feedback resistor as a distributed RC line: transimpedance
-    Fig. 10  dominant noise term over R_F and frequency (two photodiodes)
-    Fig. 11  input-referred noise spectra at the five gain decades
+    Fig. 11  dominant noise term over R_F and frequency (two photodiodes)
+    Fig. 12  input-referred noise spectra at the five gain decades
 
 Usage:  python hg_figures.py
 """

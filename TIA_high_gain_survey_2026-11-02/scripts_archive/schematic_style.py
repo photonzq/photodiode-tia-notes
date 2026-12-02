@@ -74,6 +74,20 @@ class Bead(elm.Element2Term):
         self.segments.append(SegmentPoly([(0, h), (w, h), (w, -h), (0, -h)], fill=INK))
 
 
+class JFetNInward(elm.JFet):
+    """N-channel JFET with its gate arrow pointing into the channel, the convention of the
+    data sheets (the BF862 product specification, Fig. 1, p. 2).  schemdraw's JFetN points
+    the arrow away from the channel, which is the P-channel symbol."""
+
+    def __init__(self, *, circle: bool | None = None, **kwargs):
+        super().__init__(circle=circle, **kwargs)
+        from schemdraw.elements.transistors import fetl, jfetw
+        y = -fetl - jfetw
+        self.segments.append(Segment([(jfetw + 0.25, y), (jfetw, y)], arrow="->",
+                                     arrowwidth=self.params["arrowwidth"],
+                                     arrowlength=self.params["arrowlength"]))
+
+
 def _mid(p1, p2):
     return (0.5 * (p1[0] + p2[0]), 0.5 * (p1[1] + p2[1]))
 
@@ -260,7 +274,7 @@ class Sheet:
 
     def njfet(self, gate_at, mirror: bool = False, name: str | None = None, side: str = "right",
               angle: float = 0.0):
-        e = elm.JFetN(circle=True).theta(angle).scale(BJT_SCALE)
+        e = JFetNInward(circle=True).theta(angle).scale(BJT_SCALE)
         if mirror:
             e = e.reverse()
         e = self.add(e.anchor("gate").at(gate_at))

@@ -66,7 +66,7 @@ The manufacturers' datasheets and application notes, the Texas Instruments and I
 | `TIA_high_gain_survey.md` | The note, assembled from `parts/` by `scripts_archive/assemble_note.py` |
 | `TIA_high_gain_survey.pdf`, `index.html` | The note as a PDF and as a web page, with its section, table, figure and equation references as links |
 | `parts/` | The chapters as separate files, the source of the note |
-| `figures/` | Figures 1–23 and A.1–A.3 as PNG and PDF; Appendix E of the note maps the file names to the figure numbers |
+| `figures/` | Figures 1–24 and A.1–A.3 as PNG and PDF; Appendix E of the note maps the file names to the figure numbers |
 | `data/photodiodes.json`, `data/amplifiers.json` | The photodiode examples of Table 1 and the amplifier data of Table A.1, each value with its datasheet page |
 | `data/ib_vs_vcm.json`, `data/commercial_amplifier.json` | The input bias currents against common-mode voltage of Section 8.6 and the commercial amplifier's datasheet values of Section 6.10, each value with its datasheet page or figure |
 | `data/results/` | The output of the analysis scripts; `data/results/note_tables/` holds the table bodies that `assemble_note.py` inserts into the chapters |

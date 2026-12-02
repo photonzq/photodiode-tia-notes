@@ -1,4 +1,4 @@
-"""Figures 17-23 of the high-gain TIA note: the SPICE checks (ngspice and LTspice) against
+"""Figures 18-24 of the high-gain TIA note: the SPICE checks (ngspice and LTspice) against
 the analytic model, and the closed-form approximations against the exact model.
 
     Fig. 17   parity plots: bandwidth and excess noise, SPICE against the analytic model

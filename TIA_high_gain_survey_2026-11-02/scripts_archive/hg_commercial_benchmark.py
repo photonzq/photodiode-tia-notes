@@ -18,7 +18,10 @@ gain, measured with the input open, plus the equivalent input noise voltage e_n 
    out those whose DC open-loop gain is less than ten times their mid-band noise gain (Section 3.1), as Tables
    6.1-6.5 do.
 3. Equal bandwidth. Every part whose own bandwidth reaches the commercial amplifier's B is held to B by a larger
-   C_F, by bisection as in hg_medium_gain.py, and the quietest is kept (held_candidate). Where that larger C_F would
+   C_F, by bisection as in hg_medium_gain.py, and the quietest is kept (held_candidate). The open-loop-gain
+   condition is judged on this held design, whose larger C_F lowers the noise gain, not on the part's own design;
+   below 100 MOhm a bipolar-input part is kept only where it is more than 0.5 dB quieter than every FET-input one
+   (prefer_fet). Where that larger C_F would
    take the loop of a decompensated part below its minimum stable gain at the crossover, the part keeps its own
    design and a low-pass filter at B follows it; its noise is then integrated over [1 Hz, B], and the tables mark
    it 'filter'. Should no part reach B, the common band
@@ -107,9 +110,38 @@ def load_designs() -> list[dict]:
     return json.loads((m.DATA / "results" / "designs.json").read_text(encoding="utf-8"))
 
 
-def eligible(rows: list[dict], rf: float, src: m.Source) -> list[dict]:
-    return [r for r in rows if abs(r["rf"] / rf - 1) < 1e-9 and r["source"] == src.name and r["a0_over_ng"] >= 10
-            and r.get("stable_vs_min_gain", True)]
+def eligible(rows: list[dict], rf: float, src: m.Source, own: bool = True) -> list[dict]:
+    """The sweep's designs at this transimpedance and photodiode that are stable at their minimum stable gain and,
+    with own=True, meet the open-loop-gain condition of Section 3.1 as they stand: the designs compared at their own
+    bandwidths. For designs held to the band (best_at, own=False) the condition is judged by held_candidate on the
+    design that is built instead, held to the band by a larger C_F, which lowers the noise gain, or the own design
+    with a filter."""
+    return [r for r in rows if abs(r["rf"] / rf - 1) < 1e-9 and r["source"] == src.name
+            and r.get("stable_vs_min_gain", True) and (not own or r["a0_over_ng"] >= 10)]
+
+
+BIPOLAR_DB = 0.5        # below BIPOLAR_BELOW a bipolar-input part displaces a FET-input one only if quieter by more
+BIPOLAR_BELOW = 1e8     # from 100 MOhm up the DC error decides among equally quiet designs anyway (Section 6.5)
+
+
+def bipolar(name: str) -> bool:
+    return "bipolar" in AMPS[name].input
+
+
+def prefer_fet(pool: list[dict], rf: float) -> dict | None:
+    """The quietest design of the pool, except that below BIPOLAR_BELOW a bipolar-input part gives way to the quietest
+    FET-input one unless it is more than BIPOLAR_DB quieter: such a margin lies within the model's error (Appendix
+    A.11), and the bipolar part's bias current costs volts of output error at these gains (Section 6.10)."""
+    if not pool:
+        return None
+    best = min(pool, key=lambda c: c["dN_dB"])
+    if rf < BIPOLAR_BELOW and bipolar(best["amp"]):
+        fet = [c for c in pool if not bipolar(c["amp"])]
+        if fet:
+            f = min(fet, key=lambda c: c["dN_dB"])
+            if f["dN_dB"] <= best["dN_dB"] + BIPOLAR_DB:
+                return f
+    return best
 
 
 def excess(d: m.Design, band: float, src: m.Source) -> float:
@@ -155,21 +187,20 @@ def held_candidate(a: m.Amp, rf: float, src: m.Source, band: float, cf_own: floa
 def best_at(rows: list[dict], rf: float, src: m.Source, band: float) -> dict:
     """The quietest part held to the band (held_candidate), among those whose own bandwidth reaches it: among the
     op amps ('op_amp'), among the op amps in production ('op_amp_production'), among the discrete-JFET composites
-    of Section 5.8 ('composite'), and overall ('any')."""
-    best = {"any": None, "op_amp": None, "op_amp_production": None, "composite": None}
-    for r in eligible(rows, rf, src):
+    of Section 5.8 ('composite'), and overall ('any'); below 100 MOhm a bipolar-input part only where prefer_fet
+    lets it."""
+    pools = {"any": [], "op_amp": [], "op_amp_production": [], "composite": []}
+    for r in eligible(rows, rf, src, own=False):
         if r["f3_Hz"] < band * 0.999:
             continue
         cand = held_candidate(AMPS[r["amp"]], rf, src, band, r["cf_pF"] * 1e-12)
         if cand is None:
             continue
-        dn = cand["dN_dB"]
         kind = "composite" if "composite" in r["amp"] else "op_amp"
         keys = ["any", kind] + (["op_amp_production"] if kind == "op_amp" and r["amp"] not in PREPRODUCTION else [])
         for key in keys:
-            if best[key] is None or dn < best[key]["dN_dB"]:
-                best[key] = cand
-    return best
+            pools[key].append(cand)
+    return {key: prefer_fet(pool, rf) for key, pool in pools.items()}
 
 
 def open_input(r: dict, s: dict) -> dict:
@@ -418,14 +449,21 @@ def figure_a2_markdown(res: dict | None = None) -> str:
     res = res or load_results()
     notes = []
     for name in TABLE_6_9_SOURCES:
+        hits = []                       # (gain, preproduction part, part in production) on this photodiode
         for e in res["gains"]:
             o = e["sources"][name]["ours_at_band"]
             op, prod = o["op_amp"], o["op_amp_production"]
             if op and prod and op["amp"] != prod["amp"]:
-                diode = SHORT[name].split(", ")[1].replace(" ", "-")
-                notes.append(f"At {eng(e['gain'], 'Ω')} on the {diode} photodiode the best op amp is the preproduction "
-                             f"{op['amp']}; the best in production, {prod['amp']}, has {prod['dN_dB']:.1f} dB "
-                             f"(Table 6.9). ")
+                hits.append((e["gain"], op, prod))
+        if not hits:
+            continue
+        diode = SHORT[name].split(", ")[1].replace(" ", "-")
+        gains = " and ".join(eng(g, "Ω") for g, _, _ in hits)
+        pre = sorted({op["amp"] for _, op, _ in hits})
+        prods = sorted({prod["amp"] for _, _, prod in hits})
+        dns = " and ".join(f"{prod['dN_dB']:.1f}" for _, _, prod in hits)
+        notes.append(f"At {gains} on the {diode} photodiode the best op amp is the preproduction {', '.join(pre)}; "
+                     f"the best in production, {', '.join(prods)}, has {dns} dB (Table 6.9). ")
     small = TABLE_6_9_SOURCES[0]
     hs_dn = [e["sources"][small]["commercial_high_speed_dN_dB"] for e in res["gains"]
              if "commercial_high_speed_dN_dB" in e["sources"][small]]

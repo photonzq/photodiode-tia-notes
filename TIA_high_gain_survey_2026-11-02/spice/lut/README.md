@@ -158,7 +158,7 @@ z_t = lt.col(zt, "V(oa)")       # the complex transimpedance in ohms
 print(lt.f3_peak(f, z_t))       # the -3 dB frequency in Hz and the peaking in dB
 ```
 
-`scripts_archive/hg_spice_lut.py` wrote these netlists and produced Table A.11 with the same arithmetic. The script reproduced every stored value exactly in four cases: the IF3601 composite at 100 MΩ on 1 nF and at 10 kΩ on 680 pF, the BF862 composite at 1 MΩ on 100 pF, and LTC6268-10 at 10 MΩ on 470 pF.
+`scripts_archive/hg_spice_lut.py` wrote these netlists and produced Table A.11 with the same arithmetic. The script reproduced every stored value exactly in four cases: the IF3601 composite at 100 MΩ on 1 nF and at 10 kΩ on 680 pF, the BF862 composite at 1 MΩ on 100 pF, and LTC6268-10 at 100 MΩ on 6.8 pF.
 
 ## The ngspice decks
 
