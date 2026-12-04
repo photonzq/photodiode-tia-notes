@@ -57,13 +57,13 @@ from matplotlib.ticker import FixedLocator, FormatStrFormatter, MultipleLocator
 
 import tia_model as tm
 from case_studies import CASES, C_D_NOM, F0, Analytic, cd_key, load_results, step_metrics
-from make_figures import COLORS, DASH, LW, configure_plot_style, export, log_axes
+from make_figures import COLORS, DASH, LW, configure_plot_style, export, log_axes, part_color
 from run_analysis import C_PCB_NOM
 
 HERE = Path(__file__).resolve().parent
 PANEL = (4.2, 3.24)
 DOT = ":"
-PART_COLORS = {"OPA855": COLORS["primary"], "OPA846": COLORS["warm_accent"]}
+PART_COLORS = {p: part_color(p) for p in ("OPA855", "OPA846")}   # each amplifier's colour in every figure
 FAMILY_CD = (0.0, 0.5, 1.0, 2.0, 3.0, 5.0)
 FAMILY_COLORS = {0.0: COLORS["primary"], 0.5: COLORS["teal_accent"], 1.0: COLORS["neutral"],
                  2.0: COLORS["cool_accent"], 3.0: COLORS["purple_accent"], 5.0: COLORS["warm_accent"]}

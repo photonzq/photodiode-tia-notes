@@ -27,6 +27,21 @@ COLORS = {"primary": "#385C9E", "neutral": "#4D4D4D", "warm_accent": "#9E403D",
 COLOR_CYCLE = [COLORS[k] for k in ("primary", "warm_accent", "cool_accent", "purple_accent",
                                    "teal_accent", "brown_accent", "grey_accent", "neutral")]
 LINESTYLES = ["-", (0, (5, 2)), "-", "-", (0, (5, 2)), (0, (5, 2)), "-", (0, (5, 2))]
+# One colour per amplifier in every figure that tells amplifiers apart by colour (make_figures.py,
+# make_spice_figures.py, make_case_figures.py, make_narrative_figures.py).  Seven come from the plotting
+# guide's palette; OPA856 takes the light blue of the guide's muted-classic list, beside its sibling OPA855.
+# OPA846, a subject of Chapter 4, has a colour of its own rather than the grey of the reference lines, which
+# goes to OPA859; the neutral dark grey stays free for reference series and the composites.
+PART_COLORS = {"OPA855": COLORS["primary"], "OPA856": "#7891B8", "OPA818": COLORS["warm_accent"],
+               "OPA858": COLORS["teal_accent"], "OPA859": COLORS["grey_accent"], "OPA955": COLORS["cool_accent"],
+               "LMH6629": COLORS["purple_accent"], "OPA846": COLORS["brown_accent"]}
+
+
+def part_color(name):
+    """The amplifier's colour; a configuration suffix such as ' (COMP HI)' is ignored."""
+    return PART_COLORS.get(name.split(" (")[0], COLORS["neutral"])
+
+
 DASH = (0, (5, 2))
 LW = 1.5
 
@@ -80,7 +95,7 @@ def fig_noise(res, parts, R_F, tag, stem, f_max=1e9):
             continue
         C_T = C_D + C_PCB_NOM + p["c_cm"] + p["c_diff"]
         nz = noise_inputs(p)
-        c = COLOR_CYCLE[i % len(COLOR_CYCLE)]
+        c = part_color(name)
         lo = np.sqrt(tm.noise_components(f, R_F, C_T, cf, nz, fet_model="central")["total"]) * 1e12
         ax.plot(f, lo, color=c, lw=LW, ls=LINESTYLES[i % len(LINESTYLES)], label=name)
         if p.get("in_pts") and (p.get("fet") or p.get("in_curve_is_physical")):
@@ -92,7 +107,9 @@ def fig_noise(res, parts, R_F, tag, stem, f_max=1e9):
     ax.text(1.25e6, i_rf * 0.86, rf"$R_F$ Johnson ({i_rf:.2f})", color=COLORS["neutral"], va="top")
     for idc, txt in ((1e-4, "0.1 mA"), (1e-3, "1 mA")):
         s = tm.shot_current_asd(idc) * 1e12
-        ax.axhline(s, color=COLORS["annotation"], lw=LW, ls=DASH, label="_nolegend_")
+        # dotted like the Johnson line: reference levels are dotted, so that they do not read as an
+        # amplifier's dashed curve (OPA859's is grey)
+        ax.axhline(s, color=COLORS["annotation"], lw=LW, ls=":", label="_nolegend_")
         ax.text(1.25e6, s * 1.06, f"shot noise, {txt} ({s:.1f})", color=COLORS["annotation"], va="bottom")
     log_axes(ax)
     ax.set_xlim(1e6, f_max)
@@ -119,7 +136,7 @@ def fig_response(res, parts, R_F, tag, stem):
         ol, *_ = open_loop_model(p)
         C_T = C_D + C_PCB_NOM + p["c_cm"] + p["c_diff"]
         Z, _, _ = tm.tia_tf(f, ol, R_F, C_T, cf)
-        ax.plot(f, 20 * np.log10(np.abs(Z)), color=COLOR_CYCLE[i % len(COLOR_CYCLE)], lw=LW,
+        ax.plot(f, 20 * np.log10(np.abs(Z)), color=part_color(name), lw=LW,
                 ls=LINESTYLES[i % len(LINESTYLES)], label=name)
     ax.axhline(20 * np.log10(R_F) - 3, color=COLORS["annotation"], lw=LW, ls=":", label="_nolegend_")
     ax.text(1.1e6, 20 * np.log10(R_F) - 3.4, "−3 dB", color=COLORS["annotation"], va="top")
@@ -262,7 +279,7 @@ def fig_dr_vs_idc(res, parts, R_F, tag, stem, f0=100e6):
             dr_c.append(20 * np.log10(max(v_pk, 1e-9) / abs(Z[0]) / np.sqrt(2) / n_rms))
             v_pk2 = min(0.5 * (VOH - VOL), v_slew)
             dr_cancel.append(20 * np.log10(v_pk2 / abs(Z[0]) / np.sqrt(2) / n_rms))
-        c = COLOR_CYCLE[i % len(COLOR_CYCLE)]
+        c = part_color(name)
         ax.plot(grid * 1e3, dr_cancel, color=c, lw=LW, ls="-", label=f"{name}")
         ax.plot(grid * 1e3, dr_c, color=c, lw=LW, ls=DASH, label="_nolegend_")
     log_axes(ax, x=True, y=False)

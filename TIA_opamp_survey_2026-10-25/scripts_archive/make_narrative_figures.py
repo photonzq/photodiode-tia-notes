@@ -29,6 +29,7 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import FixedLocator, LogFormatterMathtext, NullFormatter, NullLocator
 
 import benchmark_50ohm as bm
+from make_figures import part_color          # each amplifier's colour, the same in every figure
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -221,9 +222,11 @@ def fig_benchmark(stem):
     # OPA955 lies within 0.4 dB of the pHEMT composite throughout (a) and below 0.6 mA in (b), and within 0.2 dB of
     # OPA855 in (b) from 0.6 mA up, so it is drawn on top of the other curves, dash-dotted: the curve beneath shows
     # through its gaps
-    style = {"OPA955": (COLORS["teal_accent"], (0, (5, 2.5, 1.5, 2.5))), "OPA855": (COLORS["primary"], "-"),
-             "OPA818": (COLORS["warm_accent"], "-"), "CE3512K2 composite": (COLORS["purple_accent"], DASH),
-             "HV composite (G2 = 5.5)": (COLORS["cool_accent"], "-")}
+    # The amplifiers in their own colours; the two composites, which no other figure draws, in the neutral dark
+    # grey, told apart by their line; the benchmark in the light grey of reference lines, dotted
+    style = {"OPA955": (part_color("OPA955"), (0, (5, 2.5, 1.5, 2.5))), "OPA855": (part_color("OPA855"), "-"),
+             "OPA818": (part_color("OPA818"), "-"), "CE3512K2 composite": (COLORS["neutral"], DASH),
+             "HV composite (G2 = 5.5)": (COLORS["neutral"], "-")}
     on_top = {"OPA955": 2.5}
     # the names the report uses: the composites of Sections 7.1 and 7.2
     labels = {"CE3512K2 composite": "pHEMT composite", "HV composite (G2 = 5.5)": "high-voltage composite"}
@@ -240,9 +243,11 @@ def fig_benchmark(stem):
         nb = bm.noise(n50, i_dc)
         a1.plot(i_dc * 1e3, 20 * np.log10(nb / nt), color=col, lw=LW, ls=ls, label=labels.get(name, name), zorder=z)
         a2.plot(i_dc * 1e3, bm.usable(d["i_max"], nt, i_dc), color=col, lw=LW, ls=ls, zorder=z)
-    for p, col in ((-20.0, COLORS["grey_accent"]), (-10.0, COLORS["neutral"]), (0.0, COLORS["brown_accent"])):
-        a2.plot(i_dc * 1e3, bm.usable(bm.bench_imax(p), bm.noise(n50, i_dc), i_dc), color=col, lw=LW, ls=":",
-                label=f"50 $\\Omega$, {p:g}".replace("-", "−") + " dBm")   # a true minus, as in the text
+    # The three benchmark curves coincide below 1.26 mA and above 4 mA lie in the order of their compression level,
+    # the lowest at -20 dBm, so one dotted style and one legend entry serve all three (the caption gives the order)
+    for k, p in enumerate((-20.0, -10.0, 0.0)):
+        a2.plot(i_dc * 1e3, bm.usable(bm.bench_imax(p), bm.noise(n50, i_dc), i_dc), color=COLORS["annotation"],
+                lw=LW, ls=":", label="50 $\\Omega$, −20, −10 and 0 dBm" if k == 0 else "_nolegend_")
     for ax in (a1, a2):
         ax.set_xscale("log")
         ax.xaxis.set_major_formatter(LogFormatterMathtext())
@@ -257,7 +262,7 @@ def fig_benchmark(stem):
     a2.set_ylabel("Usable dynamic range in 150 MHz (dB)")
     h1, l1 = a1.get_legend_handles_labels()
     h2, l2 = a2.get_legend_handles_labels()
-    leg.legend(h1 + h2, l1 + l2, loc="upper left", bbox_to_anchor=(0.0, 1.0), ncol=4, borderaxespad=0.0,
+    leg.legend(h1 + h2, l1 + l2, loc="upper left", bbox_to_anchor=(0.0, 1.0), ncol=3, borderaxespad=0.0,
                borderpad=0.0, columnspacing=1.2, handletextpad=0.5)
     a1.text(0.03, 0.93, "(a)", transform=a1.transAxes)
     a2.text(0.03, 0.93, "(b)", transform=a2.transAxes)

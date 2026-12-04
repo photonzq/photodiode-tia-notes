@@ -31,7 +31,7 @@ import numpy as np
 from matplotlib.ticker import FixedLocator, NullFormatter, NullLocator
 
 import tia_model as tm
-from make_figures import COLORS, DASH, LW, configure_plot_style, export, log_axes
+from make_figures import COLORS, DASH, LW, PART_COLORS, configure_plot_style, export, log_axes, part_color
 from parts_db import PARTS
 from run_analysis import noise_inputs, noise_models_for, open_loop_model
 from spice_tia_checks import (BENCH, C_PCB_NOM, CF_DCD_pF, DESIGNS, KT, VENDOR_MODELS, datasheet,
@@ -43,9 +43,6 @@ DOT = ":"
 CD_COLORS = {-0.2: COLORS["primary"], 0.0: COLORS["neutral"], 0.2: COLORS["warm_accent"]}
 CONFIG_COLORS = {"1 pF, 2 kOhm": COLORS["primary"], "1 pF, 1.5 kOhm": COLORS["warm_accent"],
                  "2 pF, 2 kOhm": COLORS["cool_accent"], "2 pF, 1.5 kOhm": COLORS["purple_accent"]}
-PART_COLORS = {"OPA855": COLORS["primary"], "OPA818": COLORS["warm_accent"], "OPA856": COLORS["cool_accent"],
-               "LMH6629": COLORS["purple_accent"], "OPA858": COLORS["teal_accent"], "OPA859": COLORS["brown_accent"],
-               "OPA846": COLORS["grey_accent"]}
 # LMH6629 runs with its COMP pin high throughout, and the captions name it so
 COMP_HI = {"LMH6629": "LMH6629 (COMP HI)"}
 LABEL_NAMES = {"OPA855": "OPA855 (A)", "OPA818": "OPA818 (B)", **COMP_HI}   # names in Figures 11 and 12
@@ -523,9 +520,8 @@ def fig_noise(spice, stem):
     j = tm.johnson_current_asd(R_F) * 1e12
     ax.axhline(j, color=COLORS["neutral"], lw=LW, ls=DOT)
     ax.text(1.15e6, j * 0.93, rf"$R_F$ Johnson ({j:.2f})", color=COLORS["neutral"], va="top")
-    # the style keys in black after a blank row, so that they do not read as a fifth amplifier next
-    # to the grey OPA846; the band key takes the colour of the band actually drawn (OPA818, the
-    # only FET input of the four)
+    # the style keys in black after a blank row, so that they do not read as a fifth amplifier; the
+    # band key takes the colour of the band actually drawn (OPA818, the only FET input of the four)
     ax.plot([], [], color="none", label=" ")
     ax.plot([], [], color=COLORS["text"], lw=LW, label="SPICE")
     ax.plot([], [], color=COLORS["text"], lw=LW, ls=DASH, label="analytical model, central estimate")
@@ -754,8 +750,6 @@ def fig_all_parts(spice, stem):
 
 
 # ---------------------------------------------------------------- Figure 15
-DR_COLORS = {"OPA855": COLORS["primary"], "OPA955": COLORS["cool_accent"], "OPA818": COLORS["warm_accent"],
-             "LMH6629": COLORS["purple_accent"], "OPA858": COLORS["teal_accent"]}
 TIA_STYLE = [(c, ls) for ls in ("-", DASH) for c in (COLORS["primary"], COLORS["warm_accent"], COLORS["cool_accent"],
                                                      COLORS["purple_accent"], COLORS["teal_accent"],
                                                      COLORS["brown_accent"])]
@@ -799,7 +793,7 @@ def fig_dynamic_range(spice, stem):
     ax = axs[0, 0]
     for part, e in ops.items():
         for k, ls in (("spice", "-"), ("survey", DASH)):
-            ax.plot(*_idc_curve(e[k]["vs_idc"]), color=DR_COLORS.get(part, COLORS["neutral"]), lw=LW, ls=ls,
+            ax.plot(*_idc_curve(e[k]["vs_idc"]), color=part_color(part), lw=LW, ls=ls,
                     label=COMP_HI.get(part, part) if k == "spice" else "_nolegend_")
     ax.plot([], [], color=COLORS["neutral"], lw=LW, label="SPICE, best design")
     ax.plot([], [], color=COLORS["neutral"], lw=LW, ls=DASH, label=r"analytical model, same $C_F$")
@@ -811,7 +805,7 @@ def fig_dynamic_range(spice, stem):
     ax = axs[0, 1]
     for part, e in ops.items():
         for k, ls in (("spice", "-"), ("survey", DASH)):
-            ax.plot(*_f0_curve(e[k]["vs_f0"]), color=DR_COLORS.get(part, COLORS["neutral"]), lw=LW, ls=ls,
+            ax.plot(*_f0_curve(e[k]["vs_f0"]), color=part_color(part), lw=LW, ls=ls,
                     label="_nolegend_")
     _dr_f0_axes(ax, i_fix)
     lead = dict(arrowstyle="-", color=COLORS["annotation"], lw=0.6)

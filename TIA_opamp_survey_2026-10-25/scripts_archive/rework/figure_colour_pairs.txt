@@ -1,0 +1,23 @@
+Old/new text pairs that go with one colour per amplifier in every figure (make_figures.PART_COLORS), applied with
+apply_pairs.py after figure_review_text_pairs.txt. OPA846 is drawn in brown (Figures 7 and 8 said red), and the
+three 50-ohm benchmark curves of Figure 33(b) share one dotted style and one legend entry, so the caption gives
+their order. Usage:
+python apply_pairs.py figure_colour_pairs.txt 6aa2fa3ad790
+
+=== OLD
+Amplifiers: OPA855 (blue) and OPA846 (red), $R_F$ = 2 kΩ.
+=== NEW
+Amplifiers: OPA855 (blue) and OPA846 (brown), $R_F$ = 2 kΩ.
+=== END
+
+=== OLD
+Amplifiers: OPA855 (blue, ±2.5 V) and OPA846 (red, ±6 V)
+=== NEW
+Amplifiers: OPA855 (blue, ±2.5 V) and OPA846 (brown, ±6 V)
+=== END
+
+=== OLD
+dotted, the benchmark compressing at −20, −10 and 0 dBm at the input. The three dotted curves coincide below 1.
+=== NEW
+dotted, the benchmark compressing at −20, −10 and 0 dBm at the input, from the lowest curve to the highest at large photocurrents. The three dotted curves coincide below 1.
+=== END
