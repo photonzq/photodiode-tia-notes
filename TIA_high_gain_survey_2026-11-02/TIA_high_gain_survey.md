@@ -2351,18 +2351,18 @@ Section 6.11 compares the sweep's designs with benchmark 2, a switched-gain curr
 
 | $G$ | Mode | Manual's table: $i_{spec}$; $\Delta N$ | Manual's graph, flat part: level (range); $\Delta N$ | Circuit: density in the graph's range; $\Delta N$ over $B$ | Circuit's largest term |
 |---|---|---|---|---|---|
-| 10 kΩ | low noise | 60 pA/√Hz; 33.4 dB | not drawn | –; 39.1 dB | later stages, 100 % |
-| 10 kΩ | high bandwidth | 100 pA/√Hz; 37.8 dB | not drawn | –; 38.8 dB | later stages, 99 % |
-| 100 kΩ | low noise | 2 pA/√Hz; 13.9 dB | 1.14 pA/√Hz (2 kHz–10 kHz); 9.0 dB | 1.08 pA/√Hz; 9.6 dB | later stages, 79 % |
-| 100 kΩ | high bandwidth | 60 pA/√Hz; 43.4 dB | 43.3 pA/√Hz (200 Hz–5 kHz); 40.6 dB | 100 pA/√Hz; 49.0 dB | later stages, 100 % |
-| 1 MΩ | low noise | 600 fA/√Hz; 13.4 dB | not drawn | –; 10.4 dB | $R_x$, 91 % |
-| 1 MΩ | high bandwidth | 2 pA/√Hz; 23.9 dB | not drawn | –; 19.6 dB | later stages, 79 % |
-| 10 MΩ | low noise | 100 fA/√Hz; 7.8 dB | 43.1 fA/√Hz (100 Hz–700 Hz); 0.5 dB | 42.4 fA/√Hz; 0.7 dB | $R_x$, 85 % |
-| 10 MΩ | high bandwidth | 600 fA/√Hz; 23.4 dB | 615 fA/√Hz (50 Hz–1 kHz); 23.6 dB | 419 fA/√Hz; 20.4 dB | $R_x$, 91 % |
-| 100 MΩ | low noise | 60 fA/√Hz; 13.4 dB | not drawn | –; 10.2 dB | $R_x$, 96 % |
-| 100 MΩ | high bandwidth | 100 fA/√Hz; 17.8 dB | not drawn | –; 10.7 dB | $R_x$, 85 % |
-| 1 GΩ | low noise | 10 fA/√Hz; 7.8 dB | no flat part: 5.9 fA/√Hz at 1.3 Hz falling to 4.46 fA/√Hz at 7 Hz | –; 0.3 dB | $R_x$, 94 % |
-| 1 GΩ | high bandwidth | 60 fA/√Hz; 23.4 dB | 43 fA/√Hz (5 Hz–50 Hz); 20.5 dB | 41.4 fA/√Hz; 20.2 dB | $R_x$, 96 % |
+| 10 kΩ | low noise | 60 pA/√Hz; 33.4 dB | not drawn | –; 39.1 dB | later stages, 100 % |
+| 10 kΩ | high bandwidth | 100 pA/√Hz; 37.8 dB | not drawn | –; 38.8 dB | later stages, 99 % |
+| 100 kΩ | low noise | 2 pA/√Hz; 13.9 dB | 1.14 pA/√Hz (2 kHz–10 kHz); 9.0 dB | 1.08 pA/√Hz; 9.6 dB | later stages, 79 % |
+| 100 kΩ | high bandwidth | 60 pA/√Hz; 43.4 dB | 43.3 pA/√Hz (200 Hz–5 kHz); 40.6 dB | 100 pA/√Hz; 49.0 dB | later stages, 100 % |
+| 1 MΩ | low noise | 600 fA/√Hz; 13.4 dB | not drawn | –; 10.4 dB | $R_x$, 91 % |
+| 1 MΩ | high bandwidth | 2 pA/√Hz; 23.9 dB | not drawn | –; 19.6 dB | later stages, 79 % |
+| 10 MΩ | low noise | 100 fA/√Hz; 7.8 dB | 43.1 fA/√Hz (100 Hz–700 Hz); 0.5 dB | 42.4 fA/√Hz; 0.7 dB | $R_x$, 85 % |
+| 10 MΩ | high bandwidth | 600 fA/√Hz; 23.4 dB | 615 fA/√Hz (50 Hz–1 kHz); 23.6 dB | 419 fA/√Hz; 20.4 dB | $R_x$, 91 % |
+| 100 MΩ | low noise | 60 fA/√Hz; 13.4 dB | not drawn | –; 10.2 dB | $R_x$, 96 % |
+| 100 MΩ | high bandwidth | 100 fA/√Hz; 17.8 dB | not drawn | –; 10.7 dB | $R_x$, 85 % |
+| 1 GΩ | low noise | 10 fA/√Hz; 7.8 dB | no flat part: 5.9 fA/√Hz at 1.3 Hz falling to 4.46 fA/√Hz at 7 Hz | –; 0.3 dB | $R_x$, 94 % |
+| 1 GΩ | high bandwidth | 60 fA/√Hz; 23.4 dB | 43 fA/√Hz (5 Hz–50 Hz); 20.5 dB | 41.4 fA/√Hz; 20.2 dB | $R_x$, 96 % |
 
 
 *Table A.12c. The sweep's designs against benchmark 2 on the 20-pF and 380-pF silicon photodiodes, in both of its modes. Benchmark 2's bandwidth $B$ is that of its reconstructed circuit on the photodiode, with the compensation raised where the response would otherwise peak, scaled to its manual's bandwidth on 100 pF. Its excess noise $\Delta N$ over [1 Hz, $B$], against the floor of the transimpedance and the photodiode, is given two ways: from the manual's table carried over to the photodiode by Eq. (30d), and from the reconstructed circuit alone. The designs are held to $B$ as in Table 6.11; "with a filter" as in Table 6.9. `hg_benchmark_2.py`.*

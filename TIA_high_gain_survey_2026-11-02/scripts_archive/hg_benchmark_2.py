@@ -48,6 +48,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 
 import matplotlib
@@ -433,10 +434,16 @@ def table_a12b(res: dict | None = None) -> str:
             g_cell = (f"{eng(gv['flat_A_per_rtHz'], 'A/√Hz')} ({eng(lo, 'Hz')}–{eng(hi, 'Hz')}); "
                       f"{gv['dN_dB']:.1f} dB")
             c_dens = eng(gv["circuit_A_per_rtHz"], "A/√Hz")
-        out.append(f"| {eng(e['gain'], 'Ω')} | {MODE_NAME[e['mode']]} | {eng(man['i_spec'], 'A/√Hz')}; "
-                   f"{i['dN_dB']:.1f} dB | {g_cell} | {c_dens}; {i['circuit_dN_dB']:.1f} dB | {TERM[top]}, "
-                   f"{100 * i['circuit_share'][top]:.0f} % |")
+        out.append(keep_units(f"| {eng(e['gain'], 'Ω')} | {MODE_NAME[e['mode']]} | {eng(man['i_spec'], 'A/√Hz')}; "
+                              f"{i['dN_dB']:.1f} dB | {g_cell} | {c_dens}; {i['circuit_dN_dB']:.1f} dB | "
+                              f"{TERM[top]}, {100 * i['circuit_share'][top]:.0f} % |"))
     return "\n".join(out) + "\n"
+
+
+def keep_units(row: str) -> str:
+    """A non-breaking space between each number and its unit, so that narrow columns do not split them (as in
+    Table A.11)."""
+    return re.sub(r"(?<=\d) (?=[A-Za-zµΩ%])", " ", row)
 
 
 def table_a12c(res: dict | None = None) -> str:
