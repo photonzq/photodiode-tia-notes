@@ -1,0 +1,30 @@
+Old/new text pairs that go with one meaning of colour in the dot charts, applied with apply_pairs.py after
+figure_colour_pairs.txt: dark red marks a FET or CMOS input and blue a bipolar one, as Figures 2, 26 and 30 already
+had it. Figures 23 and 25 drew dark red for added input capacitance, now a diamond; Figure 28 drew its four
+photocurrents in blue, red, green and dark grey, now greys from dark to light; Figure 34 drew the instruments in
+dark red, now dark grey, and colours the design compared by its input. Usage:
+python apply_pairs.py figure_dotchart_pairs.txt 1bbe171d3741
+
+=== OLD
+at $R_F$ = 2 kΩ (filled) and 1.5 kΩ (open); dark red where the robust design adds input capacitance (1–8 pF to reach 45°;
+=== NEW
+at $R_F$ = 2 kΩ (filled) and 1.5 kΩ (open), blue for bipolar and dark red for FET or CMOS inputs as in every dot chart of this note; diamonds where the robust design adds input capacitance (1–8 pF to reach 45°;
+=== END
+
+=== OLD
+Squares are FET inputs and circles bipolar. Dark red marks designs that needed deliberately added input capacitance to reach 45°.
+=== NEW
+Dark red marks FET or CMOS inputs and blue bipolar ones; diamonds mark designs that needed deliberately added input capacitance to reach 45°.
+=== END
+
+=== OLD
+dark (diamonds) and $I_1 + I_2$ = 0.1, 1 and 10 mA. The dashed lines, in the colour of each current,
+=== NEW
+dark (diamonds) and $I_1 + I_2$ = 0.1, 1 and 10 mA (circles, squares and triangles), in greys from dark to light. The dashed lines, in the grey of each current,
+=== END
+
+=== OLD
+the quietest design compared (filled markers of the same shape)
+=== NEW
+the quietest design compared (filled markers of the same shape, blue for a bipolar and dark red for a FET input)
+=== END

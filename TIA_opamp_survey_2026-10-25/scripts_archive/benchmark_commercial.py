@@ -493,18 +493,21 @@ def figure(fig_dir=ROOT / "figures"):
     leg.axis("off")
     a1.plot(g, f3 / 1e6, color=C["primary"], lw=LW)
     a1.plot(gp, 1 / (2 * np.pi * 2 * gp * C_FPAR) / 1e6, color=C["annotation"], lw=LW, ls=DASH)
+    # In every dot chart of the note dark red marks a FET or CMOS input and blue a bipolar one, so the design compared
+    # takes the colour of its amplifier's input, and the instruments are drawn in the neutral dark grey
+    inst = C["neutral"]
     for key, r in res["settings"].items():
         k = kind(key)
         xg = r["g50"] * (nudge[k] if r["g50"] in shared else 1.0)
-        a1.plot(xg, r["bw_instrument"] / 1e6, marker=marker[k], ls="none", ms=5.5, mfc="white",
-                mec=C["warm_accent"], mew=1.2)
+        a1.plot(xg, r["bw_instrument"] / 1e6, marker=marker[k], ls="none", ms=5.5, mfc="white", mec=inst, mew=1.2)
         di = np.array(r["compared"]["density_instrument"]) * 1e12
         do = r["compared"]["density_ours"] * 1e12
-        a2.plot([xg] * 2, di, color=C["warm_accent"], lw=1.2)
-        a2.plot(xg, di[0], marker=marker[k], ls="none", ms=5.5, mfc="white", mec=C["warm_accent"], mew=1.2)
+        a2.plot([xg] * 2, di, color=inst, lw=1.2)
+        a2.plot(xg, di[0], marker=marker[k], ls="none", ms=5.5, mfc="white", mec=inst, mew=1.2)
         if di[1] / di[0] > 1.01:
-            a2.plot(xg, di[1], marker=marker[k], ls="none", ms=5.5, mfc="white", mec=C["warm_accent"], mew=1.2)
-        a2.plot(xg, do, marker=marker[k], ls="none", ms=5.5, color=C["primary"])
+            a2.plot(xg, di[1], marker=marker[k], ls="none", ms=5.5, mfc="white", mec=inst, mew=1.2)
+        fet = PARTS[r["compared"]["design"]["amp"]].get("fet")
+        a2.plot(xg, do, marker=marker[k], ls="none", ms=5.5, color=C["warm_accent"] if fet else C["primary"])
     a2.plot(gp, np.sqrt(4 * K_B * T / (2 * gp)) * 1e12, color=C["annotation"], lw=LW, ls=":")
     # (c) and (d): the lookup table, the quietest production single stage for each bandwidth required
     band_col = {"10": C["cool_accent"], "30": C["teal_accent"], "100": C["purple_accent"], "300": C["brown_accent"]}
@@ -541,10 +544,11 @@ def figure(fig_dir=ROOT / "figures"):
     handles = [Line2D([], [], color=C["primary"], lw=LW, label="widest single stage"),
                Line2D([], [], color=C["annotation"], lw=LW, ls=DASH, label="pole of $R_F$, 0.1 pF"),
                Line2D([], [], color=C["annotation"], lw=LW, ls=":", label="Johnson noise of $R_F$"),
-               Line2D([], [], marker="o", ls="none", ms=5.5, color=C["primary"], label="design compared"),
-               Line2D([], [], marker="s", ls="none", ms=5.5, mfc="white", mec=C["warm_accent"], mew=1.2, label="fixed gain"),
-               Line2D([], [], marker="o", ls="none", ms=5.5, mfc="white", mec=C["warm_accent"], mew=1.2, label="variable gain, low noise"),
-               Line2D([], [], marker="^", ls="none", ms=5.5, mfc="white", mec=C["warm_accent"], mew=1.2, label="variable gain, high speed")]
+               Line2D([], [], marker="o", ls="none", ms=5.5, color=C["primary"], label="design compared, bipolar"),
+               Line2D([], [], marker="o", ls="none", ms=5.5, color=C["warm_accent"], label="design compared, FET"),
+               Line2D([], [], marker="s", ls="none", ms=5.5, mfc="white", mec=inst, mew=1.2, label="fixed gain"),
+               Line2D([], [], marker="o", ls="none", ms=5.5, mfc="white", mec=inst, mew=1.2, label="variable gain, low noise"),
+               Line2D([], [], marker="^", ls="none", ms=5.5, mfc="white", mec=inst, mew=1.2, label="variable gain, high speed")]
     handles += [Line2D([], [], color=col, lw=LW, marker="o", ms=3.5, label=f"band {b} MHz") for b, col in band_col.items()]
     leg.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.0, 1.0), ncol=4, borderaxespad=0.0, borderpad=0.0,
                columnspacing=1.2, handletextpad=0.5)

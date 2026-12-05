@@ -113,22 +113,24 @@ def fig_bandwidth(res, stem):
     # where the two values coincide (THS4304's flat designs have 68.5 deg at both) the open marker would otherwise
     # hide the filled one
     rows = ((2000, True, -0.15), (1500, False, 0.15))
+    # In every dot chart of the note dark red marks a FET or CMOS input and blue a bipolar one; a design that needs
+    # input capacitance added is drawn as a diamond
     for i, n in enumerate(names):
+        col = COLORS["warm_accent"] if n in FET_PARTS else COLORS["primary"]
         for rf, filled, dy in rows:
             f3, add = robust(res, n, rf)
             if f3 is None:
                 continue
-            col = COLORS["warm_accent"] if add and add > 0.01 else COLORS["primary"]
-            a1.plot(f3 * 1e6, i + dy, marker="o", ms=4.5, color=col, mfc=col if filled else "white", mew=1.0,
-                    ls="none")
+            added = bool(add and add > 0.01)
+            a1.plot(f3 * 1e6, i + dy, marker="D" if added else "o", ms=4.0 if added else 4.5, color=col,
+                    mfc=col if filled else "white", mew=1.0, ls="none")
         if robust(res, n, 2000)[0] is None and robust(res, n, 1500)[0] is None:
             a1.text(3.3e7, i, "no robust design", va="center", color=COLORS["annotation"])
         for rf, filled, dy in rows:
             pm = flat_pm(res, n, rf)
             if pm is None:
                 continue
-            a2.plot(pm, i + dy, marker="o", ms=4.5, color=COLORS["primary"],
-                    mfc=COLORS["primary"] if filled else "white", mew=1.0, ls="none")
+            a2.plot(pm, i + dy, marker="o", ms=4.5, color=col, mfc=col if filled else "white", mew=1.0, ls="none")
         if flat_pm(res, n, 2000) is None and flat_pm(res, n, 1500) is None:
             a2.text(2, i, "no stable flat design", va="center", color=COLORS["annotation"])
     a1.set_xscale("log")
@@ -143,10 +145,11 @@ def fig_bandwidth(res, stem):
     part_axis(a1, names, top=-0.75)   # room above the first row's 2-kOhm markers, which sit above the row line,
                                       # so that they keep clear of the ticks along the top
     a2.tick_params(axis="y", which="both", left=False)
-    handles = [Line2D([], [], marker="o", ms=4.5, color=COLORS["primary"], ls="none", label=r"$R_F$ = 2 k$\Omega$"),
+    handles = [Line2D([], [], marker="o", ms=4.5, color=COLORS["primary"], ls="none", label=r"bipolar, 2 k$\Omega$"),
                Line2D([], [], marker="o", ms=4.5, color=COLORS["primary"], mfc="white", ls="none",
-                      label=r"$R_F$ = 1.5 k$\Omega$"),
-               Line2D([], [], marker="o", ms=4.5, color=COLORS["warm_accent"], ls="none", label="input C added")]
+                      label=r"bipolar, 1.5 k$\Omega$"),
+               Line2D([], [], marker="o", ms=4.5, color=COLORS["warm_accent"], ls="none", label="FET or CMOS"),
+               Line2D([], [], marker="D", ms=4.0, color=COLORS["neutral"], ls="none", label="input C added")]
     a1.legend(handles=handles, loc="lower right")
     # the letters are set in from the corner by a fixed distance in points, which keeps them clear of the first row's
     # tick on the left axis of (a) and of the minor ticks along the top whatever the size of the axes
@@ -193,7 +196,9 @@ DR_PARTS = ("OPA818", "OPA955", "LMH6629 (COMP HI)", "OPA855", "OPA858", "OPA843
 def fig_dr(res, bench, stem):
     names = sorted([n for n in DR_PARTS if dr_cancelled(res, n, 1) is not None], key=lambda n: -dr_cancelled(res, n, 1))
     currents = (0, 0.1, 1, 10)
-    cols = {0: COLORS["neutral"], 0.1: COLORS["primary"], 1: COLORS["warm_accent"], 10: COLORS["cool_accent"]}
+    # greys from dark to light as the photocurrent rises: in the note's dot charts colour marks the input type (dark red
+    # for FET, blue for bipolar), so the four currents are told apart by shade and by marker instead
+    cols = {0: COLORS["text"], 0.1: COLORS["neutral"], 1: COLORS["annotation"], 10: "#A6A6A6"}
     marks = {0: "D", 0.1: "o", 1: "s", 10: "^"}
     fig, ax = plt.subplots(figsize=(5.6, 3.2), constrained_layout=True)
     for i, n in enumerate(names):

@@ -207,9 +207,11 @@ def fig_bw_vs_penalty(res, R_F, tag, stem):
             continue
         pen = nz["central"]["band_penalty_dB"]["10-150 MHz"]
         added = d.get("C_add_pF", 0.0) > 0.01
-        col = COLORS["warm_accent"] if added else COLORS["primary"]
-        mk = "s" if p.get("fet") else "o"
-        ax.scatter(d["f3_MHz"] * 1e6, pen, color=col, marker=mk, s=24, edgecolors="none", zorder=3)
+        # as in every dot chart of the note: dark red for a FET or CMOS input, blue for a bipolar one, and a diamond
+        # where the robust design needs input capacitance added
+        col = COLORS["warm_accent"] if p.get("fet") else COLORS["primary"]
+        mk = "D" if added else "o"
+        ax.scatter(d["f3_MHz"] * 1e6, pen, color=col, marker=mk, s=20 if added else 24, edgecolors="none", zorder=3)
         if "high" in nz:
             ph = nz["high"]["band_penalty_dB"]["10-150 MHz"]
             ax.plot([d["f3_MHz"] * 1e6] * 2, [pen, ph], color=col, lw=1.0, zorder=2)
@@ -229,8 +231,8 @@ def fig_bw_vs_penalty(res, R_F, tag, stem):
                   r"$f_{-3\,\mathrm{dB}}$ (Hz)")
     ax.set_ylabel(r"Noise above $R_F$ Johnson floor, 10–150 MHz (dB)")
     ax.scatter([], [], color=COLORS["primary"], marker="o", s=24, label="bipolar")
-    ax.scatter([], [], color=COLORS["primary"], marker="s", s=24, label="FET")
-    ax.scatter([], [], color=COLORS["warm_accent"], marker="o", s=24, label="needs added input C")
+    ax.scatter([], [], color=COLORS["warm_accent"], marker="o", s=24, label="FET or CMOS")
+    ax.scatter([], [], color=COLORS["neutral"], marker="D", s=20, label="needs added input C")
     ax.legend(loc="upper right", bbox_to_anchor=(1.0, 0.80))
     export(fig, stem)
 
