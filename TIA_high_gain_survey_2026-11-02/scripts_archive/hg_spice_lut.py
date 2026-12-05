@@ -2,7 +2,7 @@
 
 Every case of hg_recommendation.py, six transimpedances times nineteen photodiode capacitances, is simulated with
 the manufacturer's model of its recommended design, exactly as the model of the note designs it (the same C_F, the
-same band B). Where the commercial amplifier is the recommendation, the quietest design, on which that verdict
+same band B). Where benchmark 1 is the recommendation, the quietest design, on which that verdict
 rests, is simulated instead. For each case the netlists are written to spice/lut/<case>/ and run:
 
   zt      the transimpedance V(oa)/I_ph from 1 Hz to 10 GHz: -3 dB bandwidth and peaking;
@@ -33,7 +33,7 @@ suggested G_min of 1.32 pS), each typed in unchanged apart from the hyphen of th
 
 A case is flagged where the simulated Delta N differs from the model's by more than 1 dB, the phase margin is below
 45 degrees, the peaking exceeds 1 dB, the bandwidth falls short of B (10 % for a design held by C_F), or the verdict
-against the commercial amplifier reverses (one side more than 0.5 dB quieter in the model, the other in SPICE).
+against benchmark 1 reverses (one side more than 0.5 dB quieter in the model, the other in SPICE).
 Where SPICE puts a recommended design more than ALT_TRIGGER_DB above the model, the designs that the model ranks
 within ALT_TRIGGER_DB of it are simulated as well, and the quietest of them replaces the recommendation where SPICE
 finds it more than CORRECT_DB quieter. Where SPICE finds a recommended design unstable (phase margin below 45
@@ -385,12 +385,12 @@ def dn_word(k: dict) -> str:
 def table_a11(res: dict | None = None) -> str:
     res = res or json.loads(OUT.read_text(encoding="utf-8"))
     out = ["| Transimpedance $G$ ($B$) | $C_D$ | Simulated design (band set by) | $C_F$ | $f_{-3\\,\\mathrm{dB}}$: "
-           "model; SPICE | Peaking; phase margin (SPICE) | $\\Delta N$: model; SPICE | Commercial amplifier, "
+           "model; SPICE | Peaking; phase margin (SPICE) | $\\Delta N$: model; SPICE | Benchmark 1, "
            "$\\Delta N$ | Remark |",
            "|---|---|---|---|---|---|---|---|---|"]
     words = {"dN": "SPICE differs from the model by more than 1 dB", "pm": "phase margin below 45°",
              "peak": "peaking above 1 dB", "band": "bandwidth short of $B$",
-             "verdict": "verdict against the commercial amplifier changes"}
+             "verdict": "verdict against benchmark 1 changes"}
     last = None
     for k0 in res["cases"]:
         k, note = k0, ""
@@ -407,7 +407,7 @@ def table_a11(res: dict | None = None) -> str:
         last = k["gain"]
         part = k["part"] + (" (filter)" if k["via"] == "filter" else "")
         if k0["status"] == "instrument":
-            part = f"{part}; the commercial amplifier is recommended"
+            part = f"{part}; benchmark 1 is recommended"
         s = k["spice"]
         if s:
             f3 = f"{_f(k['model_f3_Hz'])}; {_f(s['f3_Hz'])}"
@@ -427,7 +427,7 @@ def table_a11_markdown(res: dict | None = None) -> str:
     """Caption and body of Table A.11 for Appendix A."""
     return ("*Table A.11. The look-up table of Table 6.10 in SPICE: for each transimpedance $G$ and photodiode "
             "capacitance $C_D$, the recommended design simulated with its manufacturer's model, at the note's $C_F$, "
-            "with 1 pF of stray capacitance and no shunt resistance; where the commercial amplifier is recommended, "
+            "with 1 pF of stray capacitance and no shunt resistance; where benchmark 1 is recommended, "
             "the quietest design, on which that verdict rests. \"(filter)\": the design keeps its own $C_F$ and a "
             "low-pass filter at $B$ follows it. $f_{-3\\,\\mathrm{dB}}$ is that of the transimpedance, the phase "
             "margin that of the loop gain at the amplifier's output (Middlebrook's double injection), and $\\Delta N$ "
@@ -437,8 +437,8 @@ def table_a11_markdown(res: dict | None = None) -> str:
             "assumes) run in LTspice. Where SPICE finds the recommended design unstable or a near-equal design "
             "clearly quieter, the row shows the design that replaces it (Section 6.10). Every netlist is in `spice/lut/`, one "
             "folder per case. A remark flags a $\\Delta N$ more than 1 dB from the model's, a phase margin below "
-            "45°, peaking above 1 dB, a bandwidth short of $B$ or a changed verdict against the commercial "
-            "amplifier. `hg_spice_lut.py`.*\n\n" + table_a11(res))
+            "45°, peaking above 1 dB, a bandwidth short of $B$ or a changed verdict against "
+            "benchmark 1. `hg_spice_lut.py`.*\n\n" + table_a11(res))
 
 
 def main() -> None:

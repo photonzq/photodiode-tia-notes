@@ -1,0 +1,77 @@
+{
+  "about": "Benchmark 2 of Section 6.11: a low-noise current preamplifier with a switched gain of 1 pA/V to 1 mA/V, as its manufacturer's manual (revision of August 2015) gives it. The first block is the manual's specification table: typical values for a source of 100 pF and infinite resistance, with the front-panel compensation set for a flat response; the noise is the average input current noise density below the -3 dB point and above the frequency where 1/f noise matters. The block front_end holds the values of the manual's input-stage schematic and parts list (the parts list where the two differ), the block op_amp_allocation its table of which input op amp each setting uses, and later_stage_noise the manual's figure for the noise of the circuit after the input op amp at 1 mA/V. The block noise_graphs holds the curves of the manual's graphs of current noise against frequency, read from a render. The manual is cited without page numbers; the sources of the individual values are kept in a record outside this repository. The op amps' values come from their own data sheets, with pages. Used by scripts_archive/hg_benchmark_2.py.",
+  "manual_revision": "August 2015",
+  "sensitivity_A_per_V": [1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8, 1e-9, 1e-10, 1e-11, 1e-12],
+  "bw_low_noise_Hz": [1.0e6, 5.0e5, 2.0e5, 2.0e4, 2.0e3, 200.0, 15.0, 10.0, 10.0, 10.0],
+  "bw_high_bw_Hz": [1.0e6, 1.0e6, 8.0e5, 2.0e5, 2.0e4, 2.0e3, 200.0, 100.0, 20.0, 10.0],
+  "noise_low_noise_A_per_rtHz": [150e-12, 60e-12, 2e-12, 600e-15, 100e-15, 60e-15, 10e-15, 5e-15, 5e-15, 5e-15],
+  "noise_high_bw_A_per_rtHz": [150e-12, 100e-12, 60e-12, 2e-12, 600e-15, 100e-15, 60e-15, 10e-15, 10e-15, 5e-15],
+  "dc_input_impedance_ohm": [1.0, 1.0, 100.0, 100.0, 1.0e4, 1.0e4, 1.0e6, 1.0e6, 1.0e6, 1.0e6],
+  "op_amp_allocation": {
+    "about": "1 = the low-noise JFET op amp, 2 = the low-input-current electrometer op amp; one entry per sensitivity of sensitivity_A_per_V.",
+    "low_noise": [1, 1, 1, 1, 1, 2, 2, 2, 2, 2],
+    "high_bw": [1, 1, 1, 1, 1, 1, 2, 2, 2, 2],
+    "low_drift": [1, 1, 1, 2, 2, 2, 2, 2, 2, 2],
+    "op_amp_1": "AD743",
+    "op_amp_2": "AD546"
+  },
+  "front_end": {
+    "about": "The input stage: one of four feedback resistors, selected by a relay, either returned directly to the output or into a T-network that multiplies the transimpedance by k; a capacitor across each resistor whose far end is driven from a buffered fraction alpha of the output, set by the front-panel compensation potentiometer; a series resistor in the input, R_F/1000 of the selected group, that protects the op amp and limits the noise gain. The 1-kOhm group is a 750-Ohm resistor in series with 178 Ohm and a switch, which the manual calls the 1-kOhm feedback resistor.",
+    "groups": ["1k", "100k", "10M", "1G"],
+    "feedback_resistor_ohm": [1.0e3, 1.0e5, 1.0e7, 1.0e9],
+    "feedback_resistor_kind": ["750 Ohm metal film 1 % with 178 Ohm in series", "metal film 1 %", "metal film 1 %", "metal oxide, 0.5 W, 200 ppm/K"],
+    "compensation_capacitor_F": [470e-12, 39e-12, 27e-12, 20e-12],
+    "series_input_resistor_ohm": [1.0, 100.0, 1.0e4, 1.0e6],
+    "series_input_resistor_kind": ["carbon film 5 %", "metal film 1 %", "metal film 1 %", "carbon film 5 %"],
+    "t_network_series_ohm": 1820.0,
+    "t_network_shunt_ohm": 200.0,
+    "compensation_potentiometer_ohm": 2000.0,
+    "compensation_bottom_resistor_ohm": 402.0
+  },
+  "noise_graphs": {
+    "about": "The manual's graphs of the input current noise against frequency (typical; 100 pF at the input; compensation set for a flat response), one curve per sensitivity drawn: 1 mA/V, 10 uA/V, 100 nA/V and 1 nA/V in each of the two modes. Read from a 400-dpi render by locating each curve between the grid lines (one decade of current noise is about 114 pixels, so one pixel is 2 %); 'points' are [frequency in Hz, A/rtHz] at the frequencies where the curve was read. The curves show the output noise divided by the nominal transimpedance, so they fall near and beyond the -3 dB point, and they rise towards 1 Hz where 1/f noise sets in. 'flat_A_per_rtHz' is the level of the curve's flat part over 'flat_range_Hz', null where the curve has no flat part within the band. The manual's table (noise_low_noise_A_per_rtHz, noise_high_bw_A_per_rtHz) gives instead the average below the -3 dB point and above the 1/f corner.",
+    "curves": [
+      {"mode": "low_noise", "sensitivity_A_per_V": 1e-3, "points": [[100, 1.22e-10], [300, 1.14e-10], [10000, 1.14e-10], [90000, 1.15e-10]], "flat_A_per_rtHz": 1.14e-10, "flat_range_Hz": [300, 90000]},
+      {"mode": "low_noise", "sensitivity_A_per_V": 1e-5, "points": [[100, 1.39e-12], [300, 1.25e-12], [700, 1.20e-12], [2000, 1.14e-12], [10000, 1.15e-12], [20000, 1.25e-12], [50000, 1.44e-12], [90000, 1.70e-12]], "flat_A_per_rtHz": 1.14e-12, "flat_range_Hz": [2000, 10000]},
+      {"mode": "low_noise", "sensitivity_A_per_V": 1e-7, "points": [[5, 6.07e-14], [15, 4.77e-14], [100, 4.35e-14], [300, 4.31e-14], [700, 4.31e-14]], "flat_A_per_rtHz": 4.31e-14, "flat_range_Hz": [100, 700]},
+      {"mode": "low_noise", "sensitivity_A_per_V": 1e-9, "points": [[1.3, 5.9e-15], [3, 5.65e-15], [5, 5.36e-15], [7, 4.46e-15], [10, 3.72e-15], [15, 3.13e-15]], "flat_A_per_rtHz": null, "flat_range_Hz": null},
+      {"mode": "high_bw", "sensitivity_A_per_V": 1e-3, "points": [[100, 1.22e-10], [300, 1.14e-10], [10000, 1.14e-10], [60000, 1.14e-10]], "flat_A_per_rtHz": 1.14e-10, "flat_range_Hz": [300, 60000]},
+      {"mode": "high_bw", "sensitivity_A_per_V": 1e-5, "points": [[50, 4.69e-11], [300, 4.33e-11], [5000, 4.33e-11], [20000, 3.91e-11], [60000, 3.60e-11]], "flat_A_per_rtHz": 4.33e-11, "flat_range_Hz": [200, 5000]},
+      {"mode": "high_bw", "sensitivity_A_per_V": 1e-7, "points": [[20, 6.66e-13], [100, 6.15e-13], [1000, 6.15e-13], [5000, 5.67e-13], [10000, 5.62e-13], [20000, 4.69e-13]], "flat_A_per_rtHz": 6.15e-13, "flat_range_Hz": [50, 1000]},
+      {"mode": "high_bw", "sensitivity_A_per_V": 1e-9, "points": [[5, 4.30e-14], [50, 4.30e-14], [150, 3.58e-14], [200, 3.30e-14], [300, 2.95e-14]], "flat_A_per_rtHz": 4.30e-14, "flat_range_Hz": [5, 50]}
+    ]
+  },
+  "later_stage_noise_V_per_rtHz": 1.0e-7,
+  "later_stage_noise_about": "The manual's figure for the 1-mA/V setting: the voltage noise of the op amps in the circuit, about 100 nV/rtHz, which with the 1-kOhm feedback resistor gives about 100 pA/rtHz at the input.",
+  "op_amps": {
+    "AD743": {
+      "source": "AD743 data sheet, Rev. E, 7/2003, p. 2 (specifications, typical, 25 C, +-15 V)",
+      "gbw_Hz": 4.5e6,
+      "a0": 4.0e6,
+      "en_pts": [[10.0, 5.5e-9], [100.0, 3.6e-9], [1000.0, 3.2e-9], [10000.0, 2.9e-9]],
+      "in_pts": [[1000.0, 6.9e-15]],
+      "c_diff_F": 20e-12,
+      "c_cm_F": 18e-12,
+      "ib_typ_A": 150e-12,
+      "ib_max_A": 400e-12
+    },
+    "AD546": {
+      "source": "AD546 data sheet, Rev. A, pp. 2-3 (specifications, AD546J, typical, 25 C, +-15 V)",
+      "gbw_Hz": 1.0e6,
+      "a0": 1.0e6,
+      "en_pts": [[10.0, 90e-9], [100.0, 60e-9], [1000.0, 35e-9], [10000.0, 35e-9]],
+      "in_pts": [[1000.0, 0.4e-15]],
+      "c_diff_F": 1.0e-12,
+      "c_cm_F": 0.8e-12,
+      "ib_typ_A": 0.2e-12,
+      "ib_max_A": 1.0e-12
+    }
+  },
+  "features": {
+    "input": "virtual null, or a bias voltage of -5 V to +5 V applied to the op amp's non-inverting input; an offset current of 1 pA to 5 mA",
+    "filters": "two first-order filters, each low-pass or high-pass, for 6 or 12 dB/octave; -3 dB point in a 1-3-10 sequence from 0.03 Hz to 1 MHz (low-pass) or to 10 kHz (high-pass)",
+    "output": "+-5 V into a high impedance, 50-Ohm output resistance",
+    "gain_modes": "low noise, high bandwidth (front-end gain divided by 10 and made up after the filters), low drift (the electrometer op amp from 1 uA/V up)",
+    "power": "internal batteries or the line; the processor's clock stops when no setting is being changed"
+  }
+}

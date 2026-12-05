@@ -10,6 +10,7 @@ import math
 import pathlib
 
 import hg_model as m
+from hg_benchmark_2 import figure_a4_markdown, table_a12a, table_a12b, table_a12c
 from hg_commercial_benchmark import figure_a2_markdown, table_a10a, table_a10b
 from hg_common_mode import figure_a1_markdown, table_a9
 from hg_recommendation import figure_a3_markdown
@@ -215,11 +216,11 @@ def main() -> None:
              "### A.7 Logarithmic amplifier", "", table_a7(), "",
              "### A.8 Noise at low frequency", "", table_a8(), "",
              "### A.9 Bias current against common-mode voltage", "", table_a9(), "", figure_a1_markdown(), "",
-             "### A.10 The variable-gain commercial amplifier", "",
-             "Section 6.10 compares the sweep's designs with a variable-gain commercial amplifier. Table A.10a gives "
-             "that amplifier's datasheet values for each feedback resistor, Table A.10b extends Table 6.9 to the 55-pF "
+             "### A.10 Benchmark 1, a variable-gain commercial amplifier", "",
+             "Section 6.10 compares the sweep's designs with benchmark 1, a variable-gain commercial amplifier. Table "
+             "A.10a gives its datasheet values for each feedback resistor, Table A.10b extends Table 6.9 to the 55-pF "
              "and 1-nF photodiodes, Figure A.2 draws Table 6.9, and Figure A.3 maps the recommendations of "
-             "Table 6.10: their excess noise and their margin over the commercial amplifier.", "",
+             "Table 6.10: their excess noise and their margin over benchmark 1.", "",
              table_a10a(), "", table_a10b(), "", figure_a2_markdown(), "", figure_a3_markdown(), "",
              "### A.11 The recommended designs in SPICE", "",
              "Table 6.10 recommends a design for every transimpedance and photodiode capacitance from the model of "
@@ -227,6 +228,13 @@ def main() -> None:
              "capacitance and how its band is set, and the bandwidth, phase margin and excess noise that the "
              "manufacturer's model gives, beside the note's model. Section 6.10 discusses the differences.", "",
              table_a11_markdown(), "",
+             "### A.12 Benchmark 2, a switched-gain current preamplifier", "",
+             "Section 6.11 compares the sweep's designs with benchmark 2, a switched-gain current "
+             "preamplifier. Table A.12a gives its manual's values for each setting at the transimpedances of "
+             "this note and the input stage reconstructed from its schematic, Table A.12b sets the noise of its "
+             "manual's table and graphs against the noise of that circuit, Table A.12c extends Table 6.11 to the "
+             "20-pF and 380-pF photodiodes, and Figure A.4 draws Table 6.11.", "",
+             table_a12a(), "", table_a12b(), "", table_a12c(), "", figure_a4_markdown(), "",
              "---", ""]
     OUT.write_text("\n".join(parts), encoding="utf-8", newline="")
     print("written", OUT)

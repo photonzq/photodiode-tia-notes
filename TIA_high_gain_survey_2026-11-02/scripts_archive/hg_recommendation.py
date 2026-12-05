@@ -1,14 +1,14 @@
-"""Recommended designs against the variable-gain commercial amplifier (Section 6.10, Table 6.10, Figure A.3).
+"""Recommended designs against benchmark 1 (Section 6.10, Table 6.10, Figure A.3).
 
 For each transimpedance of the sweep, 10 kOhm to 1 GOhm, and each photodiode capacitance from 1 pF to 1 nF in E6
 steps, every amplifier of data/amplifiers.json is designed as the sweep designs it (hg_analysis.design_row: the
 smallest C_F of at least 0.1 pF within 0.1 dB of maximally flat, with 1 pF of stray capacitance at the summing
 node), on a photodiode of that capacitance whose shunt resistance is taken as infinite; Section 6.6 covers
 photodiodes whose shunt resistance is not well above R_F. A part whose own design is stable at its minimum stable
-gain and whose bandwidth reaches the commercial amplifier's bandwidth B at that transimpedance is held to B as
+gain and whose bandwidth reaches benchmark 1's bandwidth B at that transimpedance is held to B as
 hg_commercial_benchmark.held_candidate holds it (a larger C_F, or a low-pass filter after its own design where a
 larger C_F would take a decompensated part below its minimum stable gain), and its excess noise over [1 Hz, B] is
-set against the commercial amplifier's from Eq. (30c). Parts whose built design, held or with a filter, fails the
+set against benchmark 1's from Eq. (30c). Parts whose built design, held or with a filter, fails the
 open-loop-gain condition of Section 3.1, and the preproduction OPA955, are left out; the condition is judged on the
 built design because holding to B raises C_F and so lowers the noise gain. A part that cannot reach B even with C_F
 at the resistor's own 0.1 pF, by Eq. (19) with a margin of 1.5, is not designed.
@@ -20,7 +20,7 @@ a monolithic op amp where there is one and otherwise a discrete-JFET composite, 
 the smallest error from bias current and offset at 85 C (Section 6.5). The secondary option is, below DC_FROM, the
 quietest design of the other kind (composite or monolithic op amp; the next op amp where no composite reaches B),
 and from DC_FROM up the quietest other design. Along each transimpedance a choice is kept while it stays
-admissible. Where the commercial amplifier is quieter than every design by more than INSTRUMENT_DB it is the
+admissible. Where benchmark 1 is quieter than every design by more than INSTRUMENT_DB it is the
 recommendation, and the quietest design is the secondary option. Neighbouring capacitances with the same
 recommendation form one row of Table 6.10; where the secondary option changes within a row, each is given with its
 capacitances.
@@ -57,12 +57,12 @@ E6 = (1.0, 1.5, 2.2, 3.3, 4.7, 6.8)
 CAPS_PF = [round(v * 10 ** k, 1) for k in (0, 1, 2) for v in E6] + [1000.0]
 EPS_DB = 0.2            # designs within this of the quietest count as equally quiet
 DC_FROM = 1e8           # from 100 MOhm up the DC error decides among equally quiet designs (Section 6.5)
-INSTRUMENT_DB = 0.5     # the commercial amplifier is recommended where it is quieter than every design by more
+INSTRUMENT_DB = 0.5     # benchmark 1 is recommended where it is quieter than every design by more
 
 
 # ------------------------------------------------------------------ computation
 def cell(g: float, c_pf: float) -> dict:
-    """One transimpedance and one photodiode capacitance: every part held to the commercial amplifier's band."""
+    """One transimpedance and one photodiode capacitance: every part held to benchmark 1's band."""
     ln = setting("low_noise", g)
     band = ln["bw_Hz"]
     src = m.Source(f"{c_pf:g} pF", c_pf * 1e-12, math.inf)
@@ -92,7 +92,7 @@ def compute() -> dict:
             cells.append(cell(g, c_pf))
             print(f"G = {g:.0e} V/A, {c_pf:6g} pF: {len(cells[-1]['candidates'])} parts reach B", flush=True)
     return {"about": "Section 6.10, Table 6.10 and Figure A.3; hg_recommendation.py. Photodiode shunt resistance "
-                     "infinite; every part held to the commercial amplifier's low-noise bandwidth B.",
+                     "infinite; every part held to benchmark 1's low-noise bandwidth B.",
             "caps_pF": CAPS_PF, "cells": cells}
 
 
@@ -182,8 +182,8 @@ def spice_overrides() -> dict:
 
 
 def choices(res: dict, use_spice: bool = True) -> list[dict]:
-    """Every cell with its recommended design, secondary option and status: 'ours', or 'instrument' where the
-    commercial amplifier is quieter than every design by more than INSTRUMENT_DB, or 'none'. With use_spice, the
+    """Every cell with its recommended design, secondary option and status: 'ours', or 'instrument' where
+    benchmark 1 is quieter than every design by more than INSTRUMENT_DB, or 'none'. With use_spice, the
     replacements of the SPICE look-up table are applied, and the secondary options follow from them."""
     over = spice_overrides() if use_spice else {}
     out = []
@@ -274,7 +274,7 @@ def _part(grp: list[dict], key: str) -> str:
 
 
 def _against(grp: list[dict]) -> str:
-    """How much quieter (or noisier) the recommended design is than the commercial amplifier, over the row."""
+    """How much quieter (or noisier) the recommended design is than benchmark 1, over the row."""
     d = [round(c["instrument_dN_dB"] - c["recommended"]["dN_dB"], 1) for c in grp]
     lo, hi = min(d), max(d)
     if lo > 0:
@@ -292,9 +292,9 @@ def _against(grp: list[dict]) -> str:
 
 def table_6_10(res: dict | None = None) -> str:
     res = res or json.loads(RESULTS.read_text(encoding="utf-8"))
-    out = ["| Transimpedance $G$ (commercial amplifier's $B$) | Photodiode capacitance | Recommended: part, "
-           "$\\Delta N$ | Secondary option: part, $\\Delta N$ | Commercial amplifier, low-noise setting: "
-           "$\\Delta N$ | Recommended design against the commercial amplifier |",
+    out = ["| Transimpedance $G$ (benchmark 1's $B$) | Photodiode capacitance | Recommended: part, "
+           "$\\Delta N$ | Secondary option: part, $\\Delta N$ | Benchmark 1, low-noise setting: "
+           "$\\Delta N$ | Recommended design against benchmark 1 |",
            "|---|---|---|---|---|---|"]
     last_g = None
     for grp in groups(res):
@@ -303,10 +303,10 @@ def table_6_10(res: dict | None = None) -> str:
         last_g = c0["gain"]
         inst = _span([c["instrument_dN_dB"] for c in grp])
         if c0["status"] == "instrument":
-            rec = f"The commercial amplifier, {inst} dB"
+            rec = f"Benchmark 1, {inst} dB"
             sec = _part(grp, "secondary")
             gap = _span([c["secondary"]["dN_dB"] - c["instrument_dN_dB"] for c in grp])
-            remark = f"the commercial amplifier is {gap} dB quieter than any design of the sweep"
+            remark = f"benchmark 1 is {gap} dB quieter than any design of the sweep"
         elif c0["status"] == "none":
             rec, sec, remark = "–", "–", "no design reaches $B$"
         else:
@@ -330,10 +330,10 @@ SHORT = {"BF862 composite": "BF862", "IF3601 composite": "IF3601", "LSK170 compo
 
 def figure_a3(res: dict | None = None) -> None:
     """Table 6.10 as two maps side by side, per transimpedance and photodiode capacitance: (a) the excess noise of
-    the recommended design, the commercial amplifier's own where it is the recommendation; (b) the commercial
-    amplifier's excess noise minus that of the recommended design, or minus that of the quietest design where the
-    commercial amplifier is recommended. The recommended part is written over each run of capacitances. A name that
-    does not fit across its run is written vertically, and 'commercial' is shortened to 'comm.' where neither
+    the recommended design, benchmark 1's own where it is the recommendation; (b) benchmark 1's excess
+    noise minus that of the recommended design, or minus that of the quietest design where benchmark 1 is
+    recommended. The recommended part is written over each run of capacitances. A name that
+    does not fit across its run is written vertically, and 'benchmark 1' is shortened to 'bm. 1' where neither
     direction fits; the fit is measured on the laid-out figure."""
     import matplotlib.pyplot as plt
     from matplotlib.colors import LinearSegmentedColormap, PowerNorm, TwoSlopeNorm
@@ -372,14 +372,14 @@ def figure_a3(res: dict | None = None) -> None:
     ax_b = fig.add_subplot(gs[0, 1], sharey=ax_a)
     panels = ((ax_a, absolute, seq, n_abs, fig.add_subplot(gs[1, 0]), "(a) Excess noise of the recommended design",
                "Recommended design's $\\Delta N$ (dB)"),
-              (ax_b, margin, div, n_div, fig.add_subplot(gs[1, 1]), "(b) Margin over the commercial amplifier",
-               "Commercial amplifier's $\\Delta N$ minus\nthe recommended design's (dB)"))
+              (ax_b, margin, div, n_div, fig.add_subplot(gs[1, 1]), "(b) Margin over benchmark 1",
+               "Benchmark 1's $\\Delta N$ minus\nthe recommended design's (dB)"))
     runs = []
     for grp in groups(res):
         gi = GAINS.index(grp[0]["gain"])
         cols = [caps.index(c["c_pF"]) for c in grp]
         if grp[0]["status"] == "instrument":
-            names = ("commercial", "comm.")
+            names = ("benchmark 1", "bm. 1")
         elif grp[0]["status"] == "ours":
             names = (SHORT.get(grp[0]["recommended"]["amp"], grp[0]["recommended"]["amp"]),)
         else:
@@ -438,22 +438,22 @@ def figure_a3(res: dict | None = None) -> None:
 
 
 def figure_a3_markdown(res: dict | None = None) -> str:
-    """The image line and caption of Figure A.3 for Appendix A; the sentences on cells where the commercial amplifier
+    """The image line and caption of Figure A.3 for Appendix A; the sentences on cells where benchmark 1
     is recommended appear only where there are such cells."""
     res = res or json.loads(RESULTS.read_text(encoding="utf-8"))
     inst = any(c["status"] == "instrument" for c in choices(res))
     return ("![Figure A.3](figures/fig_recommendation_map.png)\n\n"
             "*Figure A.3. Table 6.10 as two maps, for each transimpedance $G$ and photodiode capacitance $C_D$ (E6 "
             "steps from 1 pF to 1 nF, shunt resistance well above $R_F$), with every excess noise $\\Delta N$ taken "
-            "over the commercial amplifier's bandwidth $B$. (a) The excess noise of the recommended design"
-            + (", or of the commercial amplifier where it is the recommendation," if inst else "")
-            + " on a square-root colour scale, so that the many designs within 0–5 dB stay apart. (b) The commercial "
-            "amplifier's $\\Delta N$ in its low-noise setting minus that of the recommended design: red where the "
-            "recommended design is quieter, blue where the commercial amplifier is, near white where they are equal"
-            + ("; where the commercial amplifier is recommended, it is set against the quietest design" if inst else "")
+            "over benchmark 1's bandwidth $B$. (a) The excess noise of the recommended design"
+            + (", or of benchmark 1 where it is the recommendation," if inst else "")
+            + " on a square-root colour scale, so that the many designs within 0–5 dB stay apart. (b) Benchmark "
+            "1's $\\Delta N$ in its low-noise setting minus that of the recommended design: red where the "
+            "recommended design is quieter, blue where benchmark 1 is, near white where they are equal"
+            + ("; where benchmark 1 is recommended, it is set against the quietest design" if inst else "")
             + ". Each run of capacitances with the same recommendation carries its name, a composite under the name "
             "of its JFET, written vertically where the run is too narrow, and black lines separate the runs"
-            + ("; 'comm.' marks the commercial amplifier" if inst else "") + ". `hg_recommendation.py`.*")
+            + ("; 'bm. 1' marks benchmark 1" if inst else "") + ". `hg_recommendation.py`.*")
 
 
 def main() -> None:

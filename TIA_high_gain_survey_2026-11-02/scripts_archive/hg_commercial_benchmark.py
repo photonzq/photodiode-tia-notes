@@ -1,12 +1,12 @@
-"""Benchmark of the sweep's designs against a variable-gain commercial amplifier (Section 6.10, Appendix A.10).
+"""The sweep's designs against benchmark 1, a variable-gain commercial amplifier (Section 6.10, Appendix A.10).
 
-The commercial amplifier is known only through its manufacturer's datasheet [D36], transcribed into
+Benchmark 1 is known only through its manufacturer's datasheet [D36], transcribed into
 data/commercial_amplifier.json. In its low-noise setting the transimpedance G is the feedback resistor itself; in
-its high-speed setting a resistor G/100 is followed by a gain of 100 (block diagram, p. 1). Its bandwidth does not
-depend on the photodiode's capacitance up to 1 nF (features, p. 1), and its noise is given as one spot density per
-gain, measured with the input open, plus the equivalent input noise voltage e_n = 4 nV/rtHz (p. 2).
+its high-speed setting a resistor G/100 is followed by a gain of 100 (block diagram). Its bandwidth does not
+depend on the photodiode's capacitance up to 1 nF (features), and its noise is given as one spot density per
+gain, measured with the input open, plus the equivalent input noise voltage e_n = 4 nV/rtHz.
 
-1. The commercial amplifier with a photodiode, Eq. (30c) of the note. The part of its measured spot density that
+1. Benchmark 1 with a photodiode, Eq. (30c) of the note. The part of its measured spot density that
    its voltage noise on the open input does not explain, i_spot^2 - e_n^2 |Y_o(f_spot)|^2, is the resistor's and
    the later stages' noise and is held flat; the voltage noise then acts on the whole node with the photodiode:
        S_c(f) = i_spot^2 - e_n^2 |Y_o(f_spot)|^2 + e_n^2 |Y_n(f)|^2 + 4kT/R_sh,
@@ -17,7 +17,7 @@ gain, measured with the input open, plus the equivalent input noise voltage e_n 
 2. The sweep's designs (data/results/designs.json): the quietest and the fastest at their own bandwidths, leaving
    out those whose DC open-loop gain is less than ten times their mid-band noise gain (Section 3.1), as Tables
    6.1-6.5 do.
-3. Equal bandwidth. Every part whose own bandwidth reaches the commercial amplifier's B is held to B by a larger
+3. Equal bandwidth. Every part whose own bandwidth reaches benchmark 1's B is held to B by a larger
    C_F, by bisection as in hg_medium_gain.py, and the quietest is kept (held_candidate). The open-loop-gain
    condition is judged on this held design, whose larger C_F lowers the noise gain, not on the part's own design;
    below 100 MOhm a bipolar-input part is kept only where it is more than 0.5 dB quieter than every FET-input one
@@ -25,7 +25,7 @@ gain, measured with the input open, plus the equivalent input noise voltage e_n 
    take the loop of a decompensated part below its minimum stable gain at the crossover, the part keeps its own
    design and a low-pass filter at B follows it; its noise is then integrated over [1 Hz, B], and the tables mark
    it 'filter'. Should no part reach B, the common band
-   would be the widest bandwidth of the sweep's designs, with the commercial amplifier's noise integrated over that
+   would be the widest bandwidth of the sweep's designs, with benchmark 1's noise integrated over that
    band, as a low-pass filter after it would do. With the present data this never applies: in all 24 comparisons
    (six gains, four photodiodes) the sweep's fastest design reaches 2.0-189 times B.
 4. The maker's own measurement repeated on the sweep's quietest design for the 20-pF photodiode, with the
@@ -36,12 +36,13 @@ Writes data/results/commercial_benchmark.json, data/results/note_tables/table_6_
 figures/fig_commercial_benchmark.{png,pdf}; table_a10a(), table_a10b() and figure_a2_markdown() serve
 hg_appendix_tables.py, which reads the results file, so this script runs first.
 
-Usage: python hg_commercial_benchmark.py
+Usage: python hg_commercial_benchmark.py [--reuse]   (--reuse rewrites Table 6.9 and Figure A.2 from the saved results)
 """
 from __future__ import annotations
 
 import json
 import math
+import sys
 
 import numpy as np
 
@@ -53,13 +54,13 @@ CA = json.loads((m.DATA / "commercial_amplifier.json").read_text(encoding="utf-8
 RESULTS = m.DATA / "results" / "commercial_benchmark.json"
 F = np.logspace(-2, 9.5, 2600)
 GAINS = [1e4, 1e5, 1e6, 1e7, 1e8, 1e9]
-# the photodiodes compared: every one of the sweep but the 14-kOhm extended-InGaAs diode, on which the commercial
-# amplifier's DC input impedance (up to 10 kOhm, p. 2) would divide the photocurrent (Section 6.10)
+# the photodiodes compared: every one of the sweep but the 14-kOhm extended-InGaAs diode, on which benchmark 1's DC
+# input impedance (up to 10 kOhm) would divide the photocurrent (Section 6.10)
 SRCS = [s for s in SOURCES if s.r_sh > 1e6]
 AMPS = m.load_amps()
 
 
-# ------------------------------------------------------------------ the commercial amplifier
+# ------------------------------------------------------------------ benchmark 1
 def setting(name: str, gain: float) -> dict | None:
     """One gain of one setting ('low_noise' or 'high_speed'), with its feedback resistor."""
     tab = CA[name]
@@ -266,8 +267,8 @@ def _part(name: str) -> str:
 
 def comparison_table(res: dict, sources: tuple) -> str:
     """Rows of Table 6.9 and Table A.10b: one per photodiode and transimpedance."""
-    out = ["| Photodiode | Transimpedance $G$ | Commercial, low-noise setting (resistor $G$): $B$; $\\Delta N$ | "
-           "Commercial, high-speed setting (resistor $G/100$, then ×100): $B$; $\\Delta N$ | Best op amp held to $B$ | "
+    out = ["| Photodiode | Transimpedance $G$ | Benchmark 1, low-noise setting (resistor $G$): $B$; $\\Delta N$ | "
+           "Benchmark 1, high-speed setting (resistor $G/100$, then ×100): $B$; $\\Delta N$ | Best op amp held to $B$ | "
            "Best composite held to $B$ | Quietest design of the sweep: "
            "$f_{-3\\,\\mathrm{dB}}$; $\\Delta N$ | Fastest design of the sweep: $f_{-3\\,\\mathrm{dB}}$; $\\Delta N$ |",
            "|---|---|---|---|---|---|---|---|"]
@@ -302,13 +303,13 @@ def table_a10a(res: dict | None = None) -> str:
     res = res or load_results()
     ln, hs = CA["low_noise"], CA["high_speed"]
     by_gain = {e["gain"]: e for e in res["gains"]}
-    out = ["*Table A.10a. The variable-gain commercial amplifier of Section 6.10 as its datasheet gives it [D36], one "
-           "row per position of its gain switch, that is per feedback resistor: bandwidth and rise time (p. 2), the "
+    out = ["*Table A.10a. Benchmark 1, the variable-gain commercial amplifier of Section 6.10, as its datasheet gives it [D36], one "
+           "row per position of its gain switch, that is per feedback resistor: bandwidth and rise time, the "
            "input noise current density with the frequency at which it was measured, the integrated input noise "
-           "measured with the input open over the full bandwidth (p. 2, footnote), the offset current drift and the "
-           "largest input current for linear operation (p. 2). Values for the low-noise setting, whose transimpedance "
+           "measured with the input open over the full bandwidth (a footnote of the datasheet), the offset current drift and the "
+           "largest input current for linear operation. Values for the low-noise setting, whose transimpedance "
            "is the resistor itself, and for the high-speed setting, which follows the same resistor with a gain of "
-           "100 (p. 1). Within a row the two settings share the resistor and, from 1 MΩ up, the same input noise "
+           "100. Within a row the two settings share the resistor and, from 1 MΩ up, the same input noise "
            "density: the second stage of the high-speed setting raises the transimpedance a hundredfold without "
            "lowering the resistor's noise current. 'Ratio' is the integrated noise over $i_{spot}\\sqrt{\\pi B/2}$, the integral a flat density "
            "would give through a single pole. The last column repeats the maker's measurement on the sweep's quietest "
@@ -389,10 +390,10 @@ def figure_a2(res: dict | None = None) -> None:
     kw = dict(linewidth=1.5, markersize=4)
     # (a) bandwidth
     ax_a.plot(g, [e["low_noise"]["bw_Hz"] for e in res["gains"]], "-o", color=COLORS["primary"], **kw,
-              label="Commercial amplifier, low-noise setting (resistor $G$)")
+              label="Benchmark 1, low-noise setting (resistor $G$)")
     hs = [(e["gain"], e["high_speed"]["bw_Hz"]) for e in res["gains"] if e["high_speed"]]
     ax_a.plot([x for x, _ in hs], [y for _, y in hs], "-s", color=COLORS["neutral"], **kw,
-              label="Commercial amplifier, high-speed setting (resistor $G/100$, then ×100)")
+              label="Benchmark 1, high-speed setting (resistor $G/100$, then ×100)")
     for name, ls in ((small, "-"), (large, DASHED)):
         ax_a.plot(g, [e["sources"][name]["quietest"]["f3_Hz"] for e in res["gains"]], marker="^", linestyle=ls,
                   color=COLORS["warm_accent"], **kw, label="Quietest design of the sweep" if ls == "-" else "_nolegend_")
@@ -403,7 +404,7 @@ def figure_a2(res: dict | None = None) -> None:
     ax_a.set_xlabel("Transimpedance, $G$ (V/A)")
     ax_a.set_ylabel(r"$-3$ dB bandwidth (Hz)")
     ax_a.set_title("(a) Bandwidth", loc="left")
-    # (b) excess noise over the commercial amplifier's low-noise bandwidth B; a gain at which no part of a kind
+    # (b) excess noise over benchmark 1's low-noise bandwidth B; a gain at which no part of a kind
     # reaches B is left as a gap (NaN), so that no line runs across it
     def held(rows, kind):
         return [s["ours_at_band"][kind]["dN_dB"] if s["ours_at_band"][kind] else np.nan for s in rows]
@@ -419,7 +420,7 @@ def figure_a2(res: dict | None = None) -> None:
     ax_b.set_xscale("log")
     ax_b.set_xlabel("Transimpedance, $G$ (V/A)")
     ax_b.set_ylabel(r"Excess noise, $\Delta N$ (dB)")
-    ax_b.set_title("(b) Excess noise over the commercial bandwidth $B$", loc="left")
+    ax_b.set_title("(b) Excess noise over benchmark 1's bandwidth $B$", loc="left")
     ax_b.set_ylim(bottom=0)
     for ax in (ax_a, ax_b):
         ax.xaxis.set_major_formatter(LogFormatterMathtext())
@@ -434,7 +435,7 @@ def figure_a2(res: dict | None = None) -> None:
     leg = notes.legend(handles, labels, loc="upper left", bbox_to_anchor=(0.0, 1.0), borderaxespad=0.0,
                        borderpad=0.0, ncol=2)
     notes.annotate("Solid lines: 20-pF photodiode (S1336-18BK); dashed lines: 380-pF photodiode (S1336-8BK).\n"
-                   "$B$: the commercial amplifier's bandwidth in its low-noise setting, the same on both photodiodes.",
+                   "$B$: benchmark 1's bandwidth in its low-noise setting, the same on both photodiodes.",
                    xy=(0.0, 0.0), xycoords=leg, xytext=(0, -6), textcoords="offset points", ha="left", va="top",
                    linespacing=1.5)
     FIG.parent.mkdir(parents=True, exist_ok=True)
@@ -468,22 +469,24 @@ def figure_a2_markdown(res: dict | None = None) -> str:
     hs_dn = [e["sources"][small]["commercial_high_speed_dN_dB"] for e in res["gains"]
              if "commercial_high_speed_dN_dB" in e["sources"][small]]
     return ("![Figure A.2](figures/fig_commercial_benchmark.png)\n\n"
-            "*Figure A.2. The sweep's designs against the variable-gain commercial amplifier of Section 6.10, on the "
+            "*Figure A.2. The sweep's designs against benchmark 1, the variable-gain commercial amplifier of Section 6.10, on the "
             "20-pF and 380-pF photodiodes (Table 6.9). At each transimpedance $G$ this note's designs and the "
             "low-noise setting use a feedback resistor $G$; the high-speed setting uses $G/100$ followed by a second "
             "stage with a gain of 100, which is faster but carries that resistor's ten times larger noise current, "
             f"{min(hs_dn):.1f}–{max(hs_dn):.1f} dB above the floor on the 20-pF photodiode (Table 6.9), and panel (b) "
-            "does not draw it. (a) The −3 dB bandwidth against the transimpedance: the "
-            "commercial amplifier's in its two settings, from its datasheet [D36], and the sweep's quietest and fastest "
-            "designs at their own bandwidths. (b) The excess noise $\\Delta N$ of Eq. (16) at the commercial "
-            "amplifier's low-noise bandwidth: its own, from Eq. (30c), and that of the sweep's best op amp and best "
+            "does not draw it. (a) The −3 dB bandwidth against the transimpedance: "
+            "benchmark 1's in its two settings, from its datasheet [D36], and the sweep's quietest and fastest "
+            "designs at their own bandwidths. (b) The excess noise $\\Delta N$ of Eq. (16) at "
+            "benchmark 1's low-noise bandwidth: its own, from Eq. (30c), and that of the sweep's best op amp and best "
             "discrete-JFET composite held to the same bandwidth by a larger $C_F$. " + "".join(notes) +
             "`hg_commercial_benchmark.py`.*")
 
 
 def main() -> None:
-    res = compute()
-    RESULTS.write_text(json.dumps(res, indent=1), encoding="utf-8", newline="\n")
+    reuse = "--reuse" in sys.argv[1:]
+    res = load_results() if reuse else compute()
+    if not reuse:
+        RESULTS.write_text(json.dumps(res, indent=1), encoding="utf-8", newline="\n")
     tab = m.DATA / "results" / "note_tables" / "table_6_9.md"
     tab.write_text(table_6_9(res) + "\n", encoding="utf-8", newline="\n")
     figure_a2(res)

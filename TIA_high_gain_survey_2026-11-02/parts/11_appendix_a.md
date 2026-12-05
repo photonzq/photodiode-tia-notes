@@ -421,11 +421,11 @@ Notes to Table A.1. For LTC6268-10 the voltage-noise points at 1 Hz–1 kHz are 
 
 *Figure A.1. Where each op amp of Table A.9 may hold its inputs, and where the bias current of its datasheet applies, against the input common-mode voltage as a fraction of the supply of its curve, which the label gives. Light bars: the guaranteed input range. Thin grey lines: the typical range, where it is wider. Dark blue bars: the span in which the plotted bias current stays within twice its mid-supply value, or within the band given in Table A.9 where that value is too small to read, drawn only inside the guaranteed range. Red diamonds: the common-mode voltage of the datasheet's bias-current specification. Rows without a blue bar have no curve. The column on the right gives the datasheet of Appendix D, its table or section (§) that holds the input range and the bias-current condition, with the page where the table has no number, and its figure that the blue bar is read from; Table A.9 gives the pages. ADA4530-1 is shown at 125 °C, where its curves resolve the change, and OPA381, whose curve states no supply, is placed for 5 V. `hg_common_mode.py`.*
 
-### A.10 The variable-gain commercial amplifier
+### A.10 Benchmark 1, a variable-gain commercial amplifier
 
-Section 6.10 compares the sweep's designs with a variable-gain commercial amplifier. Table A.10a gives that amplifier's datasheet values for each feedback resistor, Table A.10b extends Table 6.9 to the 55-pF and 1-nF photodiodes, Figure A.2 draws Table 6.9, and Figure A.3 maps the recommendations of Table 6.10: their excess noise and their margin over the commercial amplifier.
+Section 6.10 compares the sweep's designs with benchmark 1, a variable-gain commercial amplifier. Table A.10a gives its datasheet values for each feedback resistor, Table A.10b extends Table 6.9 to the 55-pF and 1-nF photodiodes, Figure A.2 draws Table 6.9, and Figure A.3 maps the recommendations of Table 6.10: their excess noise and their margin over benchmark 1.
 
-*Table A.10a. The variable-gain commercial amplifier of Section 6.10 as its datasheet gives it [D36], one row per position of its gain switch, that is per feedback resistor: bandwidth and rise time (p. 2), the input noise current density with the frequency at which it was measured, the integrated input noise measured with the input open over the full bandwidth (p. 2, footnote), the offset current drift and the largest input current for linear operation (p. 2). Values for the low-noise setting, whose transimpedance is the resistor itself, and for the high-speed setting, which follows the same resistor with a gain of 100 (p. 1). Within a row the two settings share the resistor and, from 1 MΩ up, the same input noise density: the second stage of the high-speed setting raises the transimpedance a hundredfold without lowering the resistor's noise current. 'Ratio' is the integrated noise over $i_{spot}\sqrt{\pi B/2}$, the integral a flat density would give through a single pole. The last column repeats the maker's measurement on the sweep's quietest design for the 20-pF photodiode whose feedback resistor is that of the row, and so at the low-noise setting's transimpedance, with the photodiode removed: its density at the maker's frequency, its output noise integrated over all frequencies and divided by its DC transimpedance, and the same ratio with its own bandwidth (`hg_commercial_benchmark.py`).*
+*Table A.10a. Benchmark 1, the variable-gain commercial amplifier of Section 6.10, as its datasheet gives it [D36], one row per position of its gain switch, that is per feedback resistor: bandwidth and rise time, the input noise current density with the frequency at which it was measured, the integrated input noise measured with the input open over the full bandwidth (a footnote of the datasheet), the offset current drift and the largest input current for linear operation. Values for the low-noise setting, whose transimpedance is the resistor itself, and for the high-speed setting, which follows the same resistor with a gain of 100. Within a row the two settings share the resistor and, from 1 MΩ up, the same input noise density: the second stage of the high-speed setting raises the transimpedance a hundredfold without lowering the resistor's noise current. 'Ratio' is the integrated noise over $i_{spot}\sqrt{\pi B/2}$, the integral a flat density would give through a single pole. The last column repeats the maker's measurement on the sweep's quietest design for the 20-pF photodiode whose feedback resistor is that of the row, and so at the low-noise setting's transimpedance, with the photodiode removed: its density at the maker's frequency, its output noise integrated over all frequencies and divided by its DC transimpedance, and the same ratio with its own bandwidth (`hg_commercial_benchmark.py`).*
 
 | Feedback resistor | Transimpedance, low noise / high speed | $B$; rise time | Input noise density, low noise / high speed (measured at) | Johnson noise of the resistor | Integrated input noise, low noise / high speed | Ratio, low noise | Offset current drift | Largest input current, low noise / high speed | This note's quietest 20-pF design, input open: density; integrated; ratio |
 |---|---|---|---|---|---|---|---|---|---|
@@ -439,7 +439,7 @@ Section 6.10 compares the sweep's designs with a variable-gain commercial amplif
 
 *Table A.10b. As Table 6.9, on the 55-pF and 1-nF photodiodes (Section 6.10, `hg_commercial_benchmark.py`).*
 
-| Photodiode | Transimpedance $G$ | Commercial, low-noise setting (resistor $G$): $B$; $\Delta N$ | Commercial, high-speed setting (resistor $G/100$, then ×100): $B$; $\Delta N$ | Best op amp held to $B$ | Best composite held to $B$ | Quietest design of the sweep: $f_{-3\,\mathrm{dB}}$; $\Delta N$ | Fastest design of the sweep: $f_{-3\,\mathrm{dB}}$; $\Delta N$ |
+| Photodiode | Transimpedance $G$ | Benchmark 1, low-noise setting (resistor $G$): $B$; $\Delta N$ | Benchmark 1, high-speed setting (resistor $G/100$, then ×100): $B$; $\Delta N$ | Best op amp held to $B$ | Best composite held to $B$ | Quietest design of the sweep: $f_{-3\,\mathrm{dB}}$; $\Delta N$ | Fastest design of the sweep: $f_{-3\,\mathrm{dB}}$; $\Delta N$ |
 |---|---|---|---|---|---|---|---|
 | G12180-010A, 55 pF | 10 kΩ | 500 kHz; 5.4 dB | – | OPA818, 0.3 dB, with a filter | BF862, 0.1 dB | BF862 composite: 3.54 MHz; 1.3 dB | OPA955: 58.8 MHz; 17.8 dB |
 | G12180-010A, 55 pF | 100 kΩ | 400 kHz; 3.2 dB | 500 kHz; 30.3 dB | OPA818, 1.0 dB | BF862, 0.2 dB | BF862 composite: 1.14 MHz; 1.2 dB | OPA955: 18.8 MHz; 18.0 dB |
@@ -456,19 +456,19 @@ Section 6.10 compares the sweep's designs with a variable-gain commercial amplif
 
 ![Figure A.2](figures/fig_commercial_benchmark.png)
 
-*Figure A.2. The sweep's designs against the variable-gain commercial amplifier of Section 6.10, on the 20-pF and 380-pF photodiodes (Table 6.9). At each transimpedance $G$ this note's designs and the low-noise setting use a feedback resistor $G$; the high-speed setting uses $G/100$ followed by a second stage with a gain of 100, which is faster but carries that resistor's ten times larger noise current, 19.5–30.3 dB above the floor on the 20-pF photodiode (Table 6.9), and panel (b) does not draw it. (a) The −3 dB bandwidth against the transimpedance: the commercial amplifier's in its two settings, from its datasheet [D36], and the sweep's quietest and fastest designs at their own bandwidths. (b) The excess noise $\Delta N$ of Eq. (16) at the commercial amplifier's low-noise bandwidth: its own, from Eq. (30c), and that of the sweep's best op amp and best discrete-JFET composite held to the same bandwidth by a larger $C_F$. At 10 kΩ and 100 kΩ on the 380-pF photodiode the best op amp is the preproduction OPA955; the best in production, OPA818, has 4.2 and 10.0 dB (Table 6.9). `hg_commercial_benchmark.py`.*
+*Figure A.2. The sweep's designs against benchmark 1, the variable-gain commercial amplifier of Section 6.10, on the 20-pF and 380-pF photodiodes (Table 6.9). At each transimpedance $G$ this note's designs and the low-noise setting use a feedback resistor $G$; the high-speed setting uses $G/100$ followed by a second stage with a gain of 100, which is faster but carries that resistor's ten times larger noise current, 19.5–30.3 dB above the floor on the 20-pF photodiode (Table 6.9), and panel (b) does not draw it. (a) The −3 dB bandwidth against the transimpedance: benchmark 1's in its two settings, from its datasheet [D36], and the sweep's quietest and fastest designs at their own bandwidths. (b) The excess noise $\Delta N$ of Eq. (16) at benchmark 1's low-noise bandwidth: its own, from Eq. (30c), and that of the sweep's best op amp and best discrete-JFET composite held to the same bandwidth by a larger $C_F$. At 10 kΩ and 100 kΩ on the 380-pF photodiode the best op amp is the preproduction OPA955; the best in production, OPA818, has 4.2 and 10.0 dB (Table 6.9). `hg_commercial_benchmark.py`.*
 
 ![Figure A.3](figures/fig_recommendation_map.png)
 
-*Figure A.3. Table 6.10 as two maps, for each transimpedance $G$ and photodiode capacitance $C_D$ (E6 steps from 1 pF to 1 nF, shunt resistance well above $R_F$), with every excess noise $\Delta N$ taken over the commercial amplifier's bandwidth $B$. (a) The excess noise of the recommended design on a square-root colour scale, so that the many designs within 0–5 dB stay apart. (b) The commercial amplifier's $\Delta N$ in its low-noise setting minus that of the recommended design: red where the recommended design is quieter, blue where the commercial amplifier is, near white where they are equal. Each run of capacitances with the same recommendation carries its name, a composite under the name of its JFET, written vertically where the run is too narrow, and black lines separate the runs. `hg_recommendation.py`.*
+*Figure A.3. Table 6.10 as two maps, for each transimpedance $G$ and photodiode capacitance $C_D$ (E6 steps from 1 pF to 1 nF, shunt resistance well above $R_F$), with every excess noise $\Delta N$ taken over benchmark 1's bandwidth $B$. (a) The excess noise of the recommended design on a square-root colour scale, so that the many designs within 0–5 dB stay apart. (b) Benchmark 1's $\Delta N$ in its low-noise setting minus that of the recommended design: red where the recommended design is quieter, blue where benchmark 1 is, near white where they are equal. Each run of capacitances with the same recommendation carries its name, a composite under the name of its JFET, written vertically where the run is too narrow, and black lines separate the runs. `hg_recommendation.py`.*
 
 ### A.11 The recommended designs in SPICE
 
 Table 6.10 recommends a design for every transimpedance and photodiode capacitance from the model of this note. Table A.11 is its look-up table in SPICE: for each case the design, its feedback capacitance and how its band is set, and the bandwidth, phase margin and excess noise that the manufacturer's model gives, beside the note's model. Section 6.10 discusses the differences.
 
-*Table A.11. The look-up table of Table 6.10 in SPICE: for each transimpedance $G$ and photodiode capacitance $C_D$, the recommended design simulated with its manufacturer's model, at the note's $C_F$, with 1 pF of stray capacitance and no shunt resistance; where the commercial amplifier is recommended, the quietest design, on which that verdict rests. "(filter)": the design keeps its own $C_F$ and a low-pass filter at $B$ follows it. $f_{-3\,\mathrm{dB}}$ is that of the transimpedance, the phase margin that of the loop gain at the amplifier's output (Middlebrook's double injection), and $\Delta N$ the excess noise of Eq. (16) over [1 Hz, $B$] against $4k_BT/R_F$. Texas Instruments' models run in ngspice; LTC6268-10 and the discrete-JFET composites (Linear Systems' LSBF862 for BF862 and LSK170A for LSK170, InterFET's IF3601-M for IF3601 [D37], with the 50 MHz of gain–bandwidth the sweep assumes) run in LTspice. Where SPICE finds the recommended design unstable or a near-equal design clearly quieter, the row shows the design that replaces it (Section 6.10). Every netlist is in `spice/lut/`, one folder per case. A remark flags a $\Delta N$ more than 1 dB from the model's, a phase margin below 45°, peaking above 1 dB, a bandwidth short of $B$ or a changed verdict against the commercial amplifier. `hg_spice_lut.py`.*
+*Table A.11. The look-up table of Table 6.10 in SPICE: for each transimpedance $G$ and photodiode capacitance $C_D$, the recommended design simulated with its manufacturer's model, at the note's $C_F$, with 1 pF of stray capacitance and no shunt resistance; where benchmark 1 is recommended, the quietest design, on which that verdict rests. "(filter)": the design keeps its own $C_F$ and a low-pass filter at $B$ follows it. $f_{-3\,\mathrm{dB}}$ is that of the transimpedance, the phase margin that of the loop gain at the amplifier's output (Middlebrook's double injection), and $\Delta N$ the excess noise of Eq. (16) over [1 Hz, $B$] against $4k_BT/R_F$. Texas Instruments' models run in ngspice; LTC6268-10 and the discrete-JFET composites (Linear Systems' LSBF862 for BF862 and LSK170A for LSK170, InterFET's IF3601-M for IF3601 [D37], with the 50 MHz of gain–bandwidth the sweep assumes) run in LTspice. Where SPICE finds the recommended design unstable or a near-equal design clearly quieter, the row shows the design that replaces it (Section 6.10). Every netlist is in `spice/lut/`, one folder per case. A remark flags a $\Delta N$ more than 1 dB from the model's, a phase margin below 45°, peaking above 1 dB, a bandwidth short of $B$ or a changed verdict against benchmark 1. `hg_spice_lut.py`.*
 
-| Transimpedance $G$ ($B$) | $C_D$ | Simulated design (band set by) | $C_F$ | $f_{-3\,\mathrm{dB}}$: model; SPICE | Peaking; phase margin (SPICE) | $\Delta N$: model; SPICE | Commercial amplifier, $\Delta N$ | Remark |
+| Transimpedance $G$ ($B$) | $C_D$ | Simulated design (band set by) | $C_F$ | $f_{-3\,\mathrm{dB}}$: model; SPICE | Peaking; phase margin (SPICE) | $\Delta N$: model; SPICE | Benchmark 1, $\Delta N$ | Remark |
 |---|---|---|---|---|---|---|---|---|
 | 10 kΩ (500 kHz) | 1 pF | OPA818 (filter) | 0.211 pF | 104 MHz; 111 MHz | 0.1 dB; 56° | 0.2; 0.2 dB | 5.1 dB | – |
 |  | 1.5 pF | OPA818 (filter) | 0.224 pF | 98 MHz; 104 MHz | 0.1 dB; 57° | 0.2; 0.2 dB | 5.1 dB | – |
@@ -584,5 +584,79 @@ Table 6.10 recommends a design for every transimpedance and photodiode capacitan
 |  | 470 pF | IF3601 composite | 0.166 pF | 1.1 kHz; 1.08 kHz | 0.0 dB; 82° | 4.9; 1.0 dB | 6.6 dB | SPICE 4.0 dB quieter than the model (the card's gate current and input capacitance, Section 6.10) |
 |  | 680 pF | IF3601 composite | 0.169 pF | 1.1 kHz; 1.08 kHz | 0.0 dB; 82° | 5.0; 1.1 dB | 9.2 dB | SPICE 3.9 dB quieter than the model (the card's gate current and input capacitance, Section 6.10) |
 |  | 1 nF | IF3601 composite | 0.173 pF | 1.1 kHz; 1.09 kHz | 0.0 dB; 80° | 5.2; 1.4 dB | 12.2 dB | SPICE 3.8 dB quieter than the model (the card's gate current and input capacitance, Section 6.10) |
+
+### A.12 Benchmark 2, a switched-gain current preamplifier
+
+Section 6.11 compares the sweep's designs with benchmark 2, a switched-gain current preamplifier. Table A.12a gives its manual's values for each setting at the transimpedances of this note and the input stage reconstructed from its schematic, Table A.12b sets the noise of its manual's table and graphs against the noise of that circuit, Table A.12c extends Table 6.11 to the 20-pF and 380-pF photodiodes, and Figure A.4 draws Table 6.11.
+
+*Table A.12a. Benchmark 2 of Section 6.11 setting by setting, at the transimpedances $G$ of this note: the bandwidth $B$ and the average input noise density $i_{spec}$ that its manual's table gives for a 100-pF source with the response set flat, the op amp of its allocation table and its DC input impedance, and the input stage reconstructed from its schematic and parts list (Section 6.11). The input stage has a feedback resistor $R_x$, returned directly ($k$ = 1) or through the T-network ($k$ = 10.1); a capacitor $C_x$ across $R_x$, driven by the fraction $\alpha$ of the output that the front-panel compensation sets, here fitted so that the circuit gives $B$ on 100 pF, which makes $\alpha C_x$ the effective feedback capacitance; and the series input resistor $R_s = R_x/1000$. 'Later gain' is the gain of the stages that follow the input stage. Manual (revision of August 2015) [D38]; AD743 [D39] and AD546 [D40] data sheets; `hg_benchmark_2.py`.*
+
+| $G$ | Mode | $B$ | $i_{spec}$ | Op amp | DC input impedance | Input stage: $R_x$, $k$; later gain | $C_x$; $\alpha$; $\alpha C_x$ | $R_s$ |
+|---|---|---|---|---|---|---|---|---|
+| 10 kΩ | low noise | 500 kHz | 60 pA/√Hz | AD743 | 1 Ω | 1 kΩ, 1.0; ×10 | 470 pF; 0.73; 341 pF | 1 Ω |
+| 10 kΩ | high bandwidth | 1 MHz | 100 pA/√Hz | AD743 | 1 Ω | 1 kΩ, 1.0; ×10 | 470 pF; 0.40; 188 pF | 1 Ω |
+| 100 kΩ | low noise | 200 kHz | 2 pA/√Hz | AD743 | 100 Ω | 100 kΩ, 1.0; ×1 | 39 pF; 0.28; 10.8 pF | 100 Ω |
+| 100 kΩ | high bandwidth | 800 kHz | 60 pA/√Hz | AD743 | 100 Ω | 1 kΩ, 1.0; ×100 | 470 pF; 0.49; 231 pF | 1 Ω |
+| 1 MΩ | low noise | 20 kHz | 600 fA/√Hz | AD743 | 100 Ω | 100 kΩ, 10.1; ×1 | 39 pF; 0.21; 8.25 pF | 100 Ω |
+| 1 MΩ | high bandwidth | 200 kHz | 2 pA/√Hz | AD743 | 100 Ω | 100 kΩ, 1.0; ×10 | 39 pF; 0.28; 10.8 pF | 100 Ω |
+| 10 MΩ | low noise | 2 kHz | 100 fA/√Hz | AD743 | 10 kΩ | 10 MΩ, 1.0; ×1 | 27 pF; 0.30; 8.03 pF | 10 kΩ |
+| 10 MΩ | high bandwidth | 20 kHz | 600 fA/√Hz | AD743 | 10 kΩ | 100 kΩ, 10.1; ×10 | 39 pF; 0.21; 8.25 pF | 100 Ω |
+| 100 MΩ | low noise | 200 Hz | 60 fA/√Hz | AD546 | 10 kΩ | 10 MΩ, 10.1; ×1 | 27 pF; 0.29; 7.89 pF | 10 kΩ |
+| 100 MΩ | high bandwidth | 2 kHz | 100 fA/√Hz | AD743 | 10 kΩ | 10 MΩ, 1.0; ×10 | 27 pF; 0.30; 8.03 pF | 10 kΩ |
+| 1 GΩ | low noise | 15 Hz | 10 fA/√Hz | AD546 | 1 MΩ | 1 GΩ, 1.0; ×1 | 20 pF; 0.53; 10.7 pF | 1 MΩ |
+| 1 GΩ | high bandwidth | 200 Hz | 60 fA/√Hz | AD546 | 1 MΩ | 10 MΩ, 10.1; ×10 | 27 pF; 0.29; 7.89 pF | 10 kΩ |
+
+
+*Table A.12b. Benchmark 2's noise on the 100-pF source three ways: the average density $i_{spec}$ of its manual's table; the flat level of its manual's graph of current noise against frequency, which shows four sensitivities in each mode, read from a render, with the frequencies over which the curve is flat; and its reconstructed input stage, whose input-referred density is given at the middle of the graph's flat range and whose excess noise $\Delta N$ is taken over [1 Hz, $B$]. Each $\Delta N$ is against the floor $4k_BT/G$ of the transimpedance; for a flat density it is $20\log_{10}$ of the density over $\sqrt{4k_BT/G}$. The last column names the circuit's largest noise term and its share of the noise over the band. The later stages are taken at the manual's 100 nV/√Hz at the input stage's output in every setting (Section 6.11). `hg_benchmark_2.py`.*
+
+| $G$ | Mode | Manual's table: $i_{spec}$; $\Delta N$ | Manual's graph, flat part: level (range); $\Delta N$ | Circuit: density in the graph's range; $\Delta N$ over $B$ | Circuit's largest term |
+|---|---|---|---|---|---|
+| 10 kΩ | low noise | 60 pA/√Hz; 33.4 dB | not drawn | –; 39.1 dB | later stages, 100 % |
+| 10 kΩ | high bandwidth | 100 pA/√Hz; 37.8 dB | not drawn | –; 38.8 dB | later stages, 99 % |
+| 100 kΩ | low noise | 2 pA/√Hz; 13.9 dB | 1.14 pA/√Hz (2 kHz–10 kHz); 9.0 dB | 1.08 pA/√Hz; 9.6 dB | later stages, 79 % |
+| 100 kΩ | high bandwidth | 60 pA/√Hz; 43.4 dB | 43.3 pA/√Hz (200 Hz–5 kHz); 40.6 dB | 100 pA/√Hz; 49.0 dB | later stages, 100 % |
+| 1 MΩ | low noise | 600 fA/√Hz; 13.4 dB | not drawn | –; 10.4 dB | $R_x$, 91 % |
+| 1 MΩ | high bandwidth | 2 pA/√Hz; 23.9 dB | not drawn | –; 19.6 dB | later stages, 79 % |
+| 10 MΩ | low noise | 100 fA/√Hz; 7.8 dB | 43.1 fA/√Hz (100 Hz–700 Hz); 0.5 dB | 42.4 fA/√Hz; 0.7 dB | $R_x$, 85 % |
+| 10 MΩ | high bandwidth | 600 fA/√Hz; 23.4 dB | 615 fA/√Hz (50 Hz–1 kHz); 23.6 dB | 419 fA/√Hz; 20.4 dB | $R_x$, 91 % |
+| 100 MΩ | low noise | 60 fA/√Hz; 13.4 dB | not drawn | –; 10.2 dB | $R_x$, 96 % |
+| 100 MΩ | high bandwidth | 100 fA/√Hz; 17.8 dB | not drawn | –; 10.7 dB | $R_x$, 85 % |
+| 1 GΩ | low noise | 10 fA/√Hz; 7.8 dB | no flat part: 5.9 fA/√Hz at 1.3 Hz falling to 4.46 fA/√Hz at 7 Hz | –; 0.3 dB | $R_x$, 94 % |
+| 1 GΩ | high bandwidth | 60 fA/√Hz; 23.4 dB | 43 fA/√Hz (5 Hz–50 Hz); 20.5 dB | 41.4 fA/√Hz; 20.2 dB | $R_x$, 96 % |
+
+
+*Table A.12c. The sweep's designs against benchmark 2 on the 20-pF and 380-pF silicon photodiodes, in both of its modes. Benchmark 2's bandwidth $B$ is that of its reconstructed circuit on the photodiode, with the compensation raised where the response would otherwise peak, scaled to its manual's bandwidth on 100 pF. Its excess noise $\Delta N$ over [1 Hz, $B$], against the floor of the transimpedance and the photodiode, is given two ways: from the manual's table carried over to the photodiode by Eq. (30d), and from the reconstructed circuit alone. The designs are held to $B$ as in Table 6.11; "with a filter" as in Table 6.9. `hg_benchmark_2.py`.*
+
+| Photodiode | $G$ | Mode | $B$ | Benchmark 2, $\Delta N$: Eq. (30d); circuit | Best op amp held to $B$ | Best composite held to $B$ |
+|---|---|---|---|---|---|---|
+| S1336-18BK, 20 pF | 10 kΩ | low noise | 490 kHz | 33.4; 39.1 dB | OPA818 with a filter, 0.2 dB | BF862 composite, 0.0 dB |
+| S1336-18BK, 20 pF | 10 kΩ | high bandwidth | 980 kHz | 37.8; 38.9 dB | OPA818 with a filter, 0.2 dB | BF862 composite, 0.1 dB |
+| S1336-18BK, 20 pF | 100 kΩ | low noise | 188 kHz | 13.7; 9.6 dB | OPA818 with a filter, 0.1 dB | BF862 composite, 0.0 dB |
+| S1336-18BK, 20 pF | 100 kΩ | high bandwidth | 776 kHz | 43.4; 49.0 dB | OPA818, 0.7 dB | BF862 composite, 0.2 dB |
+| S1336-18BK, 20 pF | 1 MΩ | low noise | 19.4 kHz | 13.4; 10.4 dB | OPA818 with a filter, 0.0 dB | LSK170 composite, 0.0 dB |
+| S1336-18BK, 20 pF | 1 MΩ | high bandwidth | 188 kHz | 23.7; 19.6 dB | OPA818, 0.4 dB | BF862 composite, 0.2 dB |
+| S1336-18BK, 20 pF | 10 MΩ | low noise | 1.98 kHz | 7.8; 0.5 dB | OPA828, 0.0 dB | IF3601 composite, 0.1 dB |
+| S1336-18BK, 20 pF | 10 MΩ | high bandwidth | 19.4 kHz | 23.4; 20.3 dB | OPA818, 0.1 dB | LSK170 composite, 0.4 dB |
+| S1336-18BK, 20 pF | 100 MΩ | low noise | 198 Hz | 13.2; 9.9 dB | OPA928, 0.0 dB | IF3601 composite, 0.7 dB |
+| S1336-18BK, 20 pF | 100 MΩ | high bandwidth | 1.98 kHz | 17.6; 10.3 dB | OPA828, 0.1 dB | IF3601 composite, 0.8 dB |
+| S1336-18BK, 20 pF | 1 GΩ | low noise | 15 Hz | 6.4; 0.0 dB | OPA928, 0.0 dB | IF3601 composite, 3.6 dB |
+| S1336-18BK, 20 pF | 1 GΩ | high bandwidth | 198 Hz | 21.6; 18.4 dB | OPA928, 0.0 dB | IF3601 composite, 3.6 dB |
+| S1336-8BK, 380 pF | 10 kΩ | low noise | 537 kHz | 33.4; 39.1 dB | OPA818, 4.6 dB | BF862 composite, 1.0 dB |
+| S1336-8BK, 380 pF | 10 kΩ | high bandwidth | 960 kHz | 37.9; 38.5 dB | OPA211, 6.3 dB | BF862 composite, 2.6 dB |
+| S1336-8BK, 380 pF | 100 kΩ | low noise | 133 kHz | 14.2; 10.4 dB | OPA818, 3.4 dB | BF862 composite, 0.6 dB |
+| S1336-8BK, 380 pF | 100 kΩ | high bandwidth | 833 kHz | 43.4; 48.7 dB | OPA818, 15.9 dB | – |
+| S1336-8BK, 380 pF | 1 MΩ | low noise | 23.1 kHz | 13.5; 10.7 dB | OPA1656, 2.0 dB | BF862 composite, 0.3 dB |
+| S1336-8BK, 380 pF | 1 MΩ | high bandwidth | 133 kHz | 24.2; 20.3 dB | OPA818, 10.7 dB | BF862 composite, 3.9 dB |
+| S1336-8BK, 380 pF | 10 MΩ | low noise | 2.02 kHz | 8.3; 2.9 dB | ADA4625-1, 0.3 dB | IF3601 composite, 0.1 dB |
+| S1336-8BK, 380 pF | 10 MΩ | high bandwidth | 23.1 kHz | 23.4; 20.6 dB | OPA818, 8.1 dB | BF862 composite, 2.1 dB |
+| S1336-8BK, 380 pF | 100 MΩ | low noise | 200 Hz | 12.8; 9.9 dB | OPA828, 0.1 dB | IF3601 composite, 0.6 dB |
+| S1336-8BK, 380 pF | 100 MΩ | high bandwidth | 2.02 kHz | 17.4; 12.0 dB | ADA4625-1, 2.0 dB | IF3601 composite, 0.8 dB |
+| S1336-8BK, 380 pF | 1 GΩ | low noise | 15 Hz | 4.2; 0.8 dB | OPA928, 0.0 dB | IF3601 composite, 1.9 dB |
+| S1336-8BK, 380 pF | 1 GΩ | high bandwidth | 200 Hz | 18.3; 15.4 dB | OPA828, 0.2 dB | IF3601 composite, 1.9 dB |
+
+
+![Figure A.4](figures/fig_benchmark_2.png)
+
+*Figure A.4. The sweep's designs against benchmark 2 of Section 6.11 on a 100-pF source of infinite resistance, the source for which its manual gives its specifications. Blue marks benchmark 2's low-noise mode and red its high-bandwidth mode. (a) Benchmark 2's bandwidth in its two modes, and the bandwidth of the sweep's quietest design at that transimpedance. (b), (c) The excess noise $\Delta N$ of Eq. (16) over benchmark 2's bandwidth in its low-noise mode and in its high-bandwidth mode: benchmark 2's from its manual's table (filled circles), from the flat part of its manual's noise graphs where they show that transimpedance (stars), and from its reconstructed input stage (open circles, dashed), and that of the best op amp of the sweep held to the same bandwidth (green squares; Tables 6.11 and A.12b). `hg_benchmark_2.py`.*
 
 ---

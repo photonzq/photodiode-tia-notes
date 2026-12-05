@@ -1,4 +1,4 @@
-| Transimpedance $G$ (commercial amplifier's $B$) | Photodiode capacitance | Recommended: part, $\Delta N$ | Secondary option: part, $\Delta N$ | Commercial amplifier, low-noise setting: $\Delta N$ | Recommended design against the commercial amplifier |
+| Transimpedance $G$ (benchmark 1's $B$) | Photodiode capacitance | Recommended: part, $\Delta N$ | Secondary option: part, $\Delta N$ | Benchmark 1, low-noise setting: $\Delta N$ | Recommended design against benchmark 1 |
 |---|---|---|---|---|---|
 | 10 kΩ (500 kHz) | 1 pF–47 pF | OPA818, 0.2–0.3 dB, with a filter | BF862 composite, 0.0–0.1 dB | 5.1–5.4 dB | 5.0–5.1 dB quieter |
 |  | 68 pF–1 nF | BF862 composite, 0.1–3.8 dB | OPA818, 0.4–5.3 dB, with a filter up to 150 pF (68 pF–470 pF); OPA211, 6.0–7.3 dB (680 pF–1 nF) | 5.5–15.8 dB | 5.4–11.9 dB quieter; chosen by SPICE at 680 pF–1 nF (Appendix A.11) |

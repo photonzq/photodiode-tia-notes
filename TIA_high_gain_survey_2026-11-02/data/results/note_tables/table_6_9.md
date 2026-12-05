@@ -1,4 +1,4 @@
-| Photodiode | Transimpedance $G$ | Commercial, low-noise setting (resistor $G$): $B$; $\Delta N$ | Commercial, high-speed setting (resistor $G/100$, then ×100): $B$; $\Delta N$ | Best op amp held to $B$ | Best composite held to $B$ | Quietest design of the sweep: $f_{-3\,\mathrm{dB}}$; $\Delta N$ | Fastest design of the sweep: $f_{-3\,\mathrm{dB}}$; $\Delta N$ |
+| Photodiode | Transimpedance $G$ | Benchmark 1, low-noise setting (resistor $G$): $B$; $\Delta N$ | Benchmark 1, high-speed setting (resistor $G/100$, then ×100): $B$; $\Delta N$ | Best op amp held to $B$ | Best composite held to $B$ | Quietest design of the sweep: $f_{-3\,\mathrm{dB}}$; $\Delta N$ | Fastest design of the sweep: $f_{-3\,\mathrm{dB}}$; $\Delta N$ |
 |---|---|---|---|---|---|---|---|
 | S1336-18BK, 20 pF | 10 kΩ | 500 kHz; 5.2 dB | – | OPA818, 0.2 dB, with a filter | BF862, 0.0 dB | BF862 composite: 5 MHz; 0.7 dB | OPA955: 94.3 MHz; 13.9 dB |
 | S1336-18BK, 20 pF | 100 kΩ | 400 kHz; 1.5 dB | 500 kHz; 30.3 dB | OPA818, 0.2 dB, with a filter | BF862, 0.1 dB | BF862 composite: 1.64 MHz; 0.7 dB | OPA855: 21.6 MHz; 18.0 dB |

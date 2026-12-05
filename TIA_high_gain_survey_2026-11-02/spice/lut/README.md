@@ -116,7 +116,7 @@ $$
 \Delta N=10\log_{10}\frac{\int_{1\ \mathrm{Hz}}^{B}i_n^2(f)\,df}{\left(4k_BT/R_F\right)\left(B-1\ \mathrm{Hz}\right)}.
 $$
 
-Here $i_n$ is `I(inoise)` in A/√Hz, $k_B$ is Boltzmann's constant and $T$ = 298.15 K. The integral is the trapezoid rule over the simulated points, with the values at 1 Hz and at $B$ interpolated in $\log f$. $B$ is the band of the case: the commercial amplifier's bandwidth at that transimpedance in Section 6.10. It is 500 kHz at 10 kΩ, 400 kHz at 100 kΩ, 200 kHz at 1 MΩ, 50 kHz at 10 MΩ, 7 kHz at 100 MΩ and 1.1 kHz at 1 GΩ. The script reads it from `data/results/spice_lut.json`.
+Here $i_n$ is `I(inoise)` in A/√Hz, $k_B$ is Boltzmann's constant and $T$ = 298.15 K. The integral is the trapezoid rule over the simulated points, with the values at 1 Hz and at $B$ interpolated in $\log f$. $B$ is the band of the case: the bandwidth of benchmark 1, the variable-gain commercial amplifier of Section 6.10, at that transimpedance. It is 500 kHz at 10 kΩ, 400 kHz at 100 kΩ, 200 kHz at 1 MΩ, 50 kHz at 10 MΩ, 7 kHz at 100 MΩ and 1.1 kHz at 1 GΩ. The script reads it from `data/results/spice_lut.json`.
 
 ## The script
 

@@ -1,13 +1,13 @@
-"""The one case in which the variable-gain commercial amplifier is quieter (Section 6.10): 10 MOhm, B = 50 kHz, on
-photodiodes of 220 pF to 1 nF. Analytic only (hg_model); no simulator is run.
+"""The case in which benchmark 1, the variable-gain commercial amplifier, comes closest (Section 6.10): 10 MOhm,
+B = 50 kHz, on photodiodes of 220 pF to 1 nF. Analytic only (hg_model); no simulator is run.
 
 For every part of the sweep this prints why it does or does not reach the band there, judged in three steps:
   own     the part's own design (hg_analysis.design_row): its bandwidth, its mid-band noise gain (C_node + C_F)/C_F and
           its DC open-loop gain over that noise gain, the ratio that Section 3.1 asks to be at least 10;
   held    the same part held to B by a larger C_F (hg_commercial_benchmark.held_to), with the same ratio recomputed at
           the held C_F, where the noise gain is lower;
-  result  its excess noise over [1 Hz, B] where it qualifies (hg_commercial_benchmark.held_candidate), against the
-          commercial amplifier's.
+  result  its excess noise over [1 Hz, B] where it qualifies (hg_commercial_benchmark.held_candidate), against
+          benchmark 1's.
 Tables 6.1-6.5 judge the open-loop-gain ratio on each part's OWN design; Tables 6.9, 6.10 and A.10b judge it on the
 design that is built, the part held to B or its own design with a filter. The 'own' and 'held' columns show the ratio
 both ways.
@@ -19,8 +19,8 @@ With the argument 'grid' it instead recomputes every cell of Table 6.10 twice, w
 the design that is built (hg_recommendation.cell, as published) and, in addition, on the part's own design, and
 lists every cell whose candidates, recommendation, secondary option or status differ between the two (about three
 minutes). With 'benchmark' it does the same for Tables 6.9 and A.10b, with hg_commercial_benchmark.prefer_fet in
-both. With 'datasheet' it works out what the
-commercial amplifier's own datasheet numbers imply (Appendix C, item 25): its series input resistance and open-loop
+both. With 'datasheet' it works out what
+benchmark 1's own datasheet numbers imply (Appendix C, item 25): its series input resistance and open-loop
 gain from the DC input impedance, the gain-bandwidth that its 1-nF claim needs, and the summing-node capacitance
 that its integrated open-input noise would take. Nothing is written in any mode.
 
@@ -67,11 +67,11 @@ def assess(a: m.Amp, src: m.Source, band: float) -> dict:
 def main() -> None:
     ln = setting("low_noise", GAIN)
     band = ln["bw_Hz"]
-    print(f"G = 10 MOhm, B = {band:g} Hz (commercial amplifier, low-noise setting)")
+    print(f"G = 10 MOhm, B = {band:g} Hz (benchmark 1, low-noise setting)")
     for c_pf in CAPS_PF:
         src = m.Source(f"{c_pf:g} pF", c_pf * 1e-12, math.inf)
         inst = commercial_dn(ln, GAIN, src, band)
-        print(f"\nC_D = {c_pf:g} pF: commercial amplifier Delta N = {inst:.2f} dB")
+        print(f"\nC_D = {c_pf:g} pF: benchmark 1 Delta N = {inst:.2f} dB")
         rows = []
         for name, a in AMPS.items():
             if name in PREPRODUCTION or (a.max_rf is not None and GAIN > a.max_rf * 1.0001):
@@ -185,7 +185,7 @@ def benchmark() -> None:
 
 
 def datasheet() -> None:
-    """What the commercial amplifier's own datasheet numbers imply (low-noise setting, data/commercial_amplifier.json).
+    """What benchmark 1's own datasheet numbers imply (low-noise setting, data/commercial_amplifier.json).
 
     (1) The DC input impedance Z_in = R_s + R_F/(1 + A0): the lowest gains give the series resistance R_s, the
         highest the open-loop gain A0 of the current-to-voltage stage.

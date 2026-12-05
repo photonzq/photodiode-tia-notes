@@ -145,7 +145,7 @@ The macromodels are TI's for OPA855 (SBOMB43D, Rev. D), OPA858 (SBOMBK7), LMH662
 
 Five of the checks' findings change or qualify the analysis.
 
-1. **The DC open-loop gain** must exceed ten times the mid-band noise gain (Section 3.1). This excludes four of the wideband amplifiers, OPA656, OPA657, OPA818 and ADA4817-1, from large photodiodes at high gain. The model and Tables 6.1–6.5 now apply the rule. Section 6.10 applies it to the design held to the commercial amplifier's band, whose larger $C_F$ lowers the noise gain; held to 50 kHz at 10 MΩ, OPA818 meets it on photodiodes up to 1 nF.
+1. **The DC open-loop gain** must exceed ten times the mid-band noise gain (Section 3.1). This excludes four of the wideband amplifiers, OPA656, OPA657, OPA818 and ADA4817-1, from large photodiodes at high gain. The model and Tables 6.1–6.5 now apply the rule. Section 6.10 applies it to the design held to benchmark 1's band, whose larger $C_F$ lowers the noise gain; held to 50 kHz at 10 MΩ, OPA818 meets it on photodiodes up to 1 nF.
 2. **The low-frequency current noise of the wideband parts** is taken as the shot noise of their typical bias current below their specified frequencies, not as the specified high-frequency value (Section 2.3). This lowers OPA818's excess noise at 1 GΩ from 1.5 dB to 0.5 dB.
 3. **The discrete-JFET composite** performs at least as well in SPICE as estimated (Section 5.8).
 4. **The low-current noise of logarithmic amplifiers** is set by their circuits, 5–20 times above the shot-noise bound at 1–100 nA. Their data-sheet noise curves, not Eq. (35), belong in a noise budget (Section 7.2).
